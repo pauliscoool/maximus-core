@@ -11,7 +11,7 @@
   body { background: #0a0a0a; color: #fff; font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.55; }
   main, header, footer { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
   header { text-align: center; padding-top: 64px; }
-  header img:not(.shot) { width: 76px; height: 76px; border-radius: 18px; border: 1px solid #333; }
+  header img:not(.shot) { display: block; width: min(520px, 100%); margin: 0 auto; }
   h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -.035em; line-height: 1.1; margin: 18px 0 10px; }
   h2 { font-size: clamp(1.4rem, 3.5vw, 2rem); letter-spacing: -.02em; margin: 80px 0 18px; text-align: center; }
   p { color: #a3a3a3; }
@@ -36,8 +36,7 @@
 </head>
 <body>
 <header>
-  <img src="images/icon.png" alt="">
-  <h1>Maximus Core</h1>
+  <h1><img src="images/logo.svg" alt="Maximus Core"></h1>
   <p>Your own dashboard, running on your own computer. Terminals, files, AI and more, on every screen you own.</p>
   <nav>
     <a href="#download">Download</a>

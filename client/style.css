@@ -114,25 +114,6 @@ a:hover { text-decoration: underline; }
   user-select: none;
 }
 
-.sidebar-logo-img {
-  height: 28px;
-  width: 28px;
-  border-radius: 8px;
-  object-fit: cover;
-  display: block;
-  flex-shrink: 0;
-  transform: scale(1.15);
-  clip-path: inset(0 round 8px);
-  transition: transform 0.2s ease;
-}
-
-.sidebar-title {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
 /* Legacy IDs kept for JS; visual style comes from shared-nav.css .nav-item */
 #new-chat-btn,
 #dashboard-btn,
@@ -1542,8 +1523,6 @@ body.offline #offline-banner { display: block; }
 /* ── Mobile ──────────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
   .sidebar-logo { padding: 16px 16px 12px; }
-  .sidebar-logo-img { height: 34px; width: 34px; }
-  .sidebar-title { font-size: 16px; }
 
   #sidebar {
     position: fixed;

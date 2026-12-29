@@ -31,7 +31,7 @@
 .wl-btn:hover { opacity: 0.88; }
 .wl button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-.wl-logo { width: 64px; height: 64px; border-radius: 16px; display: block; margin-bottom: 18px; }
+.wl-logo { width: 230px; max-width: 100%; height: auto; display: block; margin-bottom: 18px; }
 .wl-lang { margin: 14px 0; }
 .wl-choices { display: grid; gap: 10px; margin-top: 20px; }
 .wl-choice {

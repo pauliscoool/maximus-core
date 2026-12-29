@@ -5,10 +5,10 @@
 <script src="/prefer-https.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Logs — Maximus</title>
-  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
   <link rel="stylesheet" href="/transitions.css" />
   <link rel="stylesheet" href="/icons/regular/style.css" />
   <style>
@@ -52,7 +52,6 @@
     #nav-overlay { display: none; }
     .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 18px 16px 12px; flex-shrink: 0; cursor: pointer; user-select: none; }
     .logo-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--gradient); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #000; flex-shrink: 0; }
-    .logo-text { font-weight: 600; font-size: 14px; white-space: nowrap; }
     .nav-section-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--subtle); padding: 14px 14px 4px; white-space: nowrap; }
     .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; margin: 1px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); transition: background 0.15s, color 0.15s; border: none; background: none; width: calc(100% - 16px); text-align: left; text-decoration: none; white-space: nowrap; }
     .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); text-decoration: none; }
@@ -303,8 +302,7 @@
   <!-- Sidebar -->
   <nav id="nav-sidebar">
     <div class="sidebar-logo">
-      <img src="/icon-512.png" alt="Maximus Core" style="height:28px;width:28px;border-radius:8px;object-fit:cover;display:block;flex-shrink:0;">
-      <span class="logo-text">Maximus Core</span>
+      <img src="/logo.svg" alt="Maximus Core" class="shared-wordmark" width="978" height="277">
     </div>
     <div class="nav-section-label">Main</div>
 

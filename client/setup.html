@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Set up Maximus Core</title>
-  <link rel="icon" type="image/png" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" href="/favicon-32.png?v=2" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -18,7 +18,7 @@
     section { display: none; }
     section.on { display: block; animation: fade .3s ease; }
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-    img.logo { width: 76px; height: 76px; border-radius: 18px; display: block; margin-bottom: 16px; }
+    img.logo { width: 250px; max-width: 100%; height: auto; display: block; margin-bottom: 18px; }
     h1 { font-size: 1.35rem; letter-spacing: -.02em; margin-bottom: 8px; }
     p, li { color: #a3a3a3; font-size: .9rem; line-height: 1.55; }
     ul, ol { padding-left: 1.15rem; margin-top: 10px; }
@@ -48,7 +48,7 @@
 
     <form id="form" novalidate>
       <section data-step="0">
-        <img class="logo" src="/icon-512.png" alt="" />
+        <img class="logo" src="/logo.svg" alt="" width="978" height="277" />
         <h1>Welcome to Maximus Core</h1>
         <div id="language" style="margin: 14px 0"></div>
         <p>Your own dashboard, running on your own computer. Three short steps:</p>

@@ -119,6 +119,8 @@ Nothing installs until you press the button.
   <img src="docs/images/phone-terminal.png" alt="Terminal on a phone" width="260">
 </p>
 
+The bar at the bottom stays where it is, and the pages slide to the side you press.
+
 Your phone connects through [Tailscale](https://tailscale.com), a free app that links your own devices privately. It works
 at home and away. The setup screen walks you through it, and it is always in the **Server** menu, under **Tailscale**:
 

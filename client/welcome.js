@@ -30,7 +30,7 @@
 
   // ── 1. Everything jumps in ─────────────────────────────────────────────────
   async function entrance() {
-    const pieces = [...document.querySelectorAll('#nav-sidebar .shared-nav-category, #header > *, .dash-kicker, #system-banner, .metric-card, #history-panel, #log-preview, #terminals-section, #right-col > *, #ai-bubble, #mobile-nav')]
+    const pieces = [...document.querySelectorAll('#nav-sidebar .shared-nav-category, #header > *, .dash-kicker, #system-banner, .metric-card, #history-panel, #log-preview, #terminals-section, #right-col > *, #ai-bubble, #bottom-bar')]
       .filter(shown)
       .map((el) => ({ el, r: el.getBoundingClientRect() }))
       .filter(({ r }) => r.top < innerHeight)

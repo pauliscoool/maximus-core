@@ -105,6 +105,11 @@
   });
 
   function navigateTo(href, dir) {
+    if (window.maximusSlides?.()) { // phones: the pages slide (bottom-bar.js), so no fade first
+      window.maximusGoingBack = dir === 'back';
+      location.href = href;
+      return;
+    }
     setNavDir(dir || 'forward');
     if (dir !== 'back') {
       const stack = readStack();
@@ -125,10 +130,19 @@
   function goBack() {
     const stack = readStack();
     const cur = currentPath();
-    if (stack[stack.length - 1] === cur) stack.pop();
+    // This page, also when it changed its own #part since it was opened.
+    while (stack.length && new URL(stack[stack.length - 1], location.href).pathname === location.pathname) stack.pop();
     const prev = stack.pop();
     writeStack(stack);
 
+    if (window.maximusSlides?.()) {
+      window.maximusGoingBack = true;
+      // The browser's own way back when it leads to another page, so its back button stays right.
+      const before = window.navigation?.entries()[navigation.currentEntry.index - 1];
+      if (prev && prev !== cur && !(before && new URL(before.url).pathname !== location.pathname)) location.href = prev; else history.back();
+      setTimeout(resetGesture, 600); // there was nowhere to go back to
+      return;
+    }
     setNavDir('back');
     document.body.classList.remove('exiting', 'exiting-forward', 'exiting-back', 'swipe-dragging');
     document.body.classList.add('exiting', 'exiting-back');

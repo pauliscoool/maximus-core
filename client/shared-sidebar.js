@@ -8,7 +8,8 @@ function whoIsHere() {
   const sees = (u) => JSON.stringify([u.owner, u.access]);
   // shared-sidebar.css hides what is named here
   const lacks = me.owner ? [] : ['owner', ...['chat', 'files', 'terminal', 'server', 'manage'].filter((k) => !me.access?.[k]), ...(me.access?.files === 'change' ? [] : ['change'])];
-  if (lacks.length) document.documentElement.dataset.lacks = lacks.join(' ');
+  document.documentElement.dataset.lacks = lacks.join(' ');
+  try { localStorage.setItem('maximus_lacks', lacks.join(' ')); } catch {}
   fetch('/api/me', { cache: 'no-store' }).then((res) => (res.ok ? res.json() : null)).then((now) => {
     if (!now?.id) return;
     try {

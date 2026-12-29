@@ -17,6 +17,7 @@ import {
   userHome,
 } from './platform.js';
 import { claudeStatus } from './claude-status.js';
+import { sameOrigin } from './private-access.js';
 
 const execAsync = promisify(exec);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -986,14 +987,6 @@ export function attachTerminalServer(httpServer, sessionMiddleware, allowed) {
   }, 20000);
 
   // Only handle /ws/terminal — ignore other upgrade paths
-  // Another website (or another app on this computer) must not open a shell with your cookie.
-  const sameOrigin = ({ origin, host, 'x-forwarded-host': forwarded }) => {
-    if (!origin) return true; // not a browser
-    try {
-      const from = new URL(origin).host;
-      return from === host || from === forwarded;
-    } catch { return false; }
-  };
   httpServer.on('upgrade', (req, socket, head) => {
     const url = req.url || '';
     if (!url.startsWith('/ws/terminal')) return;

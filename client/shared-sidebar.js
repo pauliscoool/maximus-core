@@ -28,7 +28,7 @@ function whoIsHere() {
 /** The page of a menu entry, for this person. Pages of other sites are theirs to open. */
 function mayOpen(me, url) {
   if (me.owner) return true;
-  const need = { '/chat': 'chat', '/files': 'files', '/files-dashboard': 'files', '/terminal': 'terminal', '/cursor-agents': 'terminal', '/logs': 'server', '/network': 'server', '/optimize': 'manage', '/settings': 'owner', '/updates': 'owner', '/tailscale': 'owner' }[new URL(url, location.href).pathname];
+  const need = { '/chat': 'chat', '/files': 'files', '/files-dashboard': 'files', '/terminal': 'terminal', '/cursor-agents': 'terminal', '/logs': 'server', '/network': 'server', '/optimize': 'manage', '/settings': 'owner', '/updates': 'owner', '/tailscale': 'owner', '/server-desktop': 'owner' }[new URL(url, location.href).pathname];
   return !need || Boolean(me.access?.[need]);
 }
 (() => {
@@ -44,7 +44,7 @@ function mayOpen(me, url) {
     if (p === '/cursor-agents' || p === '/opencode' || p === '/opencode-chats') return;
   } catch {}
   let sidebar = document.getElementById('nav-sidebar') || document.getElementById('sidebar') ;
-  if (!sidebar && ['/optimize','/tailscale','/settings','/updates','/terminal','/users'].includes(location.pathname)) {
+  if (!sidebar && ['/optimize','/tailscale','/server-desktop','/settings','/updates','/terminal','/users'].includes(location.pathname)) {
     sidebar=document.createElement('aside');sidebar.id='shared-workspace-sidebar';sidebar.className='shared-workspace-drawer';sidebar.setAttribute('role','dialog');sidebar.setAttribute('aria-modal','true');sidebar.setAttribute('aria-label','Workspace navigation');
     const brand=document.createElement('a');brand.className='brand';brand.href='/dashboard';brand.textContent='Maximus Core';sidebar.append(brand);document.body.append(sidebar);
     const docks=location.pathname!=='/terminal',docked=()=>docks&&innerWidth>900;
@@ -81,7 +81,7 @@ function mayOpen(me, url) {
       coder('max-agents','Cursor','cursor-agents','cursor-app'),coder('opencode','OpenCode','opencode','opencode'),
     ]],
     ['files','Files','images',[link('files','Files','/files','folder-simple'),link('file-analytics','File Analytics','/files-dashboard','chart-bar')]],
-    ['system','Server','hard-drives',[link('network','Network','/network','network'),{id:'tailscale',name:'Tailscale',url:'/tailscale',logo:'/icons/brands/tailscale.svg?v=2'},link('logs','Logs','/logs','scroll'),link('updates','Updates','/updates','arrows-clockwise')]],
+    ['system','Server','hard-drives',[link('server-desktop','Server Desktop','/server-desktop','monitor'),link('network','Network','/network','network'),{id:'tailscale',name:'Tailscale',url:'/tailscale',logo:'/icons/brands/tailscale.svg?v=2'},link('logs','Logs','/logs','scroll'),link('updates','Updates','/updates','arrows-clockwise')]],
     ['custom','Custom Apps','puzzle-piece',[]],
   ].map(([id,name,icon,entries]) => ({id,name,icon,entries:entries.map(entry => typeof entry==='string'?apps.get(entry):entry).filter(Boolean).filter(entry => mayOpen(me,entry.url))})).filter(group => group.entries.length || group.id==='custom');
   // User-added apps (shared across every dashboard page via localStorage)

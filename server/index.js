@@ -41,9 +41,10 @@ import { attachNetworkOverview } from './network-overview.js';
 import { attachSetupRoutes, setupCode } from './setup.js';
 import { attachUpdateRoutes } from './app-updates.js';
 import { attachPrivateAccess, createPrivateServer, listenPrivately } from './private-access.js';
+import { attachDesktopSocket, attachServerDesktop } from './server-desktop.js';
 import { assistantAllowed, licenseStatusPayload, writeLicense, clearLicense, readLicense } from './license.js';
 import { attachCursorChatApi } from './cursor-chat-api.js';
-import { attachUsers, can, chatOwner, describe, guard, mayEnter, memberFilter, memberPath, memberRoots, memberSees, signIn, socketAllowed, userById } from './users.js';
+import { attachUsers, can, chatOwner, describe, guard, mayEnter, memberFilter, memberPath, memberRoots, memberSees, signIn, signOut, socketAllowed, userById } from './users.js';
 const require = createRequire(import.meta.url);
 const { ZipArchive } = require('archiver'); // v8 exports classes, not a function
 const execRaw = promisify(execCb);
@@ -270,6 +271,7 @@ attachSetupRoutes(app, {
 
 attachUsers(app, { requireAuth });
 attachPrivateAccess(app, PORT);
+attachServerDesktop(app);
 attachUpdateRoutes(app); // sign-in required: everything under /api is guarded above
 
 app.get('/setup-security', requireAuth, (req, res) => {
@@ -309,13 +311,8 @@ app.post('/auth/set-signup-code', requireAuth, express.urlencoded({ extended: fa
   return res.redirect('/dashboard.html');
 });
 
-app.post('/auth/logout', (req, res) => {
-  req.session.destroy(() => res.redirect('/login'));
-});
-
-app.get('/logout', (req, res) => {
-  req.session.destroy(() => res.redirect('/login'));
-});
+app.post('/auth/logout', signOut);
+app.get('/logout', signOut);
 
 
 // ── Dashboard push (same VAPID keys; stored as dash:<userId>) ─────────────────
@@ -2030,6 +2027,7 @@ server.headersTimeout = 125_000;
 if (typeof server.requestTimeout === 'number') server.requestTimeout = 0;
 if (typeof server.timeout === 'number') server.timeout = 0;
 attachTerminalServer(server, sessionMiddleware, socketAllowed);
+attachDesktopSocket(server, sessionMiddleware);
 listenPrivately(PORT, () => {
   listening = true;
   bootPhase = 'listening';

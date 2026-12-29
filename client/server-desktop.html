@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <title>Server Desktop — Maximus Core</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="optimize.css" />
+  <link rel="stylesheet" href="private-access.css" />
+  <link rel="stylesheet" href="server-desktop.css" />
+  <link rel="stylesheet" href="transitions.css" />
+  <link rel="stylesheet" href="/icons/regular/style.css">
+  <link rel="stylesheet" href="/shared-nav.css">
+  <link rel="stylesheet" href="/bottom-bar.css" />
+  <script src="/bottom-bar.js"></script>
+  <link rel="stylesheet" href="/shared-sidebar.css"><link rel="stylesheet" href="/people.css">
+</head>
+<body>
+  <div id="settings-app">
+    <header>
+      <h1>Server Desktop</h1>
+      <div class="sd-tools" id="tools" hidden>
+        <span class="sd-state" id="live" role="status"></span>
+        <button type="button" id="keys" class="sd-touch" title="Keyboard" aria-label="Keyboard"><i class="ph ph-keyboard" aria-hidden="true"></i></button>
+        <button type="button" id="again" title="Reconnect" aria-label="Reconnect"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
+        <button type="button" id="out" class="sd-wide" title="Open in its own window" aria-label="Open in its own window"><i class="ph ph-picture-in-picture" aria-hidden="true"></i></button>
+        <button type="button" id="full" title="Full screen" aria-label="Full screen"><i class="ph ph-arrows-out" aria-hidden="true"></i></button>
+        <button type="button" id="gear" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="panel"><i class="ph ph-gear" aria-hidden="true"></i></button>
+      </div>
+    </header>
+
+    <main class="op" id="guide" hidden>
+      <div class="op-col">
+        <section>
+          <div class="sd-top">
+            <i class="ph ph-monitor" aria-hidden="true"></i>
+            <div><b id="state" role="status">Checking…</b><span>See and use the screen of this computer from your phone or another computer, with mouse and keyboard. Only you can open it.</span></div>
+          </div>
+          <div id="steps" class="pa" aria-live="polite"></div>
+        </section>
+      </div>
+      <div class="op-col">
+        <section>
+          <h2><i class="ph ph-desktop" aria-hidden="true"></i>This computer</h2>
+          <ul class="op-list" id="facts"></ul>
+        </section>
+        <section>
+          <h2><i class="ph ph-shield-check" aria-hidden="true"></i>How it stays private</h2>
+          <ul class="sd-help">
+            <li><b>Off until you set it up:</b> nothing is installed or started before you press the button.</li>
+            <li><b>Only you:</b> people you invite to this dashboard can't open it or see it.</li>
+            <li><b>No open door:</b> the picture only travels through this dashboard, after your sign-in.</li>
+            <li><b>Easy to undo:</b> Remove in its settings takes everything off this computer again.</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <main class="sd-view" id="view" hidden>
+      <div class="sd-stage" id="stage"></div>
+      <aside class="sd-panel" id="panel" aria-label="Settings" hidden></aside>
+    </main>
+  </div>
+  <script src="server-desktop.js"></script>
+  <script src="transitions.js"></script>
+  <script defer src="/people.js"></script><script defer src="/shared-sidebar.js"></script>
+</body>
+</html>

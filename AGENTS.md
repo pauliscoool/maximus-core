@@ -51,6 +51,11 @@ The owner adds people on the **Users** page (**Main** menu). It walks them throu
 in Tailscale, and a message to send. Leave the choices to the owner, and never create an account, switch on Terminal or send an
 invitation for them. An invitation link gives access to whoever opens it first: do not print or store it.
 
+## The screen of this computer
+
+**Server Desktop** (**Server** menu, Linux only) shows this computer's desktop to its owner in the browser. The page checks the computer and installs
+what it needs. The owner presses the buttons there: do not install or start it for them, and do not edit `server/server-desktop.js` or give it a port.
+
 ## Optional extras, only if they want them
 
 - **AI chat:** the user connects an AI themselves on the **AI Chat** page (model name, **AI connections and memory**): their own

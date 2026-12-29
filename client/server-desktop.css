@@ -1,0 +1,62 @@
+/* The Server Desktop page (server-desktop.js). Boxes come from settings.css, lists from optimize.css, steps from private-access.css. */
+[hidden] { display: none !important; }
+.sd-top { display: flex; align-items: center; gap: 16px; padding: 20px 20px 0; }
+.sd-top > .ph { flex: none; font-size: 40px; }
+.sd-top b { display: block; font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
+.sd-top span { display: block; margin-top: 2px; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+#steps { padding: 8px 20px 14px; }
+.sd-help { padding: 12px 20px 20px !important; }
+.sd-help li { padding: 7px 0; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+.sd-help b { color: var(--text); font-weight: 600; }
+.sd-bar { height: 8px; margin-top: 12px; border-radius: 99px; background: var(--surface3); overflow: hidden; }
+.sd-bar i { display: block; height: 100%; border-radius: 99px; background: #22c55e; transition: width .4s; }
+.sd-try { position: relative; height: min(46vh, 380px); margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+
+.sd-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.sd-tools button, .sd-float button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface2); color: var(--text); font-size: 19px; cursor: pointer; transition: opacity .25s, border-color .25s; }
+.sd-tools button:hover { border-color: var(--text-subtle); }
+.sd-tools button[aria-expanded=true] { background: var(--text); color: var(--bg); }
+.sd-tools button:focus-visible, .sd-float button:focus-visible, .sd-panel :is(button, select):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.sd-state { display: inline-flex; align-items: center; gap: 7px; margin-right: 6px; color: var(--text-muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.sd-state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+.sd-state[data-is=live]::before { background: #22c55e; }
+.sd-state[data-is=off]::before { background: var(--text-subtle); }
+@media (hover: hover) and (pointer: fine) { .sd-touch { display: none !important; } }
+
+/* The picture fills what the header (and the bar at the bottom of a phone) leave free. */
+body.sd-on { overflow: hidden; }
+body.sd-on #settings-app { height: calc(100dvh - var(--bar-room, 0px)); min-height: 0; }
+.sd-view { flex: 1; min-height: 0; max-width: none; flex-direction: row; gap: 0; padding: 0; }
+.sd-stage { position: relative; flex: 1; min-width: 0; background: #000; overflow: hidden; }
+.sd-stage > .sd-clip { position: absolute; overflow: hidden; }
+.sd-clip iframe { position: absolute; max-width: none; border: 0; display: block; transform-origin: 0 0; }
+.sd-say { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; background: var(--bg); color: var(--text); text-align: center; transition: opacity .25s, visibility .25s; }
+.sd-say.is-gone { opacity: 0; visibility: hidden; }
+.sd-say .ph { font-size: 34px; color: var(--text-muted); }
+.sd-say p { max-width: 380px; margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+.sd-float { position: fixed; top: max(10px, env(safe-area-inset-top)); right: 10px; z-index: 10001; display: none; gap: 6px; opacity: .55; transition: opacity .25s; }
+.sd-float:hover, .sd-float:focus-within { opacity: 1; }
+body.sd-full .sd-float { display: flex; }
+body.sd-full .sd-stage { position: fixed; inset: 0; z-index: 10000; }
+body.sd-window .sd-leave { display: none; }
+
+.sd-panel { flex: none; width: 340px; overflow-y: auto; border-left: 1px solid var(--border); background: var(--surface); }
+.sd-panel h2 { padding: 18px 20px 8px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
+.sd-panel h2:not(:first-of-type) { margin-top: 10px; border-top: 1px solid var(--border); }
+.sd-row { display: flex; align-items: center; gap: 14px; padding: 10px 20px; }
+.sd-row > div { flex: 1; min-width: 0; }
+.sd-row b { display: block; font-size: 14px; font-weight: 600; }
+.sd-row small, .sd-note { display: block; margin-top: 2px; color: var(--text-muted); font-size: 12.5px; line-height: 1.4; }
+.sd-note { padding: 4px 20px 0; }
+.sd-panel .op-seg { grid-template-columns: repeat(2, 1fr); margin-top: 2px; }
+.sd-panel select { width: 100%; min-height: 42px; padding: 0 32px 0 12px; align-items: center; border: 1px solid var(--border); border-radius: 11px; background-color: var(--surface2); color: var(--text); font: inherit; font-size: 14px; }
+.sd-panel label.sd-pick { display: grid; gap: 6px; padding: 12px 20px 0; font-size: 14px; font-weight: 600; }
+.sd-panel :is(.op-small, .op-seg button) { font-family: inherit; }
+.sd-wrong { color: #ef4444 !important; }
+@media (max-width: 760px) {
+  .sd-panel { position: absolute; inset: 0; z-index: 5; width: auto; padding-bottom: 12px; border-left: 0; }
+  .sd-view { position: relative; }
+  .sd-tools button { width: 38px; height: 38px; }
+  .sd-tools:not([hidden]) { gap: 5px; }
+  .sd-wide, .sd-state { display: none !important; }
+}

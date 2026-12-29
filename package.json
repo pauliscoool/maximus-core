@@ -1,6 +1,6 @@
 {
   "name": "maximus-core",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "license": "AGPL-3.0-only",
   "description": "Maximus Core — self-hosted AI dashboard (a Maximus Dev product)",
   "main": "server/index.js",
@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
+    "@novnc/novnc": "1.7.0",
     "archiver": "^8.0.0",
     "axios": "^1.7.2",
     "bcrypt": "^6.0.0",

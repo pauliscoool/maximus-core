@@ -79,10 +79,14 @@ Favorites at the top of the menu, and menus you can move, pin and reorder with a
 **Optimize**, for computers with little memory: see what slows this one down, clean up safely (also on a schedule), see what came back,
 choose which programs start with the computer, and run a speed test.
 
-**Server Desktop** (Linux for now): see and use the screen of your server from your phone or another computer, with mouse, keyboard, copy and
-paste, and sound. A short guide checks the computer and installs what it needs, without a password. Only you, the owner, can open it, it opens
-no port, and one button takes it all off again. It uses [Selkies](https://github.com/selkies-project/selkies) (MPL-2.0), downloaded from its
-official place when you press Install. Desktops with Wayland are new here (Beta).
+**Server Desktop**: see and use the screen of your server from your phone or another computer, with mouse, keyboard, copy and
+paste, and sound on Linux. A short guide checks the computer and sets up what it needs. Only you, the owner, can open it.
+- **Linux:** [Selkies](https://github.com/selkies-project/selkies) (MPL-2.0), no password needed, no open port. Desktops with Wayland are new here (Beta).
+- **Windows** (Beta): [TightVNC](https://www.tightvnc.com/) (GPL-2.0). Windows asks for permission once; it only answers the computer itself.
+- **Mac** (Beta): the Screen Sharing that every Mac has. You switch it on yourself, and sign in with your account on the Mac.
+
+The Linux and Windows programs come from their official place when you press Install, and Remove takes them off again. On Windows and Mac
+[noVNC](https://github.com/novnc/noVNC) (MPL-2.0) draws the picture.
 
 Also: AI chat, coding agents (Claude Code, Codex, Cursor, OpenCode), logs and network tools.
 

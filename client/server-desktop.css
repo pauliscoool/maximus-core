@@ -30,6 +30,11 @@ body.sd-on #settings-app { height: calc(100dvh - var(--bar-room, 0px)); min-heig
 .sd-stage { position: relative; flex: 1; min-width: 0; background: #000; overflow: hidden; }
 .sd-stage > .sd-clip { position: absolute; overflow: hidden; }
 .sd-clip iframe { position: absolute; max-width: none; border: 0; display: block; transform-origin: 0 0; }
+.sd-vnc { position: absolute; inset: 0; }
+.sd-keys { position: absolute; bottom: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none; font-size: 16px; pointer-events: none; }
+.sd-login { display: grid; gap: 10px; width: min(280px, 80vw); }
+.sd-login button { text-align: center; }
+.sd-login input { min-height: 42px; padding: 0 12px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface2); color: var(--text); font: inherit; font-size: 16px; }
 .sd-say { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; background: var(--bg); color: var(--text); text-align: center; transition: opacity .25s, visibility .25s; }
 .sd-say.is-gone { opacity: 0; visibility: hidden; }
 .sd-say .ph { font-size: 34px; color: var(--text-muted); }

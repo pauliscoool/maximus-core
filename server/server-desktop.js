@@ -1,16 +1,19 @@
 // Server Desktop: this computer's own screen in the dashboard, for the owner only.
 //   1. Nothing is installed or started until the owner does it on the page.
-//   2. The streaming program (Selkies, MPL-2.0) sits in its own folder, runs without administrator rights and listens on a
-//      private socket file: it has no network port, so the only way in is through the dashboard's sign-in.
+//   2. Linux: the streaming program (Selkies, MPL-2.0) sits in its own folder, runs without administrator rights and listens
+//      on a private socket file: it has no network port, so the only way in is through the dashboard's sign-in.
+//      Windows and macOS: desktop-vnc.js.
 //   3. Every page, picture and live connection goes through the owner check, and ends when that sign-in ends.
 import crypto from 'crypto';
 import fs from 'fs';
 import http from 'http';
 import os from 'os';
 import path from 'path';
+import express from 'express';
 import zlib from 'zlib';
 import { execFile, spawn } from 'child_process';
 import { promisify } from 'util';
+import * as vnc from './desktop-vnc.js';
 import { dataDir } from './platform.js';
 import { sameOrigin } from './private-access.js';
 import { ownerSocket } from './users.js';
@@ -30,6 +33,7 @@ const APP = path.join(HOME, `selkies-${VERSION}`);
 const PROGRAM = path.join(APP, 'bin', 'selkies');
 const SETTINGS = path.join(HOME, 'settings.json');
 const PID = path.join(HOME, 'pid');
+const LINUX = process.platform === 'linux';
 const run = promisify(execFile);
 const inflate = promisify(zlib.inflateRaw);
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -167,25 +171,37 @@ export async function unpack(zip, to) {
 }
 
 let installing = null; // { percent, say } while it runs, { message } when it failed
+/** The file behind an address, if it is exactly the one that was checked before. */
+async function download(address, sum) {
+  const res = await fetch(address, { signal: AbortSignal.timeout(20 * 60_000) }).catch(() => null);
+  if (!res?.ok) throw plain('The download did not start. Check the internet connection of this computer, then try again.');
+  const total = Number(res.headers.get('content-length')) || 48e6;
+  const parts = [];
+  let got = 0;
+  try {
+    for await (const part of res.body) {
+      parts.push(part);
+      got += part.length;
+      installing.percent = Math.min(90, Math.round(got / total * 90));
+    }
+  } catch { throw plain('The download stopped halfway. Try again.'); }
+  const bytes = Buffer.concat(parts);
+  if (crypto.createHash('sha256').update(bytes).digest('hex') !== sum) throw plain('The download was damaged or changed on the way, so nothing was installed. Try again.');
+  return bytes;
+}
 async function install() {
-  const [address, sum] = DOWNLOADS[kind()];
   const fresh = path.join(HOME, 'new');
   installing = { percent: 0, say: 'Downloading' };
   try {
-    const res = await fetch(FROM + address, { signal: AbortSignal.timeout(20 * 60_000) }).catch(() => null);
-    if (!res?.ok) throw plain('The download did not start. Check the internet connection of this computer, then try again.');
-    const total = Number(res.headers.get('content-length')) || 48e6;
-    const parts = [];
-    let got = 0;
-    try {
-      for await (const part of res.body) {
-        parts.push(part);
-        got += part.length;
-        installing.percent = Math.min(90, Math.round(got / total * 90));
-      }
-    } catch { throw plain('The download stopped halfway. Try again.'); }
-    const zip = Buffer.concat(parts);
-    if (crypto.createHash('sha256').update(zip).digest('hex') !== sum) throw plain('The download was damaged or changed on the way, so nothing was installed. Try again.');
+    if (vnc.WINDOWS) {
+      const bytes = await download(...vnc.TIGHTVNC);
+      installing = { percent: 92, say: 'Asking' };
+      await vnc.installTightVnc(HOME, bytes);
+      installing = null;
+      return;
+    }
+    const [address, sum] = DOWNLOADS[kind()];
+    const zip = await download(FROM + address, sum);
     installing = { percent: 92, say: 'Unpacking' };
     await fs.promises.rm(fresh, { recursive: true, force: true });
     await unpack(zip, fresh);
@@ -251,8 +267,9 @@ const answers = (socket) => new Promise((ok) => {
 });
 
 let starting = null;
-function start() { // two pages that open at once get the same program
-  return program ? program.up : (starting ||= launch().finally(() => { starting = null; }));
+function start() {
+  if (!LINUX) return vnc.start(HOME);
+  return program ? program.up : (starting ||= launch().finally(() => { starting = null; })); // two pages that open at once get the same program
 }
 async function launch() {
   const s = session();
@@ -343,7 +360,9 @@ export function attachDesktopSocket(server, sessionMiddleware) {
     if (!sameOrigin(req.headers)) return socket.destroy();
     const res = { getHeader() {}, setHeader() {}, end() {} };
     sessionMiddleware(req, res, () => {
-      if (!ownerSocket(req, socket) || !program) return socket.destroy();
+      if (!ownerSocket(req, socket)) return socket.destroy();
+      if (!LINUX) return vnc.join(HOME, req, socket, head);
+      if (!program) return socket.destroy();
       const up = http.request({ socketPath: program.socket, path: req.url, headers: { ...passOn(req.headers), origin: 'http://localhost', connection: 'Upgrade', upgrade: 'websocket' } });
       up.on('error', () => socket.destroy());
       up.on('response', () => socket.destroy()); // it said no
@@ -364,18 +383,18 @@ export function attachDesktopSocket(server, sessionMiddleware) {
 }
 
 async function state() {
-  const linux = process.platform === 'linux';
-  const s = linux ? session() : null;
+  const s = LINUX ? session() : null;
   const own = settings();
   const { bavail, bsize } = await fs.promises.statfs(dataDir());
   const free = Math.round(bavail * bsize / 1e6);
-  const installed = fs.existsSync(PROGRAM);
-  const problem = !linux ? 'system' : !DOWNLOADS[kind()] ? 'processor' : !s ? 'nodesktop' : !installed && free < NEEDS_MB ? 'space' : '';
+  const installed = LINUX ? fs.existsSync(PROGRAM) : await vnc.installed(HOME);
+  const problem = LINUX ? (!DOWNLOADS[kind()] ? 'processor' : !s ? 'nodesktop' : !installed && free < NEEDS_MB ? 'space' : '')
+    : vnc.WINDOWS ? (process.arch !== 'x64' ? 'processor' : vnc.taken(HOME) && !installing ? 'taken' : '') : vnc.MAC ? '' : 'system';
   return {
     step: problem ? 'check' : installing ? (installing.message ? 'installfailed' : 'installing') : !installed ? 'install' : own.ready ? 'ready' : 'test',
     problem, message: installing?.message, percent: installing?.percent, say: installing?.say,
     installed, settings: own, running: Boolean(program), watchers,
-    computer: { platform: process.platform, name: os.hostname(), system: linux ? systemName() : process.platform === 'win32' ? 'Windows' : process.platform === 'darwin' ? 'macOS' : os.type(), graphics: linux ? graphics() : '', free, session: s?.type || '', desktop: s?.env.XDG_CURRENT_DESKTOP || '', picture: await screens(s), sound: Boolean(s && await speaker(s)) },
+    computer: { platform: process.platform, name: os.hostname(), system: LINUX ? systemName() : vnc.WINDOWS ? os.version() : vnc.MAC ? 'macOS' : os.type(), graphics: LINUX ? graphics() : '', free, session: s?.type || '', desktop: s?.env.XDG_CURRENT_DESKTOP || '', picture: await screens(s), sound: Boolean(s && await speaker(s)) },
   };
 }
 
@@ -391,6 +410,7 @@ async function setSize({ screen, width, height }) {
 
 async function remove() {
   await stop();
+  await vnc.remove(HOME);
   const { normalSize } = settings();
   if (normalSize) await setSize(normalSize).catch(() => {}); // that screen may be unplugged by now
   await fs.promises.rm(HOME, { recursive: true, force: true });
@@ -402,8 +422,8 @@ export function attachServerDesktop(app) {
   stopLeftover();
   const answer = (work) => async (req, res) => {
     try {
-      await work(req.body || {});
-      res.json(await state());
+      const more = await work(req.body || {});
+      res.json({ ...await state(), ...more });
     } catch (err) {
       if (!err.plain) console.error('[server-desktop]', err);
       res.status(err.plain ? 400 : 500).json({ error: err.plain ? err.message : 'That did not work. Try again.' });
@@ -411,6 +431,7 @@ export function attachServerDesktop(app) {
   };
   app.get('/api/server-desktop', answer(() => {}));
   app.post('/api/server-desktop/install', answer(async () => {
+    if (vnc.MAC) return vnc.openMacSettings();
     if ((await state()).step.startsWith('install') && (!installing || installing.message)) install(); // goes on by itself; the page asks how far it is
   }));
   app.post('/api/server-desktop/start', answer(start));
@@ -428,5 +449,6 @@ export function attachServerDesktop(app) {
     rest();
     if (program && RESTARTS.some((k) => k in change && change[k] !== before[k])) { await stop(); await start(); }
   }));
-  app.use(VIEW, view);
+  if (LINUX) app.use(VIEW, view);
+  else app.use('/api/server-desktop/novnc', express.static(path.join(import.meta.dirname, '../node_modules/@novnc/novnc'))); // draws the picture in the page
 }

@@ -112,7 +112,7 @@ try {
   for (const bad of [{ dark: '</script>' }, { textScale: '1' }, [], { mode: 'dark', x: 1 }]) assert.equal((await put(bad)).status, 400);
   assert.equal((await put(good)).status, 200);
   assert.deepEqual(await (await fetch(`${base}/api/theme`)).json(), good);
-  for (const url of ['/login', '/dashboard.html', '/optimize.html', '/']) {
+  for (const url of ['/login', '/dashboard.html', '/optimize.html', '/tailscale.html', '/']) {
     const res = await fetch(base + url);
     assert.match(res.headers.get('content-type'), /text\/html/);
     assert.match(await res.text(), /data-theme="\{&#34;mode&#34;:&#34;auto&#34;/, url);

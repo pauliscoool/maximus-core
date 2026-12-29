@@ -1,3 +1,4 @@
+import './hide-windows.js'; // first: before anything can start a program
 import express from 'express';
 import { cleanUrls } from './clean-urls.js';
 import path from 'path';

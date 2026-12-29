@@ -416,7 +416,7 @@
         ${feature('folder-simple', 'Files', 'Browse, upload and preview')}
         ${feature('robot', 'AI & Coding', 'Claude Code, Codex, Cursor, OpenCode')}
         ${feature('magnifying-glass', 'Search', 'Pages and quick commands')}
-        ${feature('device-mobile', 'Phone', 'Settings, Private access')}
+        ${feature('device-mobile', 'Phone', 'Server, Tailscale')}
         ${feature('palette', 'Themes', 'Settings, Appearance')}
         ${feature('arrows-clockwise', 'Updates', 'One press installs them')}
       </div>

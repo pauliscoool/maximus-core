@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <title>Tailscale — Maximus Core</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="optimize.css" />
+  <link rel="stylesheet" href="transitions.css" />
+  <link rel="stylesheet" href="/icons/regular/style.css">
+  <link rel="stylesheet" href="/shared-nav.css">
+  <style>
+    .ts-top { display: flex; align-items: center; gap: 16px; padding: 20px 20px 0; }
+    .ts-top img { flex: none; width: 44px; height: 44px; }
+    .ts-top b { display: block; font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
+    .ts-top span { display: block; margin-top: 2px; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+    #steps { padding: 8px 20px 14px; }
+    #address { overflow-wrap: anywhere; }
+    .ts-help { padding: 12px 20px 20px !important; }
+    .ts-help li { padding: 7px 0; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+    .ts-help b { color: var(--text); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div id="settings-app">
+    <header><h1>Tailscale</h1></header>
+
+    <main class="op">
+      <div class="op-col">
+      <section>
+        <div class="ts-top">
+          <img src="/icons/brands/tailscale.svg" alt="" />
+          <div><b id="state" role="status">Checking…</b><span>Open this dashboard on your phone and your other computers, from anywhere. Free, always over https, and nobody else can get in.</span></div>
+        </div>
+        <div id="steps"></div>
+      </section>
+      </div>
+
+      <div class="op-col">
+      <section>
+        <h2><i class="ph ph-devices" aria-hidden="true"></i>Your devices</h2>
+        <ul class="op-list" id="devices"></ul>
+      </section>
+
+      <section>
+        <h2><i class="ph ph-plugs-connected" aria-hidden="true"></i>Connection</h2>
+        <p class="op-say">Opens your private address the way your phone does.</p>
+        <div class="op-do">
+          <button type="button" id="test" class="op-small" disabled><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Check the connection</button>
+          <span class="op-say" id="result" role="status"></span>
+        </div>
+        <h3>If a device can't open it</h3>
+        <ul class="ts-help">
+          <li><b>Tailscale is on:</b> open the app on that device. It has to say Connected.</li>
+          <li><b>Same account:</b> both devices use the same Tailscale account.</li>
+          <li><b>This computer is awake:</b> it can't answer while it sleeps or is off.</li>
+          <li><b>Only one VPN:</b> phones run one VPN at a time, so switch other VPN apps off.</li>
+        </ul>
+      </section>
+      </div>
+    </main>
+  </div>
+  <script src="private-access.js"></script>
+  <script src="tailscale.js"></script>
+  <script src="transitions.js"></script>
+  <link rel="stylesheet" href="/shared-sidebar.css">
+  <script defer src="/shared-sidebar.js"></script>
+</body>
+</html>

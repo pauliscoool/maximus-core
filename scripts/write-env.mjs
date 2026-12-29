@@ -7,9 +7,14 @@ import { writeRules } from '../server/agent-guard.js';
 
 const env = fs.existsSync('.env') ? fs.readFileSync('.env', 'utf8') : '';
 const has = (k) => new RegExp(`^${k}=.`, 'm').test(env);
-const free = (p) => new Promise((done) => {
-  const s = net.createServer().once('error', () => done(false)).listen(p, () => s.close(() => done(true)));
+// Only on this computer: listening on every network makes Windows Firewall ask a question during the install.
+const answers = (port, host) => new Promise((done) => {
+  const s = net.connect({ port, host }, () => { s.destroy(); done(true); }).once('error', () => done(false));
 });
+const opens = (port) => new Promise((done) => {
+  const s = net.createServer().once('error', () => done(false)).listen(port, '127.0.0.1', () => s.close(() => done(true)));
+});
+const free = async (port) => !(await Promise.all([answers(port, '127.0.0.1'), answers(port, '::1')])).includes(true) && opens(port);
 const add = [];
 if (!has('PORT')) {
   let port = Number(process.env.PORT) || 3000;

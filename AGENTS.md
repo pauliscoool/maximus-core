@@ -33,15 +33,15 @@ belong to them. Nothing of Paul's comes with it: no accounts, keys, addresses or
 ## Phone and other computers (Tailscale)
 
 The dashboard only opens on this computer and, over https, on the owner's own devices through Tailscale. Offer this; skip
-it if they only use this computer. The setup screen's last step and **Dashboard Settings**, **Private access** guide them live, so
-let them press the buttons there. You can prepare it:
+it if they only use this computer. The setup screen's last step and the **Tailscale** page (**Server** menu) guide them live and do
+most by themselves, so let them press the buttons there. On Windows **Set it up for me** also installs it. You can prepare it:
 
 1. Install Tailscale, with their yes. Linux: `curl -fsSL https://tailscale.com/install.sh | sh`. Windows:
    `winget install --id Tailscale.Tailscale -e`, or the download from tailscale.com. macOS: the download or App Store.
 2. They sign in themselves: `sudo tailscale up` on Linux prints a link; the app does it on Windows and macOS.
 3. Linux only: `sudo tailscale set --operator=$USER`, so the dashboard can turn it on without `sudo`.
-4. They press **Turn on private access**. If a Tailscale page opens, they choose **Enable**. The https address appears.
-5. On the phone: Tailscale with the same account, open that address, add it to the home screen.
+4. The page then turns on the address by itself, or they press **Turn on private access**. If a Tailscale page opens, they choose **Enable**. The https address appears.
+5. On the phone: they pick their device on the page and scan its two codes, then add the dashboard to the home screen.
 
 Port 443 already used by something else on their Tailscale? The dashboard picks 8443 by itself and leaves the other alone.
 

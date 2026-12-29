@@ -48,7 +48,7 @@ function run(command, args, options = {}) {
   });
 }
 
-const git = (root, ...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 }).trim();
+const git = (root, ...args) => execFileSync('git', args, { cwd: root, windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 }).trim();
 
 /** Git installs move forward with git, so they stay a normal clone. Refuses rather than losing someone's own changes. */
 export function prepareGit(root, sha, remote = `https://github.com/${REPO}.git`) {

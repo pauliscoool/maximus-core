@@ -16,7 +16,15 @@ fs.writeFileSync(path.join(dir, 'fake.cjs'), `
 const fs = require('fs'), file = ${JSON.stringify(stateFile)}, s = JSON.parse(fs.readFileSync(file, 'utf8')), a = process.argv.slice(2).join(' ');
 const out = (v) => console.log(typeof v === 'string' ? v : JSON.stringify(v));
 const name = 'my-pc.tail1234.ts.net';
-if (a === 'status --json') out({ BackendState: s.backend, AuthURL: s.auth || '', Self: { DNSName: name + '.' } });
+if (a === 'status --json') out({ BackendState: s.backend, AuthURL: s.auth || '', Self: { DNSName: name + '.', OS: 'linux', KeyExpiry: '2030-01-02T00:00:00Z' }, Peer: s.peers || {} });
+else if (a === 'up') {
+  s.ups = (s.ups || 0) + 1;
+  if (s.mode === 'denied') { console.error('Access denied: checkprefs access denied\\nUse sudo tailscale up'); process.exit(1); }
+  const link = s.backend !== 'Stopped';
+  if (!link) s.backend = 'Running';
+  fs.writeFileSync(file, JSON.stringify(s));
+  if (link) { console.error('\\nTo authenticate, visit:\\n\\n\\thttps://login.tailscale.com/a/abc123\\n'); setTimeout(() => {}, 60000); }
+}
 else if (a === 'serve status --json') out(s.config);
 else if (a.startsWith('serve --bg')) {
   if (s.mode === 'approve') { out('Serve is not enabled on your tailnet.\\nTo enable, visit:\\n\\n\\thttps://login.tailscale.com/f/serve?node=abc\\n'); setTimeout(() => {}, 60000); }
@@ -100,12 +108,27 @@ console.log('listens on this computer only: OK');
 // Setting up Tailscale
 if (!windows) {
   attachPrivateAccess({ get: (url, fn) => { routes[url] = fn; }, post: (url, fn) => { routes[url] = fn; } }, port);
-  const call = (url) => new Promise((done) => { routes[url]({}, { json: done, status: () => ({ json: done }) }); });
+  const call = (url) => new Promise((done) => { routes[url]({ query: {} }, { json: done, status: () => ({ json: done }) }); });
   const enable = () => call('/api/private-access/enable');
   const other = { TCP: { 443: { HTTPS: true } }, Web: { 'my-pc.tail1234.ts.net:443': { Handlers: { '/': { Proxy: 'http://127.0.0.1:1' } } } } };
 
   write({ backend: 'NeedsLogin', auth: 'https://login.tailscale.com/a/xyz', config: {} });
   assert.deepEqual(await accessState(port), { step: 'signin', platform: process.platform, url: 'https://login.tailscale.com/a/xyz' });
+  // What the page does by itself
+  write({ backend: 'NeedsLogin', config: {} });
+  const signin = { step: 'signin', platform: process.platform, url: 'https://login.tailscale.com/a/abc123' };
+  assert.deepEqual(await Promise.all([enable(), enable()]), [signin, signin], 'gets the sign-in link');
+  assert.equal(read().ups, 1, 'asks for one link, not one for every look');
+  write({ backend: 'Starting', config: {} });
+  assert.equal((await call('/api/private-access')).step, 'start');
+  write({ backend: 'Stopped', config: {} });
+  assert.equal((await call('/api/private-access')).step, 'off');
+  assert.equal(read().ups, undefined, 'looking never switches Tailscale on');
+  assert.equal((await enable()).step, 'enable', 'connects again');
+  if (process.platform === 'linux') {
+    write({ backend: 'Stopped', mode: 'denied', config: {} });
+    assert.equal((await enable()).step, 'permission');
+  }
   write({ backend: 'Running', mode: 'approve', config: {} });
   assert.deepEqual(await enable(), { step: 'approve', url: 'https://login.tailscale.com/f/serve?node=abc' });
   if (process.platform === 'linux') {
@@ -114,19 +137,31 @@ if (!windows) {
   }
   write({ backend: 'Running', config: {} });
   assert.deepEqual(await call('/api/private-access'), { step: 'enable' });
-  assert.deepEqual(await enable(), { step: 'ready', url: 'https://my-pc.tail1234.ts.net' });
+  const self = { name: 'my-pc', os: 'linux', online: true, seen: 0, expires: Date.parse('2030-01-02') };
+  assert.deepEqual(await enable(), { step: 'ready', url: 'https://my-pc.tail1234.ts.net', self, devices: [] });
   assert.deepEqual(read().ran.map((r) => r.split(' ')[2]), ['--https=443', '--http=80']);
   assert.deepEqual(await ask({ ...phone, host: 'my-pc', 'x-forwarded-proto': 'http' }), { status: 302, to: 'https://my-pc.tail1234.ts.net/files?a=1', body: '' }, 'http goes to https');
   assert.equal((await ask({ ...phone, 'x-forwarded-proto': 'http' }, '/api/x', 'POST')).status, 403, 'nothing is accepted over http');
 
   write({ backend: 'Running', config: other });
-  assert.deepEqual(await enable(), { step: 'ready', url: 'https://my-pc.tail1234.ts.net:8443' }, 'leaves another service on 443 alone');
+  assert.deepEqual(await enable(), { step: 'ready', url: 'https://my-pc.tail1234.ts.net:8443', self, devices: [] }, 'leaves another service on 443 alone');
   assert.equal(read().config.Web['my-pc.tail1234.ts.net:443'].Handlers['/'].Proxy, 'http://127.0.0.1:1');
 
   const s = read();
   write({ ...s, config: { ...s.config, AllowFunnel: { 'my-pc.tail1234.ts.net:8443': true, 'my-pc.tail1234.ts.net:443': true } } });
   await accessState(port);
   assert.deepEqual(read().config.AllowFunnel, { 'my-pc.tail1234.ts.net:443': true }, 'Funnel is switched off for the dashboard, and only there');
+
+  const seen = '2026-12-01T00:00:00Z';
+  write({ ...read(), peers: {
+    a: { DNSName: 'old-tablet.tail1234.ts.net.', OS: 'android', Online: false, LastSeen: seen },
+    b: { DNSName: 'my-phone.tail1234.ts.net.', OS: 'iOS', Online: true, LastSeen: seen },
+    c: { DNSName: 'a-friend.other.ts.net.', OS: 'linux', Online: true, ShareeNode: true },
+  } });
+  assert.deepEqual((await accessState(port)).devices, [
+    { name: 'my-phone', os: 'iOS', online: true, seen: 0 }, { name: 'old-tablet', os: 'android', online: false, seen: Date.parse(seen) },
+  ]);
+  assert.equal((await call('/api/private-access/test')).ok, false, 'the pretend address does not answer');
   console.log('Tailscale setup: OK');
 }
 

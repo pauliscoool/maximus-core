@@ -115,7 +115,7 @@ export function keepChange(file) {
 export function handEditGuard(root = appRoot(), data = dataDir()) {
   chosen = read(settingsPath(data));
   const installed = fs.existsSync(path.join(root, '.claude/settings.local.json'));
-  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const git = (...args) => execFileSync('git', args, { cwd: root, windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   return () => {
     if (!same(chosen, read(settingsPath(data)))) putBack(settingsPath(data), chosen);
     if (!installed) return; // a developer's copy: leave their work alone

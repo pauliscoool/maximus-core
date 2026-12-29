@@ -107,11 +107,11 @@ Nothing installs until you press the button.
 </p>
 
 Your phone connects through [Tailscale](https://tailscale.com), a free app that links your own devices privately. It works
-at home and away. The setup screen walks you through it, and it is always in **Dashboard Settings**, under **Private access**:
+at home and away. The setup screen walks you through it, and it is always in the **Server** menu, under **Tailscale**:
 
-1. Install Tailscale on your computer and sign in.
-2. Press **Turn on private access**. If Tailscale asks to allow https, press **Enable** once.
-3. Install Tailscale on your phone, sign in with the same account and open the `https://` address the dashboard shows.
+1. Press **Set it up for me** (Windows), or do the one step it shows (Linux, macOS), and sign in. The rest happens by itself.
+   If Tailscale asks to allow https, press **Enable** once.
+2. Pick your phone or other device there and scan the two codes: one for the Tailscale app, one for your dashboard.
 4. Add it to your home screen: **⋮** then **Add to Home screen** (Android), or **Share** then **Add to Home Screen** (iPhone).
 
 ## AI Chat with any AI

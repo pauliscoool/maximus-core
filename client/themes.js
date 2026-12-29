@@ -182,7 +182,7 @@
       if (mode === 'light') {
         css += `:where(html[data-mode=light]) :where(${islands}){color:#e6e6e6}`;
         // The logos that are drawn in white only.
-        css += `html[data-mode=light] :is(${['cursor-logo', '/cursor', '/openai', '/xai', '/kimi', '/glm', '/freellm', '/model-icons/codex', '/model-icons/opencode']
+        css += `html[data-mode=light] :is(${['cursor-logo', '/cursor', '/openai', '/xai', '/kimi', '/glm', '/freellm', '/model-icons/codex', '/model-icons/opencode', '/brands/tailscale']
           .map((n) => `img[src*="${n}.svg"]`).join(',')}){filter:invert(1)}`;
       }
     }

@@ -29,7 +29,7 @@ export function readHours() {
 export function installedCommit(root = appRoot()) {
   try {
     if (fs.existsSync(path.join(root, '.git'))) {
-      return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+      return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, windowsHide: true, encoding: 'utf8' }).trim();
     }
     const stamp = fs.readFileSync(path.join(root, 'build-commit.txt'), 'utf8').trim();
     return /^[0-9a-f]{40}$/.test(stamp) ? stamp : null;

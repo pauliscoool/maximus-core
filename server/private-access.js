@@ -9,7 +9,8 @@ import fs from 'fs';
 import http from 'http';
 import net from 'net';
 import os from 'os';
-import { execFile } from 'child_process';
+import path from 'path';
+import { execFile, spawn } from 'child_process';
 
 const LOOPBACK = /^(127\.\d+\.\d+\.\d+|::1|::ffff:127\.\d+\.\d+\.\d+)$/;
 const LOCAL_NAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -90,13 +91,14 @@ const PLACES = [
   '/opt/homebrew/bin/tailscale',
 ];
 
-/** Runs the Tailscale command. `code` is 'ENOENT' when it isn't installed; `until` ends a command that would wait. */
-function tailscale(args, { until, timeout = 15_000 } = {}) {
+/** Runs the Tailscale command. `code` is 'ENOENT' when it isn't installed; `until` ends a
+ *  command that would wait, `seen` gets what it wrote so far. */
+function tailscale(args, { until, seen: tell, timeout = 15_000 } = {}) {
   const run = (file) => new Promise((done) => {
     const options = { timeout, windowsHide: true, env: { ...process.env, TAILSCALE_BE_CLI: '1' } };
     const child = execFile(file, args, options, (err, stdout, stderr) => done({ code: err ? err.code ?? 'stopped' : 0, stdout, text: `${stdout}\n${stderr}` }));
     let seen = '';
-    const watch = (chunk) => { seen += chunk; if (until?.test(seen)) child.kill(); };
+    const watch = (chunk) => { seen += chunk; tell?.(seen); if (until?.test(seen)) child.kill(); };
     child.stdout?.on('data', watch);
     child.stderr?.on('data', watch);
   });
@@ -120,12 +122,33 @@ function served(config, port) {
   });
 }
 
-/** What the owner has to do next: install, signin, enable, or ready with the https address. */
+const SIGN_IN = /https:\/\/login\.tailscale\.com\/a\/[\w-]+/;
+const APPROVE = /https:\/\/login\.tailscale\.com\/f\/\S+/;
+const platform = process.platform;
+let installing = null; // Windows only: { asking } while it runs, { message } when it failed
+
+/** This computer and the owner's other devices, for the Tailscale page. */
+function devicesOf(data) {
+  const device = (d) => ({ name: (d.DNSName || d.HostName || '').split('.')[0], os: d.OS || '', online: Boolean(d.Online), seen: Date.parse(d.LastSeen) || 0 });
+  return {
+    self: { ...device(data.Self || {}), online: true, expires: Date.parse(data.Self?.KeyExpiry) || 0 },
+    devices: Object.values(data.Peer || {}).filter((d) => !d.ShareeNode).map(device)
+      .map((d) => ({ ...d, seen: d.online ? 0 : Math.max(0, d.seen) })) // a time that keeps moving would redraw the page
+      .sort((a, b) => b.online - a.online || a.name.localeCompare(b.name)),
+  };
+}
+
+/** Where the setup is: install, installing, start, signin, off, enable, or ready with the https address. */
 export async function accessState(port) {
   const { code, data } = await json('status', '--json');
-  if (code === 'ENOENT') return { step: 'install', platform: process.platform };
-  if (data?.BackendState !== 'Running') {
-    return { step: 'signin', platform: process.platform, url: /^https:\/\/\S+$/.test(data?.AuthURL || '') ? data.AuthURL : '' };
+  if (code === 'ENOENT') {
+    if (installing?.message) return { step: 'installfailed', platform, message: installing.message };
+    return installing ? { step: 'installing', platform, asking: installing.asking } : { step: 'install', platform };
+  }
+  if (!data || ['NoState', 'Starting'].includes(data.BackendState)) return { step: 'start', platform };
+  if (data.BackendState === 'Stopped') return { step: 'off', platform };
+  if (data.BackendState !== 'Running') {
+    return { step: 'signin', platform, url: /^https:\/\/\S+$/.test(data.AuthURL || '') ? data.AuthURL : '' };
   }
   const config = (await json('serve', 'status', '--json')).data;
   const found = served(config, port);
@@ -134,22 +157,93 @@ export async function accessState(port) {
     await tailscale(['serve', '--bg', `--https=${open.port}`, target(port)]); // "serve" replaces "funnel" on that port
   }
   origin = found.find((s) => s.https)?.url || '';
-  return origin ? { step: 'ready', url: origin } : { step: 'enable', config };
+  return origin ? { step: 'ready', url: origin, ...devicesOf(data) } : { step: 'enable', config };
 }
 
-async function enable(port) {
+/** Downloads Tailscale's own Windows setup, checks who signed it, and starts it. Windows asks the owner to allow it. */
+async function installOnWindows() {
+  installing = { asking: false };
+  let dir;
+  try {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tailscale-setup-'));
+    const file = path.join(dir, 'tailscale-setup.exe');
+    const res = await fetch('https://pkgs.tailscale.com/stable/tailscale-setup-latest.exe', { signal: AbortSignal.timeout(10 * 60_000) });
+    if (!res.ok) throw new Error('Could not download Tailscale. Check the internet connection.');
+    fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+    installing = { asking: true };
+    const script = [
+      "$ErrorActionPreference = 'Stop'",
+      '$s = Get-AuthenticodeSignature $env:TS_SETUP',
+      "if ($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notmatch 'O=\"?Tailscale') { exit 90 }",
+      "try { $p = Start-Process $env:TS_SETUP -ArgumentList '/quiet' -Verb RunAs -PassThru -Wait } catch { exit 91 }",
+      'exit $p.ExitCode',
+    ].join('; ');
+    const code = await new Promise((done) => {
+      execFile('powershell', ['-NoProfile', '-Command', script], { windowsHide: true, timeout: 15 * 60_000, env: { ...process.env, TS_SETUP: file } }, (err) => done(err ? err.code ?? 1 : 0));
+    });
+    if (code === 90) throw new Error('The download was not signed by Tailscale, so it was not opened.');
+    if (code === 91) throw new Error('Windows asked for permission and did not get it. Try again and choose Yes.');
+    const missing = (await tailscale(['version'])).code === 'ENOENT';
+    if (missing || (code !== 0 && code !== 3010)) throw new Error(`Tailscale's setup stopped with code ${code}.`); // 3010: worked, wants a restart
+    installing = null;
+  } catch (err) {
+    installing = { message: err.name === 'TimeoutError' || err.message === 'fetch failed' ? 'Could not download Tailscale. Check the internet connection.' : err.message };
+  } finally {
+    if (dir) try { fs.rmSync(dir, { recursive: true, force: true }); } catch {}
+  }
+}
+
+let opened = 0;
+/** Tailscale's own window has to run on Windows and macOS before it connects. */
+function openApp() {
+  if (Date.now() - opened < 60_000) return; // the page asks every few seconds
+  opened = Date.now();
+  const [file, ...args] = platform === 'win32' ? ['C:\\Program Files\\Tailscale\\tailscale-ipn.exe'] : ['open', '-a', 'Tailscale'];
+  spawn(file, args, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
+}
+
+let signingIn = null; // one sign-in at a time; it waits up to ten minutes for the owner
+/** Asks Tailscale for a sign-in link and waits until the owner has signed in. Not "tailscale login": that adds this computer again. */
+function signIn() {
+  signingIn ||= new Promise((link) => {
+    tailscale(['up'], { seen: (text) => { if (SIGN_IN.test(text)) link(text.match(SIGN_IN)[0]); }, timeout: 10 * 60_000 })
+      .then(() => { signingIn = null; link(''); });
+  });
+  return signingIn;
+}
+
+const needsRoot = (text) => platform === 'linux' && /access denied|operator|must be root|permission|use sudo/i.test(text);
+const permission = { step: 'permission', command: `sudo tailscale set --operator=${os.userInfo().username}` };
+
+/** Does the next step that needs no person, and answers with what is left. The page calls it until it is ready. */
+async function advance(port, req) {
   const state = await accessState(port);
-  if (state.step !== 'enable') return state;
+  // Only a press installs. The page also asks here to see how far it is, and after a "No" that would ask Windows again and again.
+  if (['install', 'installfailed'].includes(state.step) && platform === 'win32' && req.query.press) {
+    if (!installing || installing.message) installOnWindows();
+    return { step: 'installing', platform, asking: false };
+  }
+  if (state.step === 'start' && platform !== 'linux') openApp();
+  if (state.step === 'signin' && !state.url) {
+    const late = new Promise((done) => { setTimeout(done, 20_000, ''); });
+    return { ...state, url: await Promise.race([signIn(), late]) };
+  }
+  if (state.step === 'off') {
+    const result = await tailscale(['up'], { until: SIGN_IN, timeout: 30_000 });
+    if (needsRoot(result.text)) return permission;
+    return accessState(port);
+  }
+  return state.step === 'enable' ? enable(port, state) : state;
+}
+
+async function enable(port, state) {
   const taken = (p) => Boolean(state.config?.TCP?.[p]);
   const httpsPort = [443, 8443, 10000, 8444].find((p) => !taken(p));
   if (!httpsPort) return { step: 'failed', message: 'Tailscale already uses every usual https port on this computer.' };
 
-  const link = /https:\/\/login\.tailscale\.com\/f\/\S+/;
-  const result = await tailscale(['serve', '--bg', `--https=${httpsPort}`, target(port)], { until: link, timeout: 30_000 });
-  if (link.test(result.text)) return { step: 'approve', url: result.text.match(link)[0] };
-  if (/access denied|operator|must be root|permission/i.test(result.text) && process.platform === 'linux') {
-    return { step: 'permission', command: `sudo tailscale set --operator=${os.userInfo().username}` };
-  }
+  const result = await tailscale(['serve', '--bg', `--https=${httpsPort}`, target(port)], { until: APPROVE, timeout: 30_000 });
+  if (APPROVE.test(result.text)) return { step: 'approve', url: result.text.match(APPROVE)[0] };
+  if (needsRoot(result.text)) return permission;
   if (result.code !== 0) return { step: 'failed', message: result.text.trim().split('\n').slice(-3).join(' ').slice(0, 300) || 'Tailscale did not answer.' };
   // Typing the name without https lands on the dashboard too, which answers with the https address.
   if (!taken(80)) await tailscale(['serve', '--bg', '--http=80', target(port)]);
@@ -159,18 +253,32 @@ async function enable(port) {
   return ready;
 }
 
-/** Routes for Settings and the setup screen. Everything under /api already needs a sign-in. */
+/** Opens the https address the way a phone does, so a broken certificate or address shows up here first. */
+async function test(port) {
+  const state = await accessState(port);
+  if (state.step !== 'ready') return { ok: false, step: state.step };
+  const from = Date.now();
+  try {
+    const res = await fetch(`${state.url}/api/ready`, { signal: AbortSignal.timeout(60_000) });
+    return { ok: res.ok, step: 'ready', ms: Date.now() - from };
+  } catch {
+    return { ok: false, step: 'ready' };
+  }
+}
+
+/** Routes for the Tailscale page, Settings and the setup screen. Everything under /api already needs a sign-in. */
 export function attachPrivateAccess(app, port) {
   const answer = (work) => async (req, res) => {
     try {
-      const { config, ...state } = await work(port);
+      const { config, ...state } = await work(port, req);
       res.json(state);
     } catch (err) {
       res.status(500).json({ step: 'failed', message: err.message });
     }
   };
   app.get('/api/private-access', answer(accessState));
-  app.post('/api/private-access/enable', answer(enable));
+  app.post('/api/private-access/enable', answer(advance));
+  app.post('/api/private-access/test', answer(test));
   const look = () => accessState(port).catch(() => {});
   look();
   setInterval(look, 5 * 60_000).unref();

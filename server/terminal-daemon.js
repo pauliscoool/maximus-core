@@ -1,3 +1,4 @@
+import './hide-windows.js'; // first: before anything can start a program
 import * as pty from 'node-pty';
 import net from 'net';
 import fs from 'fs';

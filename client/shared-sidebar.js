@@ -11,7 +11,7 @@
     if (p === '/cursor-agents' || p === '/opencode' || p === '/opencode-chats') return;
   } catch {}
   let sidebar = document.getElementById('nav-sidebar') || document.getElementById('sidebar') ;
-  if (!sidebar && ['/optimize','/settings','/updates','/terminal'].includes(location.pathname)) {
+  if (!sidebar && ['/optimize','/tailscale','/settings','/updates','/terminal'].includes(location.pathname)) {
     sidebar=document.createElement('aside');sidebar.id='shared-workspace-sidebar';sidebar.className='shared-workspace-drawer';sidebar.setAttribute('role','dialog');sidebar.setAttribute('aria-modal','true');sidebar.setAttribute('aria-label','Workspace navigation');
     const brand=document.createElement('a');brand.className='brand';brand.href='/dashboard';brand.textContent='Maximus Core';sidebar.append(brand);document.body.append(sidebar);
     const docks=location.pathname!=='/terminal',docked=()=>docks&&innerWidth>900;
@@ -48,7 +48,7 @@
       coder('max-agents','Cursor','cursor-agents','cursor-app'),coder('opencode','OpenCode','opencode','opencode'),
     ]],
     ['files','Files','images',[link('files','Files','/files','folder-simple'),link('file-analytics','File Analytics','/files-dashboard','chart-bar')]],
-    ['system','Server','hard-drives',[link('network','Network','/network','network'),link('logs','Logs','/logs','scroll'),link('updates','Updates','/updates','arrows-clockwise')]],
+    ['system','Server','hard-drives',[link('network','Network','/network','network'),{id:'tailscale',name:'Tailscale',url:'/tailscale',logo:'/icons/brands/tailscale.svg'},link('logs','Logs','/logs','scroll'),link('updates','Updates','/updates','arrows-clockwise')]],
     ['custom','Custom Apps','puzzle-piece',[]],
   ].map(([id,name,icon,entries]) => ({id,name,icon,entries:entries.map(entry => typeof entry==='string'?apps.get(entry):entry).filter(Boolean)}));
   // User-added apps (shared across every dashboard page via localStorage)

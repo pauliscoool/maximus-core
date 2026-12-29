@@ -53,8 +53,9 @@ invitation for them. An invitation link gives access to whoever opens it first: 
 
 ## The screen of this computer
 
-**Server Desktop** (**Server** menu, Linux only) shows this computer's desktop to its owner in the browser. The page checks the computer and installs
-what it needs. The owner presses the buttons there: do not install or start it for them, and do not edit `server/server-desktop.js` or give it a port.
+**Server Desktop** (**Server** menu; Beta on Windows and Mac) shows this computer's desktop to its owner in the browser. The page checks the computer and installs
+what it needs. The owner presses the buttons there: do not install or start it for them, and do not edit `server/server-desktop.js` or `server/desktop-vnc.js`, or give it an open port.
+On Windows it is TightVNC, which only answers the computer itself; on a Mac the owner switches on Screen Sharing. Never ask for or type the password of their Mac account.
 
 ## Optional extras, only if they want them
 

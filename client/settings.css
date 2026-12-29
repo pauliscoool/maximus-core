@@ -6,9 +6,8 @@
   --surface2: #1a1a1a;
   --surface3: #222222;
   --border: rgba(255, 255, 255, 0.08);
-  --accent: #8b5cf6;
-  --accent2: #3b82f6;
-  --gradient: linear-gradient(135deg, #8b5cf6, #3b82f6);
+  --accent: #e5e5e5;
+  --accent-fg: #000000;
   --text: #ffffff;
   --text-muted: rgba(255, 255, 255, 0.5);
   --text-subtle: rgba(255, 255, 255, 0.25);
@@ -64,8 +63,8 @@ header h1 {
   padding: 8px 20px;
   border-radius: var(--radius-pill);
   border: none;
-  background: var(--gradient);
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-fg);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -192,8 +191,7 @@ input[type="email"]:focus,
 input[type="time"]:focus,
 select:focus,
 textarea:focus {
-  border-color: rgba(139,92,246,0.5);
-  box-shadow: 0 0 0 3px rgba(139,92,246,0.1);
+  border-color: var(--text-muted);
 }
 
 input::placeholder, textarea::placeholder { color: var(--text-subtle); }
@@ -209,7 +207,15 @@ select {
   padding-right: 32px;
   cursor: pointer;
 }
-select option { background: #1a1a1a; }
+select option { background: var(--surface2); color: var(--text); }
+/* The open list in the dashboard's own colors, where the browser can do it (the others show their own list). */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select::picker-icon { display: none; }
+  ::picker(select) { margin-top: 6px; padding: 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface2); }
+  select option { min-height: 38px; padding: 0 12px; border-radius: 8px; }
+  select option:hover, select option:focus-visible, select option:checked { background: var(--surface3); outline: none; }
+}
 
 textarea { resize: vertical; line-height: 1.5; }
 
@@ -247,7 +253,7 @@ textarea { resize: vertical; line-height: 1.5; }
 }
 .toggle input:checked + .track::before {
   transform: translateX(20px);
-  background: #fff;
+  background: var(--accent-fg);
 }
 
 /* ── Sliders ── */
@@ -275,11 +281,10 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 50%;
   background: var(--accent);
   cursor: pointer;
-  box-shadow: 0 0 0 3px rgba(139,92,246,0.2);
-  transition: box-shadow var(--transition);
+  transition: transform var(--transition);
 }
 input[type="range"]::-webkit-slider-thumb:hover {
-  box-shadow: 0 0 0 5px rgba(139,92,246,0.25);
+  transform: scale(1.15);
 }
 .slider-val {
   font-size: 13px;
@@ -314,6 +319,7 @@ input[type="color"] {
   cursor: pointer;
   transition: transform var(--transition), border-color var(--transition);
 }
+.preset-color.selected { border-color: var(--text); }
 .preset-color:hover { transform: scale(1.15); border-color: rgba(255,255,255,0.3); }
 
 /* ── Secret row ── */

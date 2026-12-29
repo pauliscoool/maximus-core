@@ -81,7 +81,6 @@ function applyPreview(s) {
     bubble.style.fontSize = s.fontSize + 'px';
     bubble.style.borderColor = s.accentColor + '55';
   }
-  document.documentElement.style.setProperty('--accent', s.accentColor || '#7c6af7');
 }
 
 // ── Collect form values ───────────────────────────────────────────────────────
@@ -177,7 +176,6 @@ function wireColor() {
   picker.addEventListener('input', () => {
     hex.value = picker.value;
     highlightPreset(picker.value);
-    document.documentElement.style.setProperty('--accent', picker.value);
     applyPreview({ ...currentSettings, accentColor: picker.value });
   });
 
@@ -185,7 +183,6 @@ function wireColor() {
     if (/^#[0-9a-fA-F]{6}$/.test(hex.value)) {
       picker.value = hex.value;
       highlightPreset(hex.value);
-      document.documentElement.style.setProperty('--accent', hex.value);
       applyPreview({ ...currentSettings, accentColor: hex.value });
     }
   });
@@ -196,7 +193,6 @@ function wireColor() {
       picker.value = color;
       hex.value = color;
       highlightPreset(color);
-      document.documentElement.style.setProperty('--accent', color);
       applyPreview({ ...currentSettings, accentColor: color });
     });
   });
@@ -304,20 +300,3 @@ document.getElementById('licenseClearBtn')?.addEventListener('click', async () =
 });
 
 refreshLicenseStatus();
-
-// ── Update check interval (its own file on the server, so "Reset all settings" leaves it alone) ──
-{
-  const select = document.getElementById('updateHours');
-  fetch('/api/app-updates').then((res) => res.json()).then(({ choices, hours }) => {
-    select.replaceChildren(...choices.map((h) => new Option(h === 1 ? 'Every hour' : `Every ${h} hours`, h, false, h === hours)));
-    select.disabled = false;
-  }).catch(() => {});
-  select.addEventListener('change', async () => {
-    const res = await fetch('/api/app-updates/interval', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ hours: Number(select.value) }),
-    });
-    showToast(res.ok ? 'Saved' : 'Failed to save', !res.ok);
-  });
-}

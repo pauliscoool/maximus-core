@@ -123,6 +123,6 @@ window.People = (() => {
   }
   const chips = (access) => el('ul', { className: 'who-perks' }, ...perks(access).map(([i, name]) => el('li', {}, icon(i), el('span', { textContent: name }))));
 
-  document.head.append(el('link', { rel: 'stylesheet', href: '/people.css' }));
+  if (!document.querySelector('link[href="/people.css"]')) document.head.append(el('link', { rel: 'stylesheet', href: '/people.css' }));
   return { COLORS, avatar, look, chips, el, icon };
 })();

@@ -24,6 +24,12 @@
   const keep = (side) => { try { sessionStorage.setItem('maximus_slide', side); } catch {} };
   // What this person may not see, as shared-sidebar.js last found it.
   try { root.dataset.lacks ??= localStorage.getItem('maximus_lacks') || ''; } catch {}
+  // Is the left panel open or shut here? shared-sidebar.css needs it for the first paint; once the page is built the panel's own classes take over.
+  try {
+    const page = location.pathname, saved = (key) => localStorage.getItem(key);
+    root.dataset.nav = page === '/files' || (page === '/dashboard' ? !JSON.parse(saved('maximus_nav_state_v2'))?.open : saved('maximus_nav_collapsed') === '1') ? 'shut' : 'open';
+    document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => requestAnimationFrame(() => { delete root.dataset.nav; })));
+  } catch {}
 
   // The way back for a swipe (transitions.js), also from pages that don't load that file.
   try {

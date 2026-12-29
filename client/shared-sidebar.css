@@ -138,7 +138,7 @@ body.shared-sorting,body.shared-sorting *{cursor:grabbing!important;user-select:
 @media(prefers-reduced-motion:reduce){.shared-skel,.shared-search-results .nav-item{animation:none}}
 
 /* The signed-in person, at the bottom of the panel */
-.shared-side .shared-account{flex:none;width:auto;box-sizing:border-box;margin:8px 10px calc(10px + env(safe-area-inset-bottom));padding:4px;border:1px solid #ffffff1f;border-radius:16px;background:#ffffff0a;color:#fff;animation:shared-account-in .45s cubic-bezier(.22,1,.36,1) both;transition:background .25s,border-color .25s}
+.shared-side .shared-account{flex:none;width:auto;box-sizing:border-box;margin:8px 10px calc(10px + env(safe-area-inset-bottom));padding:4px;border:1px solid #ffffff1f;border-radius:16px;background:#ffffff0a;color:#fff;transition:background .25s,border-color .25s}
 .shared-side .shared-account[hidden]{display:none}.shared-side .shared-account:is(:hover,.open){background:#ffffff12;border-color:#ffffff33}
 .shared-account-me{display:flex;align-items:center;gap:11px;width:100%;margin:0;padding:7px 10px 7px 7px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .15s}
 .shared-account-me:active{transform:scale(.98)}.shared-account :is(button,a):focus-visible{outline:2px solid #fff;outline-offset:-2px}
@@ -152,6 +152,7 @@ body.shared-sorting,body.shared-sorting *{cursor:grabbing!important;user-select:
 .shared-side .shared-account-menu a{display:flex;align-items:center;gap:11px;min-height:40px;padding:0 11px;border-radius:11px;color:#ccc;font-size:13.5px;font-weight:550;text-decoration:none;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1),background .2s,color .2s}
 .shared-side .shared-account-menu a .ph{font-size:18px}.shared-side .shared-account-menu a:is(:hover,[aria-current]){background:#ffffff14;color:#fff}.shared-side .shared-account-menu a[href="/logout"]:hover{color:#f87171}
 .shared-side .shared-account.open .shared-account-menu a{opacity:1;transform:none}.shared-account.open a:nth-child(2){transition-delay:.04s,.04s,0s,0s}.shared-account.open a:nth-child(3){transition-delay:.08s,.08s,0s,0s}
+.shared-side .shared-account.arrives{animation:shared-account-in .45s cubic-bezier(.22,1,.36,1) both}
 @keyframes shared-account-in{from{opacity:0;transform:translateY(12px)}}
 @media(max-width:900px){.shared-side .shared-account-menu a{min-height:46px}}
 @media(prefers-reduced-motion:reduce){.shared-side .shared-account,.shared-side .shared-account *{animation:none;transition-duration:.01ms!important;transition-delay:0s!important}}
@@ -165,3 +166,11 @@ html[data-lacks~=server] :is(#log-preview,a[href^="/logs"],a[href^="/network"]),
 html[data-lacks~=server][data-lacks~=manage] #docker-box,
 html[data-lacks~=manage] :is(a[href^="/optimize"],#docker-list [onclick*="dockerAction"]),
 html[data-lacks~=change] :is(#upload-btn,#new-folder-btn,#btn-cut,#btn-copy,#btn-paste,#btn-rename,#btn-delete,#ctx-cut,#ctx-copy-item,#ctx-paste-item,#ctx-rename,#ctx-delete,#editor-save-btn){display:none!important}
+
+/* While a page loads (bottom-bar.js sets data-nav): the panel is in its final place from the first paint, and nothing glides there. */
+.shared-side:not([data-shared-navigation])>:not(.shared-brand){visibility:hidden}
+html[data-nav] :is(#nav-sidebar,#sidebar,body,.shared-side,.shared-side *,.nav-burger){transition:none!important}
+@media(min-width:901px){
+  html[data-nav=shut] :is(#nav-sidebar,#sidebar).shared-side{width:0!important;min-width:0!important;border-right-color:transparent!important}
+  html[data-nav=open] body:has(>#settings-app){padding-left:240px}
+}

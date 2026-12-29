@@ -63,7 +63,8 @@ async function update(name, { useGit = false, broken = false, dep = '1.0.0', edi
   if (edit) fs.appendFileSync(path.join(root, 'server/platform.js'), '\n// mine\n');
 
   const ask = async (url = '/') => (await fetch(`http://localhost:${port}${url}`)).json();
-  spawn(process.execPath, ['server/index.js'], { cwd: root, stdio: 'ignore', detached: true }).unref();
+  const first = spawn(process.execPath, ['server/index.js'], { cwd: root, stdio: 'ignore', detached: true });
+  first.unref();
   const until = async (ok) => {
     for (let i = 0; i < 600; i++) {
       const got = await ask().catch(() => null);
@@ -77,7 +78,7 @@ async function update(name, { useGit = false, broken = false, dep = '1.0.0', edi
   const end = await until((s) => ['done', 'failed'].includes(s.install.state));
   const files = { ...end, root, sha, modules: fs.existsSync(path.join(root, 'node_modules/from')) ? 'old' : 'new' };
   const pid = path.join(root, 'server.pid');
-  if (fs.existsSync(pid)) process.kill(Number(fs.readFileSync(pid, 'utf8')));
+  process.kill(fs.existsSync(pid) ? Number(fs.readFileSync(pid, 'utf8')) : first.pid); // an update that never started leaves the first one
   return files;
 }
 
@@ -109,5 +110,6 @@ if (edited) {
   assert.match(edited.install.error, /platform\.js/, "someone's own changes are named and left alone");
   assert.match(fs.readFileSync(path.join(edited.root, 'server/platform.js'), 'utf8'), /mine/);
 }
+fs.rmSync(temp, { recursive: true, force: true, maxRetries: 5 });
 console.log('PASS one-click update');
 process.exit(0);

@@ -1,4 +1,4 @@
-const CACHE = 'maximus-android-v141';
+const CACHE = 'maximus-android-v142';
 const OFFLINE_URL = '/offline.html';
 
 // Shell assets to precache for fast Android / PWA launches
@@ -27,6 +27,8 @@ const PRECACHE = [
   '/system-cards.css',
   '/dashboard-settings.js',
   '/dashboard-settings.css',
+  '/optimize.js',
+  '/optimize.css',
   '/i18n.js',
   '/theme-list.js',
   '/update-banner.js',

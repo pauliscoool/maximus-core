@@ -1,0 +1,77 @@
+/* The Optimize page (optimize.js). Colors and boxes come from settings.css. */
+main.op { max-width: 1240px; }
+.op section h2 .ph { font-size: 17px; opacity: .8; }
+.op h3 { padding: 14px 20px 0; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12px; font-weight: 600; }
+.op ul { margin: 0; padding: 0; list-style: none; }
+.op-say { margin: 0; padding: 14px 20px 0; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+.op-say:empty { display: none; }
+.op-verdict { padding: 18px 20px 6px; font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
+
+.op .op-list { padding: 6px 0; }
+.op section { scroll-margin-top: 72px; }
+.op-list li { display: flex; align-items: center; gap: 13px; min-height: 58px; padding: 9px 20px; }
+.op-list li + li { border-top: 1px solid var(--border); }
+.op-list li > .ph { flex: none; font-size: 21px; color: var(--text-muted); }
+.op-list li > .ph.is-ok { color: #22c55e; } .op-list li > .ph.is-warn { color: #f59e0b; } .op-list li > .ph.is-bad { color: #ef4444; } .op-list li > .ph.is-tip { color: #60a5fa; }
+.op-text { flex: 1; min-width: 0; }
+.op-text b { display: block; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.op-text small { display: block; margin-top: 2px; color: var(--text-muted); font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.op-text .is-back { color: #f59e0b; }
+.op-size { flex: none; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.op-list label { display: contents; cursor: pointer; }
+.op-list input[type=checkbox] { flex: none; width: 20px; height: 20px; accent-color: #22c55e; cursor: pointer; }
+.op-list a { flex: none; color: var(--text); font-size: 13px; }
+.op-list code { user-select: all; font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); }
+
+.op button { font-family: inherit; }
+.op-small, .op-main { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface2); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity .25s, border-color .25s; }
+.op-small:hover { border-color: var(--text-subtle); }
+.op-main { min-height: 46px; padding: 0 24px; border-color: var(--text); background: var(--text); color: var(--bg); }
+.op-main:hover { opacity: .88; }
+.op-small:disabled, .op-main:disabled { opacity: .45; cursor: default; }
+.op :is(button, a, select, input):focus-visible, #again:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.op-do { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px 20px; }
+.op-do .op-say { padding: 0; }
+
+.op-switch { position: relative; flex: none; width: 44px; height: 26px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface3); cursor: pointer; transition: background .25s, opacity .25s; }
+.op-switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--text); transition: transform .25s cubic-bezier(.32, .72, 0, 1); }
+.op-switch[aria-checked=true] { background: #22c55e; }
+.op-switch[aria-checked=true]::after { transform: translateX(18px); background: #fff; }
+.op-switch:disabled { opacity: .45; cursor: default; }
+
+.op-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 14px 20px 0; padding: 4px; border: 1px solid var(--border); border-radius: 13px; }
+.op-seg button { min-height: 40px; padding: 4px 6px; border: 0; border-radius: 9px; background: transparent; color: var(--text-muted); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background .25s, color .25s; }
+.op-seg button:hover { color: var(--text); }
+.op-seg button[aria-pressed=true] { background: var(--surface3); color: var(--text); }
+.op-when { display: flex; gap: 12px; padding: 0 20px; }
+.op-when label { display: flex; flex: 1; flex-direction: column; gap: 6px; margin-top: 14px; color: var(--text-muted); }
+.op-when [hidden] { display: none; }
+#next { padding-bottom: 16px; }
+.op .op-runs { padding: 8px 20px 18px; color: var(--text-muted); font-size: 13px; }
+.op-runs li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; }
+.op-runs b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+.op .op-bars { padding: 8px 20px 18px; }
+.op-bars li { padding: 8px 0; font-size: 14px; }
+.op-bars div { display: flex; justify-content: space-between; gap: 12px; }
+.op-bars span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.op-bars small { color: var(--text-muted); font-size: 12.5px; }
+.op-bars b { flex: none; font-variant-numeric: tabular-nums; }
+.op-bars i { display: block; height: 6px; margin-top: 7px; border-radius: 99px; background: linear-gradient(#60a5fa, #60a5fa) 0 / var(--part) 100% no-repeat var(--surface3); }
+
+.op-speed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 14px 20px 4px; }
+.op-speed:empty { display: none; }
+.op-speed div { padding: 12px 14px; border: 1px solid var(--border); border-radius: 13px; }
+.op-speed dt { color: var(--text-muted); font-size: 12.5px; }
+.op-speed dd { margin: 3px 0 0; font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.op-speed small { display: block; margin-top: 3px; color: var(--text-muted); font-size: 12.5px; font-weight: 400; line-height: 1.35; }
+
+@media (min-width: 901px) {
+  main.op { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; padding: 24px 32px 48px; }
+  .op-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .op section > h2 { padding: 18px 20px 0; border-bottom: 0; color: var(--text); font-size: 15px; letter-spacing: 0; text-transform: none; }
+  .op section > .op-say:nth-child(2) { padding-top: 6px; }
+}
+@media (max-width: 900px) { .op-col { display: contents; } }
+@media (max-width: 480px) { .op-seg { grid-template-columns: repeat(2, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .op *, .op *::after { transition: none !important; } }

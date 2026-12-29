@@ -17,7 +17,7 @@ const run = promisify(execFile);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ── The Rust helper: one question per line, one line of JSON back ──
-const HELPER = path.join(appRoot(), 'native', 'bin', `${process.platform}-${IS_WINDOWS ? 'x64' : process.arch}`, IS_WINDOWS ? 'maximus-stats.exe' : 'maximus-stats');
+export const HELPER = path.join(appRoot(), 'native', 'bin', `${process.platform}-${IS_WINDOWS ? 'x64' : process.arch}`, IS_WINDOWS ? 'maximus-stats.exe' : 'maximus-stats');
 const ANSWER_MS = 8000;
 const RETRY_MS = 60000;
 let helper = null;

@@ -74,6 +74,9 @@ You pick your look, then a one-minute tour points at the important buttons. See 
 
 Favorites at the top of the menu, and menus you can move, pin and reorder with a right-click.
 
+**Optimize**, for computers with little memory: see what slows this one down, clean up safely (also on a schedule), see what came back,
+choose which programs start with the computer, and run a speed test.
+
 Also: AI chat, coding agents (Claude Code, Codex, Cursor, OpenCode), logs and network tools.
 
 ## Make it yours

@@ -34,6 +34,7 @@ import webpush from 'web-push';
 import { createRequire } from 'module';
 import { IS_WINDOWS, defaultAllowedRoots, userHome, dataDir, isProtectedPath } from './platform.js';
 import { attachSystemStats } from './system-stats.js';
+import { attachOptimize } from './optimize.js';
 import { attachLogRoutes } from './log-sources.js';
 import { attachNetworkOverview } from './network-overview.js';
 import { attachSetupRoutes, setupCode } from './setup.js';
@@ -1179,6 +1180,7 @@ cron.schedule(briefingTime, async () => {
 
 // ── System numbers: cards, history, programs ─────────────────────────────────
 attachSystemStats(app);
+attachOptimize(app);
 
 // ── Terminal session management ───────────────────────────────────────────────
 app.get('/api/terminals', (req, res) => {

@@ -4,7 +4,7 @@
   "description": "Maximus Core — Windows Client Setup (a Maximus Dev product)",
   "main": "main.js",
   "author": "Maximus Dev",
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "private": true,
   "scripts": {
     "start": "electron .",

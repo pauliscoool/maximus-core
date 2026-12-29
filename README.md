@@ -186,3 +186,14 @@ This dashboard can run commands on your computer, so it is locked down and has n
 
 Someone with full control of your computer can always change the code, so only run programs and agents you trust.
 Your accounts, keys and files stay on your machine.
+
+## License
+
+Copyright (C) 2026 Maximus Dev
+
+Maximus Core is open source under the [GNU Affero General Public License, version 3](LICENSE). You may use it, change it and
+share it. If you share it, or let other people use your changed version over a network, you must offer them its complete
+source code under the same license and keep the copyright notices.
+
+The license is for the code. It gives no right to use the name "Maximus Core" or its logo for your own version: please give
+that one its own name and logo. Parts made by others keep their own licenses.

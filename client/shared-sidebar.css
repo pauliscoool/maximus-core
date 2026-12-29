@@ -20,8 +20,8 @@ html{color-scheme:dark} /* dark scrollbars, also where a page does not style the
   #nav-sidebar.shared-side>:is(.shared-search,.nav-cta),#sidebar.shared-side>:is(.shared-search,.nav-cta){width:215px}
   body{transition:padding-left .28s cubic-bezier(.22,1,.36,1)}
   body.shared-docked{padding-left:240px}
-  /* The button that opens the panel: gone while the panel is open, back 2 seconds after it closed. */
-  .nav-burger.nav-burger{overflow:hidden;transition:width .28s cubic-bezier(.22,1,.36,1),min-width .28s,margin .28s cubic-bezier(.22,1,.36,1),opacity .5s ease 2s,background .2s,color .2s!important}
+  /* The button that opens the panel: gone while the panel is open, fades back in half a second as soon as it closes. */
+  .nav-burger.nav-burger{overflow:hidden;transition:width .28s cubic-bezier(.22,1,.36,1),min-width .28s,margin .28s cubic-bezier(.22,1,.36,1),opacity .5s ease,background .2s,color .2s!important}
   .nav-burger.nav-burger:is(:hover,:focus-visible){opacity:1;transition-delay:0s!important}
   :is(#nav-sidebar,#sidebar.shared-side):not(.collapsed) ~ * :is(#sidebar-toggle,#sidebar-toggle-btn,#menu-btn),body:has(>.shared-workspace-drawer.open) .shared-workspace-launcher{width:0!important;min-width:0!important;padding:0!important;border-width:0!important;margin:0 calc(-1*var(--nav-gap,12px)) 0 0!important;opacity:0;visibility:hidden;transition-delay:0s!important}
 }

@@ -7,7 +7,7 @@ import os from 'node:os';
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM || `${os.homedir()}/schoolwork-agent/`)('playwright');
 const at = (f) => new URL(`../client/${f}`, import.meta.url);
 const read = (f) => (existsSync(at(f)) ? readFileSync(at(f), 'utf8') : '');
-const html = `<!doctype html><style>${read('shared-sidebar.css')}#nav-sidebar{display:flex;flex-direction:column}</style><nav id="nav-sidebar"><div class="brand">M</div></nav><main><header><h1>Logs</h1></header></main>
+const html = `<!doctype html><style>${read('shared-sidebar.css')}#nav-sidebar{display:flex;flex-direction:column}</style><div style="position:relative;z-index:1"><nav id="nav-sidebar" style="z-index:300"><div class="brand">M</div></nav><main><header><h1>Logs</h1></header></main></div>
 <script>${read('my-apps-data.js')}</script><script>${read('shared-sidebar.js')}</script>`;
 
 const browser = await chromium.launch();
@@ -110,6 +110,13 @@ try {
     await row.scrollIntoViewIfNeeded();
     assert.ok(await row.evaluate((a) => { const r = a.getBoundingClientRect(); return a.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }), `out of reach: ${await row.textContent()}`);
   }
+  // On a phone the dark cover is behind the panel, never over it.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.addStyleTag({ content: '#nav-overlay{position:fixed;inset:0;z-index:250;display:none}#nav-overlay.visible{display:block}#nav-sidebar{position:fixed;inset:0 auto 0 0;width:260px}' });
+  if (await burger.getAttribute('aria-expanded') !== 'true') await burger.evaluate((b) => b.click());
+  await page.waitForTimeout(500);
+  assert.ok(await page.evaluate(() => document.getElementById('nav-sidebar').contains(document.elementFromPoint(100, 100))), 'the cover lies over the panel');
+
   console.log('sidebar: ok');
 } finally {
   await browser.close();

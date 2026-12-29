@@ -9,14 +9,15 @@ html{color-scheme:dark} /* dark scrollbars, also where a page does not style the
 .shared-side .nav-item:not(.active):not(:hover){color:#909090}.shared-side .nav-item{text-decoration:none}
 .shared-side>.shared-navigation{flex-shrink:1}
 .shared-side>.shared-local-scroll{display:none!important}
-.shared-side .shared-brand{display:flex!important;align-items:center;height:72px;padding:12px 16px 6px!important;margin:0!important;border:0!important;color:#fff;font:700 15px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:-.02em;text-decoration:none;white-space:nowrap;cursor:pointer;user-select:none}
-.shared-wordmark{display:block;width:182px;max-width:100%;height:auto}
+.shared-side .shared-brand{display:flex!important;align-items:center;height:58px;padding:10px 16px 4px!important;margin:0!important;border:0!important;color:#fff;font:700 15px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:-.02em;text-decoration:none;white-space:nowrap;cursor:pointer;user-select:none}
+.shared-wordmark{display:block;width:132px;max-width:100%;height:auto}
 .shared-side .shared-search{margin:2px 12px 6px}
 .shared-side>.nav-cta{width:auto;margin:2px 12px 6px;height:36px;min-height:36px;padding:0 10px;border-radius:9px}
 @media(min-width:901px){
   #nav-sidebar.shared-side,#sidebar.shared-side{display:flex!important;flex-direction:column;width:240px!important;min-width:240px!important;height:100dvh;overflow:hidden;transition:width .28s cubic-bezier(.22,1,.36,1),min-width .28s cubic-bezier(.22,1,.36,1),border-color .28s ease!important}
   #nav-sidebar.shared-side.collapsed,#sidebar.shared-side.collapsed{width:0!important;min-width:0!important;border-right-color:transparent!important}
   #nav-sidebar.shared-side>*,#sidebar.shared-side>*{width:239px}
+  #nav-sidebar.shared-side>.shared-account,#sidebar.shared-side>.shared-account{width:219px}
   #nav-sidebar.shared-side>:is(.shared-search,.nav-cta),#sidebar.shared-side>:is(.shared-search,.nav-cta){width:215px}
   body{transition:padding-left .28s cubic-bezier(.22,1,.36,1)}
   body.shared-docked{padding-left:240px}
@@ -137,9 +138,23 @@ body.shared-sorting,body.shared-sorting *{cursor:grabbing!important;user-select:
 @media(prefers-reduced-motion:reduce){.shared-skel,.shared-search-results .nav-item{animation:none}}
 
 /* The signed-in person, at the bottom of the panel */
-.shared-side .shared-account{display:flex;align-items:center;gap:11px;width:auto;margin:0;padding:11px 14px calc(11px + env(safe-area-inset-bottom));border-top:1px solid #ffffff14;color:#ddd;text-decoration:none;transition:background .2s}
-.shared-side .shared-account[hidden]{display:none}.shared-side .shared-account:is(:hover,.active){background:#ffffff0d;color:#fff}.shared-side .shared-account:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-.shared-account>span:last-child{min-width:0}.shared-account b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:600;line-height:1.3}.shared-account small{display:block;color:#8a8a8a;font-size:11.5px;line-height:1.3}
+.shared-side .shared-account{flex:none;width:auto;box-sizing:border-box;margin:8px 10px calc(10px + env(safe-area-inset-bottom));padding:4px;border:1px solid #ffffff1f;border-radius:16px;background:#ffffff0a;color:#fff;animation:shared-account-in .45s cubic-bezier(.22,1,.36,1) both;transition:background .25s,border-color .25s}
+.shared-side .shared-account[hidden]{display:none}.shared-side .shared-account:is(:hover,.open){background:#ffffff12;border-color:#ffffff33}
+.shared-account-me{display:flex;align-items:center;gap:11px;width:100%;margin:0;padding:7px 10px 7px 7px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .15s}
+.shared-account-me:active{transform:scale(.98)}.shared-account :is(button,a):focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.shared-account-face{position:relative;display:grid;flex:none;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.shared-account-me:hover .shared-account-face,.shared-account.open .shared-account-face{transform:scale(1.07)}
+.shared-account-face::after{content:"";position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border:2px solid var(--surface,#111);border-radius:50%;background:#22c55e}
+.shared-account-words{flex:1;min-width:0}.shared-account b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:650;line-height:1.35}.shared-account small{display:block;color:#9a9a9a;font-size:12px;line-height:1.35}
+.shared-account-me>.ph{color:#9a9a9a;font-size:14px;transition:transform .35s cubic-bezier(.22,1,.36,1)}.shared-account.open .shared-account-me>.ph{transform:rotate(180deg)}
+.shared-account-menu{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s cubic-bezier(.22,1,.36,1),opacity .25s}.shared-account.open .shared-account-menu{grid-template-rows:1fr;opacity:1}
+.shared-account-menu>div{min-height:0;overflow:hidden}
+.shared-side .shared-account-menu a{display:flex;align-items:center;gap:11px;min-height:40px;padding:0 11px;border-radius:11px;color:#ccc;font-size:13.5px;font-weight:550;text-decoration:none;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1),background .2s,color .2s}
+.shared-side .shared-account-menu a .ph{font-size:18px}.shared-side .shared-account-menu a:is(:hover,[aria-current]){background:#ffffff14;color:#fff}.shared-side .shared-account-menu a[href="/logout"]:hover{color:#f87171}
+.shared-side .shared-account.open .shared-account-menu a{opacity:1;transform:none}.shared-account.open a:nth-child(2){transition-delay:.04s,.04s,0s,0s}.shared-account.open a:nth-child(3){transition-delay:.08s,.08s,0s,0s}
+@keyframes shared-account-in{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:900px){.shared-side .shared-account-menu a{min-height:46px}}
+@media(prefers-reduced-motion:reduce){.shared-side .shared-account,.shared-side .shared-account *{animation:none;transition-duration:.01ms!important;transition-delay:0s!important}}
 
 /* People the owner added: what they can't use is not shown. whoIsHere() in shared-sidebar.js names it, server/users.js enforces it. */
 html[data-lacks~=owner] :is(#model-list,#model-search,#check-convos-btn,#briefing-btn,#google-btn,#tool-briefing,a[href^="/settings"],a[href^="/updates"],a[href^="/tailscale"]),

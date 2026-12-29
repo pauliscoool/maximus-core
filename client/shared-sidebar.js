@@ -698,12 +698,23 @@ function mayOpen(me, url) {
   // The same name plate on every page.
   if(brand){brand.classList.add('shared-brand');const mark=el('img','shared-wordmark');mark.src='/logo.svg';mark.alt='Maximus Core';brand.replaceChildren(mark);}
   if(brand)brand.after(search);else sidebar.prepend(search);
-  // Who is signed in, at the bottom: opens their profile and, for the owner, the other people.
-  const account=el('a','shared-account');account.href='/users';
+  // Who is signed in, at the bottom. Pressing it unfolds their own small menu.
+  const account=el('div','shared-account'),accountMenu=el('div','shared-account-menu'),accountItems=el('div'),accountButton=el('button','shared-account-me');
+  accountButton.type='button';accountMenu.id='shared-account-menu';accountMenu.inert=true;accountButton.setAttribute('aria-controls',accountMenu.id);accountButton.setAttribute('aria-expanded','false');
+  for(const [href,glyph,label] of [['/users','user-circle','Your profile'],['/settings','gear-six','Dashboard Settings'],['/logout','sign-out','Sign out']]){
+    const item=el('a','',`<i class="ph ph-${glyph}" aria-hidden="true"></i>`),text=el('span');text.textContent=label;item.href=href;item.append(text);
+    if(location.pathname===href)item.setAttribute('aria-current','page');
+    accountItems.append(item);
+  }
+  accountMenu.append(accountItems);account.append(accountMenu,accountButton);
+  const openAccount=on=>{account.classList.toggle('open',on);accountMenu.inert=!on;accountButton.setAttribute('aria-expanded',String(on));};
+  accountButton.onclick=()=>openAccount(accountMenu.inert);
+  document.addEventListener('pointerdown',e=>{if(!account.contains(e.target))openAccount(false);});
+  account.addEventListener('keydown',e=>{if(e.key==='Escape'&&!accountMenu.inert){e.stopPropagation();openAccount(false);accountButton.focus();}});
   const drawAccount=()=>{
     account.hidden=!me.id;if(!me.id||!window.People)return;
-    const words=el('span'),name=el('b'),role=el('small');name.dataset.own='';name.textContent=me.name;role.textContent=me.owner?'Owner':'Your profile';words.append(name,role);
-    account.replaceChildren(People.avatar(me,34),words);account.classList.toggle('active',location.pathname==='/users');
+    const face=el('span','shared-account-face'),words=el('span','shared-account-words'),name=el('b'),role=el('small');name.dataset.own='';name.textContent=me.name;role.textContent=me.owner?'Owner':'Member';words.append(name,role);
+    face.append(People.avatar(me,38));accountButton.replaceChildren(face,words,el('i','ph ph-caret-up'));
   };
   sidebar.append(account);
   if(window.People)drawAccount();else document.head.append(Object.assign(document.createElement('script'),{src:'/people.js',onload:drawAccount}));
@@ -725,6 +736,8 @@ function mayOpen(me, url) {
     try{if(localStorage.getItem(NAV)==='1')sidebar.classList.add('collapsed');}catch{}
     (document.querySelector('.topbar,header')||document.body).prepend(toggle);
   }
+  // The dark cover goes right behind the panel: outside a wrapper with its own z-index it lay over the panel and took every press.
+  const cover=document.getElementById('nav-overlay')||document.getElementById('sidebar-overlay');if(cover)sidebar.before(cover);
   toggle.classList.add('nav-burger');toggle.title='Open left side panel';toggle.setAttribute('aria-label','Open left side panel');
   toggle.style.setProperty('--nav-gap',(parseFloat(getComputedStyle(toggle.parentElement).columnGap)||0)+'px');
   const sync=()=>{const open=isOpen();toggle.setAttribute('aria-expanded',String(open));sidebar.inert=!open;};

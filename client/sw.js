@@ -1,4 +1,4 @@
-const CACHE = 'maximus-android-v143';
+const CACHE = 'maximus-android-v144';
 const OFFLINE_URL = '/offline.html';
 
 // Shell assets to precache for fast Android / PWA launches
@@ -52,6 +52,7 @@ const PRECACHE = [
   '/favicon-32.png',
   '/icon-192.png',
   '/icon-512.png',
+  '/logo.svg',
   '/apple-touch-icon.png',
   '/lib/highlight.min.js',
   '/lib/marked.min.js',

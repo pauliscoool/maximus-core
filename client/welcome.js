@@ -100,7 +100,7 @@
   async function looks(name) {
     const much = await popup(`
       <div class="wl-body">
-        <img class="wl-logo" src="/icon-192.png" alt="">
+        <img class="wl-logo" src="/logo.svg" alt="Maximus Core" width="978" height="277">
         <h2></h2>
         <div class="wl-lang"></div>
         <p>Your dashboard is ready. How much do you want to make it your own?</p>

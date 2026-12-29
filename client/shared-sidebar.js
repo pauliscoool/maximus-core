@@ -664,7 +664,7 @@
   if(localAction && localAction.parentElement===sidebar)localAction.after(nav);else if(brand)brand.after(nav);else sidebar.prepend(nav);
   // Empty legacy wrappers stay mounted for scripts that still reference their IDs.
   // The same name plate on every page.
-  if(brand){brand.classList.add('shared-brand');const mark=el('img');mark.src='/icon-192.png';mark.alt='';const word=el('span');word.textContent='Maximus Core';brand.replaceChildren(mark,word);}
+  if(brand){brand.classList.add('shared-brand');const mark=el('img','shared-wordmark');mark.src='/logo.svg';mark.alt='Maximus Core';brand.replaceChildren(mark);}
   if(brand)brand.after(search);else sidebar.prepend(search);
   const scroll=sidebar.querySelector('.nav-scroll');if(scroll)scroll.classList.add('shared-local-scroll');
   const updateCurrent=()=>{for(const group of groups)for(const entry of group.entries){const on=active(entry);for(const a of nav.querySelectorAll('[data-shared-app="'+entry.id+'"],[data-fav-app="'+entry.id+'"]')){a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}}};

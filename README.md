@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/logo.svg" alt="Maximus Core" width="420"></p>
+
 <p align="center"><img src="docs/images/hero.png" alt="Maximus Core on a desktop and a phone" width="100%"></p>
 
 <p align="center"><b>Your own dashboard, running on your own computer.</b><br>

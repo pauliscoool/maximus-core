@@ -5,7 +5,7 @@
   <script src="/prefer-https.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Maximus Core</title>
-  <link rel="icon" type="image/png" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" href="/favicon-32.png?v=2" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -32,7 +32,7 @@
       to { opacity: 1; transform: none; }
     }
     .brand { text-align: center; margin-bottom: 22px; }
-    .brand img { width: 84px; height: 84px; border-radius: 20px; object-fit: cover; margin-bottom: 10px; }
+    .brand img { display: block; width: 260px; max-width: 100%; height: auto; margin: 0 auto 10px; }
     .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
     .brand p { color: #777; font-size: 0.82rem; margin-top: 4px; }
     label { display: block; font-size: 0.78rem; color: #999; margin: 14px 0 5px; }
@@ -59,8 +59,7 @@
 <body>
   <div class="card">
     <div class="brand">
-      <img src="/icon-512.png" alt="Maximus Core" />
-      <h1>Maximus Core</h1>
+      <h1><img src="/logo.svg" alt="Maximus Core" width="978" height="277" /></h1>
       <p id="brandSub">A Maximus Dev Product · Sign in</p>
     </div>
 

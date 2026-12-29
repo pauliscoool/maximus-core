@@ -23,9 +23,9 @@ const TOOLS = {
     { command: text('The exact command'), why: text('What it does, in a few plain words') }),
 };
 
-export function toolsFor({ webSearch, hasLinks }) {
-  const { web_search, read_page, ...rest } = TOOLS;
-  return [...(webSearch ? [web_search] : []), ...(webSearch || hasLinks ? [read_page] : []), ...Object.values(rest)];
+export function toolsFor({ webSearch, hasLinks, commands = true }) {
+  const { web_search, read_page, run_command, ...rest } = TOOLS;
+  return [...(webSearch ? [web_search] : []), ...(webSearch || hasLinks ? [read_page] : []), ...Object.values(rest), ...(commands ? [run_command] : [])];
 }
 
 // ── Searching ────────────────────────────────────────────────────────────────
@@ -145,7 +145,7 @@ export const linksIn = (message) => (String(message).match(/https?:\/\/[^\s<>"'`
 
 /**
  * Runs one tool. `ctx`: conversationId, seen (addresses the AI may open), outside (it has read text from others), ask(tool, detail) => allowed?, limit (characters
- * of a result the model has room for), signal. Returns what the AI reads and what the chat page shows.
+ * of a result the model has room for), signal. `user`: whose memories and chats, `commands`: may run commands. Returns what the AI reads and what the chat page shows.
  */
 export async function runTool(name, args, ctx) {
   const cut = (s) => (s.length > ctx.limit ? `${s.slice(0, ctx.limit)}\n[cut off here]` : s);
@@ -173,21 +173,22 @@ export async function runTool(name, args, ctx) {
       const fact = String(args.fact || '').trim();
       // After reading a page, a file or a command's output, that text may be the one asking: the owner decides.
       if (ctx.outside && !await ctx.ask('remember', fact)) return { result: 'The user said no. Nothing was saved.', refused: true };
-      const saved = addMemory(fact);
+      const saved = addMemory(fact, ctx.user);
       if (!saved) throw new Error('Nothing to remember.');
       return { result: `Saved as number ${saved.id}.`, detail: saved.text };
     }
     case 'forget': {
-      const known = listMemories().find((m) => m.id === Number(args.id));
-      if (!known || !deleteMemory(known.id)) throw new Error('There is no fact with that number.');
+      const known = listMemories(ctx.user).find((m) => m.id === Number(args.id));
+      if (!known || !deleteMemory(known.id, ctx.user)) throw new Error('There is no fact with that number.');
       return { result: 'Removed.', detail: known.text };
     }
     case 'search_chats': {
-      const hits = searchMessages(args.query, ctx.conversationId);
+      const hits = searchMessages(args.query, ctx.conversationId, ctx.user);
       return { result: cut(hits.map((h) => `${new Date(h.created_at).toISOString().slice(0, 10)}, "${h.title}", ${h.role}: ${h.content.slice(0, 500)}`).join('\n\n') || 'Nothing found.') };
     }
     case 'computer_status': return { result: computerStatus() };
     case 'run_command': {
+      if (!ctx.commands) throw new Error('This person may not run commands on this computer.');
       const command = String(args.command || '').trim();
       if (!command) throw new Error('No command given.');
       if (!await ctx.ask('run_command', command, args.why)) return { result: 'The user did not allow this command. Do not try it another way; ask what they want instead.', refused: true };

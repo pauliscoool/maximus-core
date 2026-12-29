@@ -1,4 +1,35 @@
 /** One navigation catalog and persisted category state for every dashboard view. */
+// Who is signed in. The answer is kept in the browser, so the menu is right at once; the server checks every request anyway.
+function whoIsHere() {
+  const KEY = 'maximus_me';
+  let known = null;
+  try { known = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  const me = { id: 0, owner: true, ...known };
+  const sees = (u) => JSON.stringify([u.owner, u.access]);
+  // shared-sidebar.css hides what is named here
+  const lacks = me.owner ? [] : ['owner', ...['chat', 'files', 'terminal', 'server', 'manage'].filter((k) => !me.access?.[k]), ...(me.access?.files === 'change' ? [] : ['change'])];
+  if (lacks.length) document.documentElement.dataset.lacks = lacks.join(' ');
+  fetch('/api/me', { cache: 'no-store' }).then((res) => (res.ok ? res.json() : null)).then((now) => {
+    if (!now?.id) return;
+    try {
+      if (known && known.id !== now.id) { // somebody else used this browser before
+        indexedDB.deleteDatabase('maximus-page-cache');
+        localStorage.removeItem('files_last_path');
+      }
+      localStorage.setItem(KEY, JSON.stringify(now));
+      const last = Number(sessionStorage.getItem('me_reload')) || 0;
+      if (sees(me) !== sees({ ...me, ...now }) && Date.now() - last > 10000) { sessionStorage.setItem('me_reload', Date.now()); location.reload(); return; }
+    } catch {}
+    window.dispatchEvent(new CustomEvent('maximus-me', { detail: now }));
+  }).catch(() => {});
+  return me;
+}
+/** The page of a menu entry, for this person. Pages of other sites are theirs to open. */
+function mayOpen(me, url) {
+  if (me.owner) return true;
+  const need = { '/chat': 'chat', '/files': 'files', '/files-dashboard': 'files', '/terminal': 'terminal', '/cursor-agents': 'terminal', '/logs': 'server', '/network': 'server', '/optimize': 'manage', '/settings': 'owner', '/updates': 'owner', '/tailscale': 'owner' }[new URL(url, location.href).pathname];
+  return !need || Boolean(me.access?.[need]);
+}
 (() => {
   // Styled hover bubbles for every page that loads this file, including the ones that return just below.
   document.head.append(Object.assign(document.createElement('script'), { src: '/tooltips.js' }));
@@ -6,12 +37,13 @@
   // left sidebar (product switch + New chat/Refresh + conversation list).
   // Injecting the workspace page-switcher nav here buries their controls
   // under a scrollable app list, so stay out entirely on those pages.
+  const me = whoIsHere();
   try {
     const p = String(location.pathname || '');
     if (p === '/cursor-agents' || p === '/opencode' || p === '/opencode-chats') return;
   } catch {}
   let sidebar = document.getElementById('nav-sidebar') || document.getElementById('sidebar') ;
-  if (!sidebar && ['/optimize','/tailscale','/settings','/updates','/terminal'].includes(location.pathname)) {
+  if (!sidebar && ['/optimize','/tailscale','/settings','/updates','/terminal','/users'].includes(location.pathname)) {
     sidebar=document.createElement('aside');sidebar.id='shared-workspace-sidebar';sidebar.className='shared-workspace-drawer';sidebar.setAttribute('role','dialog');sidebar.setAttribute('aria-modal','true');sidebar.setAttribute('aria-label','Workspace navigation');
     const brand=document.createElement('a');brand.className='brand';brand.href='/dashboard';brand.textContent='Maximus Core';sidebar.append(brand);document.body.append(sidebar);
     const docks=location.pathname!=='/terminal',docked=()=>docks&&innerWidth>900;
@@ -42,7 +74,7 @@
   })));
   const coder = (id,name,product,logo) => ({id,name,url:'/cursor-agents?product='+product,logo:`/lib/model-icons/${logo}.svg`});
   const groups = [
-    ['workspace','Main','squares-four',[link('dashboard','Dashboard','/dashboard','squares-four'),link('chat','AI Chat','/chat','chat'),link('terminal','Terminal','/terminal','terminal-window'),link('optimize','Optimize','/optimize','rocket-launch'),link('dashboard-settings','Dashboard Settings','/settings','gear')]],
+    ['workspace','Main','squares-four',[link('dashboard','Dashboard','/dashboard','squares-four'),link('chat','AI Chat','/chat','chat'),link('terminal','Terminal','/terminal','terminal-window'),link('optimize','Optimize','/optimize','rocket-launch'),link('users','Users','/users','users'),link('dashboard-settings','Dashboard Settings','/settings','gear')]],
     ['agents','AI & Coding','robot',[
       coder('claude-code','Claude Code','claude-code','claude'),coder('codex','Codex','codex','codex'),
       coder('max-agents','Cursor','cursor-agents','cursor-app'),coder('opencode','OpenCode','opencode','opencode'),
@@ -50,7 +82,7 @@
     ['files','Files','images',[link('files','Files','/files','folder-simple'),link('file-analytics','File Analytics','/files-dashboard','chart-bar')]],
     ['system','Server','hard-drives',[link('network','Network','/network','network'),{id:'tailscale',name:'Tailscale',url:'/tailscale',logo:'/icons/brands/tailscale.svg'},link('logs','Logs','/logs','scroll'),link('updates','Updates','/updates','arrows-clockwise')]],
     ['custom','Custom Apps','puzzle-piece',[]],
-  ].map(([id,name,icon,entries]) => ({id,name,icon,entries:entries.map(entry => typeof entry==='string'?apps.get(entry):entry).filter(Boolean)}));
+  ].map(([id,name,icon,entries]) => ({id,name,icon,entries:entries.map(entry => typeof entry==='string'?apps.get(entry):entry).filter(Boolean).filter(entry => mayOpen(me,entry.url))})).filter(group => group.entries.length || group.id==='custom');
   // User-added apps (shared across every dashboard page via localStorage)
   const CUSTOM_KEY = 'maximus_custom_apps', LAYOUT_KEY = 'maximus_sidebar_layout_v2';
   function readCustom() {
@@ -666,6 +698,16 @@
   // The same name plate on every page.
   if(brand){brand.classList.add('shared-brand');const mark=el('img','shared-wordmark');mark.src='/logo.svg';mark.alt='Maximus Core';brand.replaceChildren(mark);}
   if(brand)brand.after(search);else sidebar.prepend(search);
+  // Who is signed in, at the bottom: opens their profile and, for the owner, the other people.
+  const account=el('a','shared-account');account.href='/users';
+  const drawAccount=()=>{
+    account.hidden=!me.id;if(!me.id||!window.People)return;
+    const words=el('span'),name=el('b'),role=el('small');name.dataset.own='';name.textContent=me.name;role.textContent=me.owner?'Owner':'Your profile';words.append(name,role);
+    account.replaceChildren(People.avatar(me,34),words);account.classList.toggle('active',location.pathname==='/users');
+  };
+  sidebar.append(account);
+  if(window.People)drawAccount();else document.head.append(Object.assign(document.createElement('script'),{src:'/people.js',onload:drawAccount}));
+  window.addEventListener('maximus-me',e=>{Object.assign(me,e.detail);drawAccount();});
   const scroll=sidebar.querySelector('.nav-scroll');if(scroll)scroll.classList.add('shared-local-scroll');
   const updateCurrent=()=>{for(const group of groups)for(const entry of group.entries){const on=active(entry);for(const a of nav.querySelectorAll('[data-shared-app="'+entry.id+'"],[data-fav-app="'+entry.id+'"]')){a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}}};
   window.addEventListener('hashchange',updateCurrent);window.addEventListener('popstate',updateCurrent);document.addEventListener('click',event=>{if(event.target.closest('#apps-tab,#terminal-apps-tab'))requestAnimationFrame(updateCurrent);});

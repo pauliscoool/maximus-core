@@ -1,6 +1,7 @@
 // Routes of the AI chat: asking, allowing a command, connections, and memory.
 import { assistantAllowed, licenseStatusPayload } from './license.js';
-import { addMemory, clearMemories, deleteMemory, listMemories, rewindTo, savedConnections } from './chatdb.js';
+import { addMemory, clearMemories, deleteMemory, listMemories, ownsChat, rewindTo, savedConnections } from './chatdb.js';
+import { can, chatOwner } from './users.js';
 import { PROVIDERS, SEARCHERS, describeConnections, removeConnection, saveConnection } from './ai-connections.js';
 import { readAttachment, streamChat } from './claude.js';
 
@@ -18,6 +19,8 @@ export function attachChatRoutes(app, requireAuth) {
     if (typeof message !== 'string' || !message.trim() || typeof conversationId !== 'string' || !conversationId) {
       return res.status(400).json({ error: 'message and conversationId are required' });
     }
+    const user = chatOwner(req.user);
+    if (!ownsChat(conversationId, user, { make: true })) return res.status(404).json({ error: 'Not found' });
     let files;
     try { files = await Promise.all((Array.isArray(attachments) ? attachments : []).slice(0, 8).map(readAttachment)); } catch (err) {
       return res.status(400).json({ error: err.plain ? err.message : 'That file could not be read.' });
@@ -45,6 +48,7 @@ export function attachChatRoutes(app, requireAuth) {
       await streamChat(conversationId, message, {
         prefix: [place === 'dashboard' && SERVER_HELP, typeof contextPrefix === 'string' && contextPrefix].filter(Boolean).join('\n\n'),
         files, effort: EFFORTS.has(effort) ? effort : 'high', web: webSearch !== false, emit: send, ask, signal: stop.signal,
+        user, name: user ? req.user.firstName : '', commands: can(req.user, 'terminal'),
       });
       send({ type: 'done' });
     } catch (err) {
@@ -66,7 +70,7 @@ export function attachChatRoutes(app, requireAuth) {
   app.get('/api/ai/connections', requireAuth, async (req, res) => {
     const search = savedConnections('search')[0];
     res.set('Cache-Control', 'no-store').json({
-      connections: await describeConnections(req.query.fresh === '1'),
+      connections: (await describeConnections(req.query.fresh === '1')).map((c) => (req.user.owner ? c : { ...c, address: '' })),
       providers: PROVIDERS, searchers: SEARCHERS, search: search ? { id: search.id, name: search.name } : null,
     });
   });
@@ -78,12 +82,12 @@ export function attachChatRoutes(app, requireAuth) {
   });
   app.delete('/api/ai/connections/:id', requireAuth, (req, res) => res.json({ ok: removeConnection(req.params.id) }));
 
-  app.get('/api/ai/memory', requireAuth, (req, res) => res.set('Cache-Control', 'no-store').json(listMemories()));
+  app.get('/api/ai/memory', requireAuth, (req, res) => res.set('Cache-Control', 'no-store').json(listMemories(chatOwner(req.user))));
   app.post('/api/ai/memory', requireAuth, (req, res) => {
     try {
-      const saved = addMemory(req.body?.text);
+      const saved = addMemory(req.body?.text, chatOwner(req.user));
       return saved ? res.json(saved) : res.status(400).json({ error: 'Write something to remember.' });
     } catch (err) { return res.status(400).json({ error: err.message }); }
   });
-  app.delete('/api/ai/memory/:id', requireAuth, (req, res) => res.json({ ok: req.params.id === 'all' ? clearMemories() >= 0 : deleteMemory(req.params.id) }));
+  app.delete('/api/ai/memory/:id', requireAuth, (req, res) => res.json({ ok: req.params.id === 'all' ? clearMemories(chatOwner(req.user)) >= 0 : deleteMemory(req.params.id, chatOwner(req.user)) }));
 }

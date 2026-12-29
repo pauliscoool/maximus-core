@@ -138,6 +138,7 @@
       show({ title: 'Update available', sub: 'A newer version of this dashboard is ready.', button: 'Update now' });
       return;
     }
+    if (document.documentElement.dataset.lacks) return; // new versions are for the owner to install
     try {
       const { behindBy } = await json('/api/app-updates');
       const install = await json('/api/app-updates/install');

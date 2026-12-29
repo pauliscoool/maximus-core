@@ -45,6 +45,12 @@ most by themselves, so let them press the buttons there. On Windows **Set it up 
 
 Port 443 already used by something else on their Tailscale? The dashboard picks 8443 by itself and leaves the other alone.
 
+## Other people
+
+The owner adds people on the **Users** page (**Main** menu). It walks them through it: name, what the person may do, sharing this computer
+in Tailscale, and a message to send. Leave the choices to the owner, and never create an account, switch on Terminal or send an
+invitation for them. An invitation link gives access to whoever opens it first: do not print or store it.
+
 ## Optional extras, only if they want them
 
 - **AI chat:** the user connects an AI themselves on the **AI Chat** page (model name, **AI connections and memory**): their own

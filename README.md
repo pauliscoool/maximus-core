@@ -81,6 +81,17 @@ choose which programs start with the computer, and run a speed test.
 
 Also: AI chat, coding agents (Claude Code, Codex, Cursor, OpenCode), logs and network tools.
 
+## Share it with people you trust
+
+On the **Users** page you add family or friends in four short steps, and send them one message with everything they need.
+Each person gets their own sign-in, profile picture, chats and memories, and only sees what you switch on: AI chat, files (looking or
+changing, everything or only some folders), server details, starting and stopping things, or Terminal. You can end access by itself
+after a day, a week or a month, pause someone, or remove them.
+
+<p align="center"><img src="docs/images/users.png" alt="The Users page with three people" width="100%"></p>
+
+Give Terminal only to people you trust completely: it is full control of your computer. Settings, updates and people stay with you.
+
 ## Make it yours
 
 30 themes, 15 dark and 15 bright, in **Dashboard Settings**, **Appearance**. You can also change the accent color, background shade,
@@ -149,7 +160,7 @@ redirect `http://localhost:3000/auth/google/callback`, then visit `/auth/google`
 This dashboard can run commands on your computer, so it is locked down and has no switch to open it up:
 
 - It only listens on your own computer. Nothing on your Wi-Fi or the internet can connect to it.
-- Your other devices get in through Tailscale, always over **https**. Plain http is sent to https.
+- Your other devices, and people you share this computer with, get in through Tailscale, always over **https**. Plain http is sent to https.
 - Tunnels, other proxies, port forwards and Tailscale Funnel (its public mode) are refused, and Funnel is switched off again
   if something turns it on for the dashboard.
 - AI agents may not change this lock. If it is taken out, the dashboard stops.

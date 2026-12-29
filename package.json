@@ -1,6 +1,6 @@
 {
   "name": "maximus-core",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Maximus Core — self-hosted AI dashboard (a Maximus Dev product)",
   "main": "server/index.js",
   "type": "module",

@@ -135,3 +135,18 @@ body.shared-sorting,body.shared-sorting *{cursor:grabbing!important;user-select:
 .shared-skel:nth-child(2n)>b{width:72%}.shared-skel:nth-child(3n)>b{width:42%}.shared-skel:nth-child(2){animation-delay:.1s}.shared-skel:nth-child(3){animation-delay:.2s}.shared-skel:nth-child(4){animation-delay:.3s}.shared-skel:nth-child(5){animation-delay:.4s}.shared-skel:nth-child(6){animation-delay:.5s}
 @keyframes sharedPulse{50%{opacity:.4}}@keyframes sharedFound{from{opacity:0;transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){.shared-skel,.shared-search-results .nav-item{animation:none}}
+
+/* The signed-in person, at the bottom of the panel */
+.shared-side .shared-account{display:flex;align-items:center;gap:11px;width:auto;margin:0;padding:11px 14px calc(11px + env(safe-area-inset-bottom));border-top:1px solid #ffffff14;color:#ddd;text-decoration:none;transition:background .2s}
+.shared-side .shared-account[hidden]{display:none}.shared-side .shared-account:is(:hover,.active){background:#ffffff0d;color:#fff}.shared-side .shared-account:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.shared-account>span:last-child{min-width:0}.shared-account b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:600;line-height:1.3}.shared-account small{display:block;color:#8a8a8a;font-size:11.5px;line-height:1.3}
+
+/* People the owner added: what they can't use is not shown. whoIsHere() in shared-sidebar.js names it, server/users.js enforces it. */
+html[data-lacks~=owner] :is(#model-list,#model-search,#check-convos-btn,#briefing-btn,#google-btn,#tool-briefing,a[href^="/settings"],a[href^="/updates"],a[href^="/tailscale"]),
+html[data-lacks~=chat] :is(a[href="/"],a[href^="/chat"]),
+html[data-lacks~=files] a[href^="/files"],
+html[data-lacks~=terminal] :is(#terminals-section,#mob-terminal-btn,#cmd-bar-btn,a[href^="/terminal"],a[href^="/cursor-agents"]),
+html[data-lacks~=server] :is(#log-preview,a[href^="/logs"],a[href^="/network"]),
+html[data-lacks~=server][data-lacks~=manage] #docker-box,
+html[data-lacks~=manage] :is(a[href^="/optimize"],#docker-list [onclick*="dockerAction"]),
+html[data-lacks~=change] :is(#upload-btn,#new-folder-btn,#btn-cut,#btn-copy,#btn-paste,#btn-rename,#btn-delete,#ctx-cut,#ctx-copy-item,#ctx-paste-item,#ctx-rename,#ctx-delete,#editor-save-btn){display:none!important}

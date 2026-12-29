@@ -377,9 +377,12 @@ function showConnectCard() {
   const card = document.createElement('div');
   card.id = CONNECT_CARD;
   card.innerHTML = '<strong>Connect an AI to start</strong><p>Use a free model that runs on this computer, or your own key for OpenAI, Claude, Gemini and others.</p>';
-  const go = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Choose an AI' });
-  go.addEventListener('click', () => AiConnect.open());
-  card.append(go);
+  if (document.documentElement.dataset.lacks) card.innerHTML = '<strong>No AI is connected yet</strong><p>The owner of this dashboard can connect one.</p>';
+  else {
+    const go = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Choose an AI' });
+    go.addEventListener('click', () => AiConnect.open());
+    card.append(go);
+  }
   messagesEl.append(card);
 }
 
@@ -400,6 +403,7 @@ document.getElementById('ai-connections-btn').addEventListener('click', () => { 
 
 modelBtn?.addEventListener('click', (e) => {
   e.stopPropagation();
+  if (document.documentElement.dataset.lacks) document.getElementById('ai-connections-btn').textContent = 'What the AI remembers';
   const isOpen = !modelDropdown.classList.contains('hidden');
   modelDropdown.classList.toggle('hidden', isOpen);
   modelBtn.setAttribute('aria-expanded', String(!isOpen));
@@ -1784,7 +1788,7 @@ async function init() {
   // Empty chat only: greeting + optional existing briefing (never re-append on every open)
   if (!messagesEl.children.length) {
     addSystemMessage('Good to see you');
-    await loadBriefing(false);
+    if (!document.documentElement.dataset.lacks) await loadBriefing(false);
   }
 
   await syncModels();

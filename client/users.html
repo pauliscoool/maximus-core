@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <title>Users — Maximus Core</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="optimize.css" />
+  <link rel="stylesheet" href="users.css" />
+  <link rel="stylesheet" href="transitions.css" />
+  <link rel="stylesheet" href="/icons/regular/style.css">
+  <link rel="stylesheet" href="/shared-nav.css">
+</head>
+<body>
+  <div id="settings-app">
+    <header>
+      <h1>Users</h1>
+      <button type="button" id="add" class="op-small" hidden><i class="ph ph-user-plus" aria-hidden="true"></i>Add someone</button>
+    </header>
+
+    <main class="op">
+      <div class="op-col">
+        <section id="people" hidden>
+          <h2><i class="ph ph-users" aria-hidden="true"></i>People</h2>
+          <p class="op-say">Everyone gets their own sign-in and only sees what you switch on. A change counts at once.</p>
+          <ul class="us-list"></ul>
+          <div class="us-empty" hidden>
+            <b>Only you, so far</b>
+            <p>Add family or friends. Four short steps: who it is, what they may do, letting them in, and the invitation.</p>
+            <button type="button" class="op-main" data-add><i class="ph ph-user-plus" aria-hidden="true"></i>Add someone</button>
+          </div>
+        </section>
+        <section id="mine" hidden>
+          <h2><i class="ph ph-shield-check" aria-hidden="true"></i>What you can use</h2>
+          <div class="us-pad"></div>
+        </section>
+      </div>
+
+      <div class="op-col">
+        <section id="profile">
+          <h2><i class="ph ph-user" aria-hidden="true"></i>Your profile</h2>
+          <div class="us-pad">
+            <div id="look"></div>
+            <form id="rename">
+              <label for="name">Your name</label>
+              <div class="us-line"><input type="text" id="name" maxlength="60" autocomplete="name" required /><button class="op-small">Save</button></div>
+              <p class="hint" id="email" data-own></p>
+            </form>
+          </div>
+        </section>
+
+        <section id="safety">
+          <h2><i class="ph ph-key" aria-hidden="true"></i>Sign-in</h2>
+          <details class="us-pad">
+            <summary>Change your password</summary>
+            <form id="password">
+              <input type="email" id="for" autocomplete="username" hidden />
+              <label for="current">Current password</label>
+              <input type="password" id="current" autocomplete="current-password" required />
+              <label for="fresh">New password</label>
+              <input type="password" id="fresh" autocomplete="new-password" minlength="8" required />
+              <p class="hint">At least 8 characters. Your other devices are signed out.</p>
+              <button class="op-small">Change password</button>
+            </form>
+          </details>
+          <div class="op-do us-safe">
+            <button type="button" class="op-small" id="others">Sign out my other devices</button>
+            <a class="op-small" href="/logout" id="out"><i class="ph ph-sign-out" aria-hidden="true"></i>Sign out</a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast hidden" id="toast" role="status"></div>
+  <script src="people.js"></script>
+  <script src="users.js"></script>
+  <script src="transitions.js"></script>
+  <link rel="stylesheet" href="/shared-sidebar.css">
+  <script defer src="/shared-sidebar.js"></script>
+</body>
+</html>

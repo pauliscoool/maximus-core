@@ -1,5 +1,5 @@
 /* First visit: jump-in animation, look pop-ups, guided tour and the closing pop-up (client/welcome.js). */
-.wl-wait #layout, .wl-wait #ai-bubble, .wl-wait #mobile-nav { opacity: 0 !important; }
+.wl-wait #layout, .wl-wait #ai-bubble, .wl-wait #bottom-bar { opacity: 0 !important; }
 
 .wl { position: fixed; inset: 0; z-index: 2147483100; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: #fff; }
 .wl *, .wl *::before { box-sizing: border-box; }

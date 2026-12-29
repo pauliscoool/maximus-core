@@ -160,7 +160,7 @@ body.shared-sorting,body.shared-sorting *{cursor:grabbing!important;user-select:
 html[data-lacks~=owner] :is(#model-list,#model-search,#check-convos-btn,#briefing-btn,#google-btn,#tool-briefing,a[href^="/settings"],a[href^="/updates"],a[href^="/tailscale"]),
 html[data-lacks~=chat] :is(a[href="/"],a[href^="/chat"]),
 html[data-lacks~=files] a[href^="/files"],
-html[data-lacks~=terminal] :is(#terminals-section,#mob-terminal-btn,#cmd-bar-btn,a[href^="/terminal"],a[href^="/cursor-agents"]),
+html[data-lacks~=terminal] :is(#terminals-section,#cmd-bar-btn,a[href^="/terminal"],a[href^="/cursor-agents"]),
 html[data-lacks~=server] :is(#log-preview,a[href^="/logs"],a[href^="/network"]),
 html[data-lacks~=server][data-lacks~=manage] #docker-box,
 html[data-lacks~=manage] :is(a[href^="/optimize"],#docker-list [onclick*="dockerAction"]),

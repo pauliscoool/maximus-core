@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/chat-parts.css" />
   <link rel="stylesheet" href="/bottom-bar.css" />
   <script src="/bottom-bar.js"></script>
+  <link rel="stylesheet" href="/shared-sidebar.css"><link rel="stylesheet" href="/people.css">
 </head>
 <body>
 
@@ -29,8 +30,8 @@
   <div id="app">
 
     <!-- ── Sidebar (nav matches Dashboard .nav-item) ── -->
-    <aside id="sidebar">
-      <div class="sidebar-logo">
+    <aside id="sidebar" class="shared-side">
+      <div class="sidebar-logo shared-brand">
         <img src="/logo.svg" alt="Maximus Core" class="shared-wordmark" width="978" height="277">
       </div>
 
@@ -409,7 +410,6 @@
     window.addEventListener('online',  () => document.body.classList.remove('offline'));
     window.addEventListener('offline', () => document.body.classList.add('offline'));
   </script>
-<link rel="stylesheet" href="/shared-sidebar.css">
-<script defer src="/shared-sidebar.js"></script>
+<script defer src="/people.js"></script><script defer src="/shared-sidebar.js"></script>
 </body>
 </html>

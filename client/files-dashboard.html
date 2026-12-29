@@ -257,7 +257,7 @@
     .toast-close { background: none; border: none; color: inherit; opacity: 0.6; cursor: pointer; font-size: 14px; padding: 0; margin-left: auto; }
 
     /* Page in */
-    body { animation: pageSlideIn 0.35s cubic-bezier(0.22,1,0.36,1) both; }
+    #layout > :not(#nav-sidebar) { animation: pageSlideIn 0.35s cubic-bezier(0.22,1,0.36,1) both; }
     @keyframes pageSlideIn { from { opacity:0; transform: translateY(18px); } to { opacity:1; transform: translateY(0); } }
 
     /* Responsive */
@@ -281,14 +281,15 @@
 <link rel="stylesheet" href="/shared-nav.css">
   <link rel="stylesheet" href="/bottom-bar.css" />
   <script src="/bottom-bar.js"></script>
+  <link rel="stylesheet" href="/shared-sidebar.css"><link rel="stylesheet" href="/people.css">
 </head>
 <body>
 <div id="aurora"></div>
 <div id="layout">
 
   <!-- Sidebar -->
-  <nav id="nav-sidebar">
-    <div class="sidebar-logo">
+  <nav id="nav-sidebar" class="shared-side">
+    <div class="sidebar-logo shared-brand">
       <img src="/logo.svg" alt="Maximus Core" class="shared-wordmark" width="978" height="277">
     </div>
     <div class="nav-section-label">Main</div>
@@ -869,7 +870,6 @@ document.getElementById('more-recent-btn').addEventListener('click', () => {
 })();
 </script>
 <script src="/transitions.js"></script>
-<link rel="stylesheet" href="/shared-sidebar.css">
-<script defer src="/shared-sidebar.js"></script>
+<script defer src="/people.js"></script><script defer src="/shared-sidebar.js"></script>
 </body>
 </html>

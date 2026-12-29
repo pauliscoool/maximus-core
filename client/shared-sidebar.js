@@ -697,7 +697,7 @@ function mayOpen(me, url) {
   if(localAction && localAction.parentElement===sidebar)localAction.after(nav);else if(brand)brand.after(nav);else sidebar.prepend(nav);
   // Empty legacy wrappers stay mounted for scripts that still reference their IDs.
   // The same name plate on every page.
-  if(brand){brand.classList.add('shared-brand');const mark=el('img','shared-wordmark');mark.src='/logo.svg';mark.alt='Maximus Core';brand.replaceChildren(mark);}
+  if(brand)brand.classList.add('shared-brand');if(brand&&!brand.querySelector('.shared-wordmark')){const mark=el('img','shared-wordmark');mark.width=978;mark.height=277;mark.src='/logo.svg';mark.alt='Maximus Core';brand.replaceChildren(mark);}
   if(brand)brand.after(search);else sidebar.prepend(search);
   // Who is signed in, at the bottom. Pressing it unfolds their own small menu.
   const account=el('div','shared-account'),accountMenu=el('div','shared-account-menu'),accountItems=el('div'),accountButton=el('button','shared-account-me');
@@ -712,8 +712,12 @@ function mayOpen(me, url) {
   accountButton.onclick=()=>openAccount(accountMenu.inert);
   document.addEventListener('pointerdown',e=>{if(!account.contains(e.target))openAccount(false);});
   account.addEventListener('keydown',e=>{if(e.key==='Escape'&&!accountMenu.inert){e.stopPropagation();openAccount(false);accountButton.focus();}});
+  // Known from last time: there at once, in its final size. It only slides in when it was not known yet.
+  account.hidden=!me.id||!window.People;let drawn='';
   const drawAccount=()=>{
-    account.hidden=!me.id;if(!me.id||!window.People)return;
+    if(!me.id||!window.People)return;
+    if(account.hidden){account.classList.add('arrives');account.hidden=false;}
+    const now=JSON.stringify([me.name,me.owner,me.picture,me.color,me.icon]);if(now===drawn)return;drawn=now;
     const face=el('span','shared-account-face'),words=el('span','shared-account-words'),name=el('b'),role=el('small');name.dataset.own='';name.textContent=me.name;role.textContent=me.owner?'Owner':'Member';words.append(name,role);
     face.append(People.avatar(me,38));accountButton.replaceChildren(face,words,el('i','ph ph-caret-up'));
   };

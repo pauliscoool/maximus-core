@@ -1886,14 +1886,15 @@
   <link rel="stylesheet" href="/chat-parts.css" />
   <link rel="stylesheet" href="/bottom-bar.css" />
   <script src="/bottom-bar.js"></script>
+  <link rel="stylesheet" href="/shared-sidebar.css"><link rel="stylesheet" href="/people.css">
 </head>
 <body>
 <div id="aurora"></div>
 <div id="layout">
 
   <!-- ── Nav Sidebar ── -->
-  <nav id="nav-sidebar">
-    <div class="sidebar-logo" id="sidebar-logo" role="button" tabindex="0" title="Collapse sidebar" aria-label="Collapse sidebar">
+  <nav id="nav-sidebar" class="shared-side">
+    <div class="sidebar-logo shared-brand" id="sidebar-logo" role="button" tabindex="0" title="Collapse sidebar" aria-label="Collapse sidebar">
       <img src="/logo.svg" alt="Maximus Core" class="shared-wordmark" width="978" height="277">
     </div>
     <div class="nav-scroll">
@@ -9784,7 +9785,6 @@ document.querySelectorAll('.nav-item[href]').forEach(link => {
 </script>
 <script src="/system-cards.js"></script>
 <script src="/transitions.js"></script>
-<link rel="stylesheet" href="/shared-sidebar.css">
-<script defer src="/shared-sidebar.js"></script>
+<script defer src="/people.js"></script><script defer src="/shared-sidebar.js"></script>
 </body>
 </html>

@@ -79,6 +79,11 @@ Favorites at the top of the menu, and menus you can move, pin and reorder with a
 **Optimize**, for computers with little memory: see what slows this one down, clean up safely (also on a schedule), see what came back,
 choose which programs start with the computer, and run a speed test.
 
+**Server Desktop** (Linux for now): see and use the screen of your server from your phone or another computer, with mouse, keyboard, copy and
+paste, and sound. A short guide checks the computer and installs what it needs, without a password. Only you, the owner, can open it, it opens
+no port, and one button takes it all off again. It uses [Selkies](https://github.com/selkies-project/selkies) (MPL-2.0), downloaded from its
+official place when you press Install. Desktops with Wayland are new here (Beta).
+
 Also: AI chat, coding agents (Claude Code, Codex, Cursor, OpenCode), logs and network tools.
 
 ## Share it with people you trust

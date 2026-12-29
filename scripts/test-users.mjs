@@ -99,7 +99,7 @@ try {
       await res.body?.cancel();
     }
   }
-  for (const page of ['/chat', '/files', '/terminal', '/cursor-agents', '/logs', '/network', '/optimize', '/settings', '/updates', '/tailscale', '/TERMINAL.html']) {
+  for (const page of ['/chat', '/files', '/terminal', '/cursor-agents', '/logs', '/network', '/optimize', '/settings', '/updates', '/tailscale', '/server-desktop', '/TERMINAL.html']) {
     assert.equal((await ann.get(page)).headers.get('location'), '/dashboard', `${page} page`);
   }
   for (const page of ['/dashboard', '/users']) assert.equal((await ann.get(page)).status, 200, page);

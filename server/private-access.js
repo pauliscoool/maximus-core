@@ -41,6 +41,15 @@ export function checkRequest(req) {
   return h['x-forwarded-proto'] === 'https' ? 'ok' : 'https';
 }
 
+/** For live connections: another website (or another app on this computer) must not open one with your cookie. */
+export const sameOrigin = ({ origin, host, 'x-forwarded-host': forwarded }) => {
+  if (!origin) return true; // not a browser
+  try {
+    const from = new URL(origin).host;
+    return from === host || from === forwarded;
+  } catch { return false; }
+};
+
 const page = (title, text) => `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>${title}</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0d0d;color:#fff;font:16px/1.5 system-ui,sans-serif">
 <main style="max-width:420px;padding:24px"><h1 style="font-size:22px">${title}</h1><p style="color:#b5b5b5">${text}</p></main></html>`;

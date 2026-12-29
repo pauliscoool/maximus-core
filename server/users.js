@@ -85,7 +85,7 @@ const PAGES = {
   '/': 'chat', '/index.html': 'chat', '/files.html': 'files', '/files-dashboard.html': 'files',
   '/terminal.html': 'terminal', '/cursor-agents.html': 'terminal', '/opencode': 'terminal', '/opencode.html': 'terminal',
   '/logs.html': 'server', '/network.html': 'server', '/optimize.html': 'manage',
-  '/settings.html': 'owner', '/updates.html': 'owner', '/tailscale.html': 'owner', '/setup-security': 'owner', '/setup-security.html': 'owner',
+  '/settings.html': 'owner', '/updates.html': 'owner', '/tailscale.html': 'owner', '/server-desktop.html': 'owner', '/setup-security': 'owner', '/setup-security.html': 'owner',
 };
 
 export function allowed(user, method, url) {
@@ -109,6 +109,12 @@ function hold(user, session, thing, close) {
 }
 function endConnections(id, except) {
   for (const [close, session] of [...live.get(id) || []]) if (session !== except) try { close(); } catch {}
+}
+/** Signing out also ends what this sign-in still has open: a terminal, the live screen. */
+export function signOut(req, res) {
+  const { userId } = req.session, session = req.sessionID;
+  res.on('close', () => { for (const [close, its] of [...live.get(userId) || []]) if (its === session) try { close(); } catch {} });
+  req.session.destroy(() => res.redirect('/login'));
 }
 setInterval(() => { for (const id of live.keys()) if (!mayEnter(userById(id))) endConnections(id); }, 15_000).unref(); // access that ran out
 
@@ -135,6 +141,14 @@ export function socketAllowed(req, ws) {
   const user = signedIn(req.session);
   if (!can(user, 'terminal')) return false;
   hold(user, req.sessionID, ws, () => ws.close(1008, 'Access changed'));
+  return true;
+}
+
+/** The same for the live screen of this computer: the owner only. */
+export function ownerSocket(req, socket) {
+  const user = signedIn(req.session);
+  if (!user?.owner) return false;
+  hold(user, req.sessionID, socket, () => socket.destroy());
   return true;
 }
 

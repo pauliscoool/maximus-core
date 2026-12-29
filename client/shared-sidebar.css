@@ -158,7 +158,7 @@ body.shared-sorting,body.shared-sorting *{cursor:grabbing!important;user-select:
 @media(prefers-reduced-motion:reduce){.shared-side .shared-account,.shared-side .shared-account *{animation:none;transition-duration:.01ms!important;transition-delay:0s!important}}
 
 /* People the owner added: what they can't use is not shown. whoIsHere() in shared-sidebar.js names it, server/users.js enforces it. */
-html[data-lacks~=owner] :is(#model-list,#model-search,#check-convos-btn,#briefing-btn,#google-btn,#tool-briefing,a[href^="/settings"],a[href^="/updates"],a[href^="/tailscale"]),
+html[data-lacks~=owner] :is(#model-list,#model-search,#check-convos-btn,#briefing-btn,#google-btn,#tool-briefing,a[href^="/settings"],a[href^="/updates"],a[href^="/tailscale"],a[href^="/server-desktop"]),
 html[data-lacks~=chat] :is(a[href="/"],a[href^="/chat"]),
 html[data-lacks~=files] a[href^="/files"],
 html[data-lacks~=terminal] :is(#terminals-section,#cmd-bar-btn,a[href^="/terminal"],a[href^="/cursor-agents"]),

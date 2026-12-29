@@ -28,14 +28,12 @@ try {
   assert.ok(!(await inCat('workspace')).includes('terminal'));
   assert.ok(!(await inCat('files')).includes('files'));
 
-  // The logo closes the panel. The button that opens it is only there while it is closed, and fades in after 2 seconds.
+  // The logo closes the panel. The button that opens it is only there while it is closed, and fades in within half a second.
   const burger = page.locator('.nav-burger'), seen = () => burger.evaluate((b) => [b.offsetWidth > 0, Number(Number(getComputedStyle(b).opacity).toFixed(2))]);
   assert.equal(await page.getAttribute('.shared-brand', 'title') || await page.getAttribute('.shared-brand', 'aria-label'), 'Close left side panel');
   assert.deepEqual(await seen(), [false, 0]);
   await page.click('.shared-brand');
-  await page.waitForTimeout(1200);
-  assert.deepEqual(await seen(), [true, 0]);
-  await page.waitForTimeout(1600);
+  await page.waitForTimeout(700);
   assert.deepEqual(await seen(), [true, 1]);
   assert.equal(new URL(page.url()).pathname, '/logs');
   await burger.click();

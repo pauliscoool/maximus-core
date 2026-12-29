@@ -46,7 +46,7 @@ export async function findUpdates(commit, fetchImpl = fetch) {
       signal: AbortSignal.timeout(15_000),
     });
     if (res.status === 403 || res.status === 429) throw new Error('GitHub is limiting requests from your network. Try again later.');
-    if (res.status === 404) throw new Error("This copy has changes of its own, so it can't be compared with GitHub.");
+    if (res.status === 404) throw new Error("GitHub doesn't know the version of this copy. Run the install line from the README once: it brings this copy up to date and keeps your account, settings and data.");
     if (!res.ok) throw new Error(`GitHub answered ${res.status}. Try again later.`);
     return res.json();
   };

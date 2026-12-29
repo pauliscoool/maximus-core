@@ -75,6 +75,8 @@ Windows: `server.log` in the folder.
 
 Updating is the owner's job: they press **Update now** on the banner or the **Updates** page. Settings (`.env`) and data
 (`*.db`) are kept. If an update failed, the reason is on that page and in `.update/update.log`.
+**Check for updates** says the copy has changes of its own, or that GitHub doesn't know its version? It is older than 1.9.2. On Linux and macOS the owner runs the install
+line from `README.md` once; it updates the copy in its folder and keeps the data. Don't set up a second copy or repair it with git yourself.
 On a Linux server nobody signs in to, ask before running `loginctl enable-linger` so it starts at boot.
 
 ## Rules

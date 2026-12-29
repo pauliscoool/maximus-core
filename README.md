@@ -59,7 +59,7 @@ Clone it, read AGENTS.md first, and follow it.
 
 It goes into the `maximus-core` folder in your home folder and starts by itself when you sign in to your computer.
 To open it again later, go to `http://localhost:3000` (or the address the installer printed).
-Something went wrong? Run the same line again: your account and settings are kept.
+Something went wrong? Run the same line again: your account and settings are kept. On Linux and macOS it also gets the newest version.
 
 ## The first time you open it
 
@@ -110,6 +110,23 @@ Your copy looks for updates every 2 hours (1 to 24, in **Dashboard Settings**), 
 **Updates** page. When there is one, a banner stays on every page until you press **Update now**. It shows the progress,
 restarts by itself and keeps your account, settings and data. If the new version doesn't start, the old one comes back.
 Nothing installs until you press the button.
+
+### Stuck on an old version? (Linux and macOS)
+
+Copies from before version 1.9.2 can't update with the button. **Check for updates** then says "This copy has changes of its own,
+so it can't be compared with GitHub", even if you never changed anything. Do this once, on the computer it runs on:
+
+1. Open the **Terminal** app and run the same line you install with:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/pauliscoool/maximus-core/main/install.sh | bash
+   ```
+
+2. It finds your copy, puts the newest version in it and starts it again. Your account, settings, chats and files stay.
+3. From then on **Update now** works again.
+
+It should say "Updating Maximus Core in" and your folder. If it says "Downloading" instead, it didn't find your copy: press **Ctrl+C**
+and tell it the folder by ending the line with `| MAXIMUS_DIR=/your/folder bash`.
 
 ## On your phone
 

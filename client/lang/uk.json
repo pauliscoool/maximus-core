@@ -1390,7 +1390,7 @@
 "This conversation": "Ця розмова",
 "This copy": "Ця копія",
 "This copy doesn't know which version it is. Download it again from GitHub.": "Ця копія не знає своєї версії. Завантажте її з GitHub знову.",
-"This copy has changes of its own, so it can't be compared with GitHub.": "Ця копія має власні зміни, тому її не можна порівняти з GitHub.",
+"GitHub doesn't know the version of this copy. Run the install line from the README once: it brings this copy up to date and keeps your account, settings and data.": "GitHub не знає версії цієї копії. Один раз виконайте рядок встановлення з README: він оновить цю копію та збереже ваш обліковий запис, налаштування й дані.",
 "This copy has commits of its own, so it can't update by itself. Merge the main branch by hand.": "Ця копія має власні коміти, тому не може оновитися сама. Злийте головну гілку вручну.",
 "This dashboard already has an owner. Sign in instead.": "У цієї панелі керування вже є власник. Увійдіть.",
 "This desktop app will show Windows toasts while it is open or in the tray.": "Цей застосунок показуватиме сповіщення Windows, доки відкритий або в треї.",

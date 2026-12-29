@@ -3,18 +3,63 @@
 #   curl -fsSL https://raw.githubusercontent.com/pauliscoool/maximus-core/main/install.sh | bash
 set -euo pipefail
 
-# Run straight from the web: download Maximus Core first, then run the installer inside it.
+# Run straight from the web: download Maximus Core, or bring the copy that is already here up to date, then run the
+# installer inside it. This is also the way out for a copy that can't use Update now, so it must not need anything from it.
+REPO=https://github.com/pauliscoool/maximus-core
+stop() { printf '\nSetup stopped: %s\n' "$1" >&2; exit 1; }
+
+# Where an earlier setup put it, so a copy in another folder is updated instead of a second one being made.
+earlier_copy() {
+  local dir
+  dir="$(sed -n 's/^WorkingDirectory=//p' "$HOME/.config/systemd/user/maximus-core.service" 2>/dev/null)" ||
+    dir="$(sed -n 's:.*<key>WorkingDirectory</key><string>\(.*\)</string>.*:\1:p' "$HOME/Library/LaunchAgents/dev.maximus.core.plist" 2>/dev/null)" || true
+  [[ -f "$dir/scripts/write-env.mjs" ]] && echo "$dir" || echo "$HOME/maximus-core"
+}
+
+# A git clone moves with git. Changes and commits of the owner's own are never thrown away.
+update_clone() {
+  command -v git >/dev/null 2>&1 || stop "$1 was made with git, so please install git and run this again."
+  local changed
+  changed="$(git -C "$1" status --porcelain --untracked-files=no)"
+  [[ -z "$changed" ]] || stop "these files in $1 were changed by hand. Commit or undo that, then run this again:
+$changed"
+  git -C "$1" fetch --quiet "$REPO" main || stop "could not reach GitHub. Try again later."
+  if git -C "$1" merge-base --is-ancestor HEAD FETCH_HEAD; then
+    git -C "$1" merge --ff-only --quiet FETCH_HEAD
+  elif git -C "$1" merge-base HEAD FETCH_HEAD >/dev/null; then
+    stop "$1 has commits of its own. Merge the main branch by hand, then run ./install.sh there."
+  else
+    # Nothing in common with GitHub any more: keep the old version on a branch and move over.
+    local kept
+    kept="before-update-$(date +%Y%m%d-%H%M%S)"
+    git -C "$1" branch "$kept"
+    git -C "$1" reset --quiet --keep FETCH_HEAD || stop "could not put the new version in $1. Nothing was changed."
+    echo "   The old version is kept on the git branch $kept"
+  fi
+}
+
 here="$(cd "$(dirname "${BASH_SOURCE[0]:-/}")" && pwd)"
 if [[ ! -f "$here/scripts/write-env.mjs" ]]; then
-  dir="${MAXIMUS_DIR:-$HOME/maximus-core}"
-  if [[ ! -f "$dir/scripts/write-env.mjs" ]]; then
-    if [[ -n "$(ls -A "$dir" 2>/dev/null)" ]]; then
+  dir="${MAXIMUS_DIR:-$(earlier_copy)}"
+  if [[ -e "$dir/.git" && -f "$dir/scripts/write-env.mjs" ]]; then
+    echo "Updating Maximus Core in $dir"
+    update_clone "$dir"
+  else
+    if [[ -f "$dir/scripts/write-env.mjs" ]]; then
+      echo "Updating Maximus Core in $dir"
+    elif [[ -n "$(ls -A "$dir" 2>/dev/null)" ]]; then
       echo "Setup stopped: $dir already has other files in it. Move them, or choose a folder with MAXIMUS_DIR=/some/folder" >&2
       exit 1
+    else
+      echo "Downloading Maximus Core into $dir"
     fi
-    echo "Downloading Maximus Core into $dir"
+    # The whole download first: a broken connection must not leave half of a new version over the old one.
+    archive="$(mktemp)"
+    curl -fsSL "$REPO/archive/refs/heads/main.tar.gz" -o "$archive" && tar -tzf "$archive" >/dev/null || stop "the download failed. Try again later."
     mkdir -p "$dir"
-    curl -fsSL https://github.com/pauliscoool/maximus-core/archive/refs/heads/main.tar.gz | tar -xz -C "$dir" --strip-components=1
+    # Settings, accounts and data are not in the download, so they stay as they are.
+    tar -xzf "$archive" -C "$dir" --strip-components=1
+    rm -f "$archive"
   fi
   exec bash "$dir/install.sh"
 fi

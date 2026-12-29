@@ -1,5 +1,5 @@
 /**
- * Closed-source subscription / license gate (stub).
+ * Subscription gate (stub), for optional paid services. The code itself is AGPL-3.0, see LICENSE.
  * Off by default. With MAXIMUS_REQUIRE_LICENSE=1, Assistant AI needs a license (file or env).
  */
 import fs from 'fs';

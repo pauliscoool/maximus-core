@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manage Systems</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --border: #2a3140;
+      --text: #e8ecf4;
+      --muted: #9aa3b5;
+      --accent: rgba(255, 255, 255, 0.2);
+      --accent-hover: rgba(255, 255, 255, 0.3);
+      --ok: #3ecf8e;
+      --bad: #ff6b6b;
+      --input: #0c0e13;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 20px 40px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    .sub { color: var(--muted); margin: 0 0 22px; line-height: 1.45; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 700px) {
+      .row { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .primary { background: var(--accent); color: #fff; }
+    .primary:hover { background: var(--accent-hover); }
+    .secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .danger { background: transparent; color: var(--bad); border: 1px solid #5a2a2a; }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; }
+    .meta .name { font-weight: 650; }
+    .meta .url { color: var(--muted); font-size: 0.85rem; margin-top: 2px; word-break: break-all; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .status { min-height: 1.3em; margin-top: 10px; color: var(--muted); font-size: 0.9rem; }
+    .status.ok { color: var(--ok); }
+    .status.bad { color: var(--bad); }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .top-actions { display: flex; gap: 8px; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-actions">
+      <button type="button" class="secondary" id="backToDash">Back to dashboard</button>
+    </div>
+    <h1>Manage systems</h1>
+    <p class="sub">Each system is a computer running Maximus Core Server. Switch between them from the top bar.</p>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label for="name">Name</label>
+          <input id="name" type="text" placeholder="Office PC" />
+        </div>
+        <div>
+          <label for="url">Server URL</label>
+          <input id="url" type="url" placeholder="http://100.x.x.x:47821" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="secondary" id="testBtn">Test</button>
+          <button type="button" class="primary" id="addBtn">Add</button>
+        </div>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="card" id="list"></div>
+  </div>
+
+  <script>
+    const nameEl = document.getElementById('name');
+    const urlEl = document.getElementById('url');
+    const statusEl = document.getElementById('status');
+    const listEl = document.getElementById('list');
+
+    function setStatus(text, kind) {
+      statusEl.textContent = text || '';
+      statusEl.className = 'status' + (kind ? ' ' + kind : '');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function refresh() {
+      const cfg = await window.maximusDesktop.listSystems();
+      const systems = cfg.systems || [];
+      const activeId = cfg.activeSystemId;
+      if (!systems.length) {
+        listEl.innerHTML = '<div class="meta"><div class="name">No systems yet</div><div class="url">Add your home server or a Windows PC running the server install.</div></div>';
+        return;
+      }
+      listEl.innerHTML = systems.map((s) => `
+        <div class="list-item" data-id="${escapeHtml(s.id)}">
+          <div class="meta">
+            <div class="name">${escapeHtml(s.name)}${s.id === activeId ? '<span class="badge">Active</span>' : ''}</div>
+            <div class="url">${escapeHtml(s.serverUrl)}</div>
+          </div>
+          <div class="actions">
+            <button type="button" class="secondary" data-action="switch">Switch</button>
+            <button type="button" class="secondary" data-action="test">Test</button>
+            <button type="button" class="danger" data-action="remove">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('testBtn').addEventListener('click', async () => {
+      setStatus('Testing…');
+      const result = await window.maximusDesktop.testConnection(urlEl.value);
+      if (result.ok) setStatus('Connected (HTTP ' + result.status + ')', 'ok');
+      else setStatus(result.error || 'Failed', 'bad');
+    });
+
+    document.getElementById('addBtn').addEventListener('click', async () => {
+      setStatus('Saving…');
+      const result = await window.maximusDesktop.addSystem({
+        name: nameEl.value,
+        serverUrl: urlEl.value,
+      });
+      if (!result.ok) {
+        setStatus(result.error || 'Could not add', 'bad');
+        return;
+      }
+      nameEl.value = '';
+      urlEl.value = '';
+      setStatus('Added.', 'ok');
+      await refresh();
+    });
+
+    listEl.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const item = btn.closest('.list-item');
+      const id = item?.dataset.id;
+      if (!id) return;
+      if (btn.dataset.action === 'switch') {
+        await window.maximusDesktop.switchSystem(id);
+        return;
+      }
+      if (btn.dataset.action === 'remove') {
+        if (!confirm('Remove this system from the list?')) return;
+        await window.maximusDesktop.removeSystem(id);
+        await refresh();
+        return;
+      }
+      if (btn.dataset.action === 'test') {
+        const cfg = await window.maximusDesktop.listSystems();
+        const sys = (cfg.systems || []).find(s => s.id === id);
+        if (!sys) return;
+        setStatus('Testing ' + sys.name + '…');
+        const result = await window.maximusDesktop.testConnection(sys.serverUrl);
+        if (result.ok) setStatus(sys.name + ' connected (HTTP ' + result.status + ')', 'ok');
+        else setStatus(result.error || 'Failed', 'bad');
+      }
+    });
+
+    document.getElementById('backToDash').addEventListener('click', () => {
+      window.maximusDesktop.openDashboard();
+    });
+
+    window.maximusDesktop.onSystemsChanged(() => refresh());
+    refresh();
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+/* Session / category menu (top-left of /terminal.html). Flat: solid borders, no glow. */
+#sess-wrap { position: relative; flex-shrink: 0; }
+#sess-btn {
+  width: auto; max-width: 190px; padding: 0 8px; gap: 6px;
+  font-size: 12px; font-weight: 600; font-family: inherit;
+  white-space: nowrap; overflow: hidden;
+}
+#sess-btn .sess-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#sess-icon { font-size: 18px; flex-shrink: 0; }
+/* Arrow points up when closed and turns down when open */
+/* SVG drawn on its own center, so it turns in place (the font glyph sat ~1.5px off and swung). */
+#sess-btn .chev { display: block; width: 11px; height: 11px; opacity: 0.65; flex-shrink: 0; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+#sess-btn.open .chev { transform: rotate(180deg); }
+
+#sess-menu {
+  position: fixed; top: 42px; left: 8px; z-index: 40;
+  display: flex; flex-direction: column;
+  width: min(290px, calc(100vw - 16px)); max-height: min(80dvh, 620px);
+  background: #1e1e1e; border: 1px solid #3a3a3a; border-radius: 10px;
+  color: #ddd;
+  visibility: hidden; opacity: 0; transform: translateY(-8px) scale(.97); transform-origin: top left;
+  transition: opacity .18s ease, transform .22s cubic-bezier(.2,.8,.2,1), visibility 0s linear .22s;
+}
+#sess-menu.open { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+body.zen #sess-menu { display: none; }
+
+/* 5% larger. zoom re-lays out, so icons stay sharp (transform: scale would blur them). */
+#sess-wrap, #sess-menu { zoom: 1.05; }
+#sess-menu { color-scheme: dark; }
+#sess-menu :is(.ph, .ph-bold) { text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased; }
+/* Thin gray scrollbars to match the menu */
+.sess-list, .sess-icons { scrollbar-width: thin; scrollbar-color: #4a4a4a transparent; }
+
+.sess-top { padding: 6px; border-bottom: 1px solid #333; display: flex; flex-direction: column; gap: 6px; }
+.sess-search, .sess-rename-input {
+  background: #111; border: 1px solid #444; border-radius: 6px;
+  color: #ddd; font: inherit; font-size: 12px; padding: 5px 8px; outline: none; min-width: 0;
+}
+.sess-search:focus, .sess-rename-input:focus { border-color: #9ca3af; }
+.sess-rename-input { flex: 1; padding: 2px 5px; }
+.sess-actions { display: flex; gap: 6px; }
+#sess-menu button { font-family: inherit; color: inherit; cursor: pointer; }
+.sess-actions button, .sess-chips button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: #2b2b2b; border: 1px solid #3d3d3d; border-radius: 6px; font-size: 11px; padding: 5px 8px;
+}
+.sess-actions button { flex: 1; font-size: 12px; }
+/* Icon sizes are divided by the menu's 1.05 zoom so they land on whole pixels and stay sharp. */
+/* top: letters sit low in their line, so the icons are nudged down to match (measured on screen). */
+.sess-actions i, .sess-act i { display: block; position: relative; top: calc(1px / 1.05); font-size: calc(18px / 1.05); flex-shrink: 0; }
+.sess-actions button:hover, .sess-chips button:hover { background: #363636; }
+
+.sess-list { overflow-y: auto; padding: 4px; min-height: 0; overscroll-behavior: contain; }
+.sess-group-name {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; color: #e6e6e6;
+  padding: 6px; border-radius: 5px; cursor: pointer; user-select: none;
+}
+.sess-group-name:hover { background: rgba(255,255,255,0.05); }
+.sess-group-name .nm, .sess-item .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sess-group-name .ico { font-size: calc(15px / 1.05); }
+.sess-group-name .count { font-weight: 500; opacity: 0.45; }
+.twist { display: block; width: 10px; height: 10px; flex-shrink: 0; opacity: 0.6; transition: transform .22s cubic-bezier(.2,.8,.2,1); }
+.sess-group.open .twist { transform: rotate(90deg); }
+/* 0fr → 1fr animates to the content's own height */
+.sess-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .22s ease, visibility 0s linear .22s; }
+/* inherit, not visible: a visible child stays tappable inside the closed (hidden) menu */
+.sess-group.open .sess-fold { grid-template-rows: 1fr; visibility: inherit; transition-delay: 0s; }
+.sess-fold > div { overflow: hidden; min-height: 0; }
+
+.sess-item {
+  display: flex; align-items: center; gap: 7px;
+  padding: 4px 4px 4px 14px; border-radius: 5px; font-size: 12px; cursor: pointer;
+}
+.sess-item:hover { background: rgba(255,255,255,0.07); }
+.sess-item.current { background: rgba(255,255,255,0.11); }
+.sess-item .ico { font-size: calc(19px / 1.05); }
+.ico-box { position: relative; display: block; flex-shrink: 0; }
+#sess-menu .ico { display: block; transition: color .25s ease; }
+/* Claude: yellow = finished and waiting for a reply, blue = asking a question */
+.sess-dot { position: absolute; top: calc(-2px / 1.05); right: calc(-3px / 1.05); width: calc(8px / 1.05); height: calc(8px / 1.05); border-radius: 50%; box-shadow: 0 0 0 2px #1e1e1e; background: #facc15; transition: background-color .25s ease; }
+.sess-dot.asking { background: #3b9dff; }
+.sess-item .claude { color: #d97757; font-size: 13px; }
+/* AI brand logos (LobeHub icons, MIT): masked so they take the text color and stay sharp */
+.ai {
+  display: inline-block; width: 1em; height: 1em; flex-shrink: 0; background-color: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat;
+}
+.ai-claude { --logo: url(/icons/ai/claude.svg); }
+.ai-codex { --logo: url(/icons/ai/codex.svg); }
+.ai-openai { --logo: url(/icons/ai/openai.svg); }
+.ai-gemini { --logo: url(/icons/ai/gemini.svg); }
+.ai-opencode { --logo: url(/icons/ai/opencode.svg); }
+.ai-hermes { --logo: url(/icons/ai/hermes.svg); }
+/* Simple Icons, CC0 */
+.ai-docker { --logo: url(/icons/brands/docker.svg); }
+.ai-nodejs { --logo: url(/icons/brands/nodejs.svg); }
+.ai-python { --logo: url(/icons/brands/python.svg); }
+.ai-javascript { --logo: url(/icons/brands/javascript.svg); }
+.ai-typescript { --logo: url(/icons/brands/typescript.svg); }
+.ai-react { --logo: url(/icons/brands/react.svg); }
+.ai-cloudflare { --logo: url(/icons/brands/cloudflare.svg); }
+.ai-tailscale { --logo: url(/icons/brands/tailscale.svg); }
+.ai-plex { --logo: url(/icons/brands/plex.svg); }
+.ai-steam { --logo: url(/icons/brands/steam.svg); }
+.ai-twitch { --logo: url(/icons/brands/twitch.svg); }
+.ai-spotify { --logo: url(/icons/brands/spotify.svg); }
+.ai-obsidian { --logo: url(/icons/brands/obsidian.svg); }
+/* The Phosphor font's Discord is not the real logo, so it is drawn from a file. */
+.ph.ph-discord-logo { display: inline-block; width: 1em; height: 1em; flex-shrink: 0; }
+.ph.ph-discord-logo::before { content: none; }
+.ph.ph-discord-logo {
+  background-color: currentColor;
+  -webkit-mask: url(/icons/brands/discord.svg) center / contain no-repeat; mask: url(/icons/brands/discord.svg) center / contain no-repeat;
+}
+.sess-item .ico.busy { animation: sess-pulse 1.2s ease-in-out infinite; }
+@keyframes sess-pulse { 50% { opacity: 0.25; } }
+.sess-item.dragging { opacity: 0.4; }
+.sess-item.drop-before { box-shadow: 0 -2px 0 0 #9ca3af; }
+.sess-group-name.drop-into { outline: 1px solid #9ca3af; }
+
+.sess-more {
+  width: 24px; height: 22px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: none; border-radius: 5px; opacity: 0.4;
+}
+.sess-more:hover, .sess-more[aria-expanded="true"] { opacity: 1; background: rgba(255,255,255,0.1); }
+
+.sess-panel {
+  margin: 2px 4px 6px 12px; padding: 4px; background: #171717; border: 1px solid #333; border-radius: 8px;
+}
+.sess-drop { overflow: hidden; }
+.sess-act {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  background: none; border: none; border-radius: 5px; font-size: 12px; padding: 6px; text-align: left; transition: background-color .15s ease;
+}
+.sess-act:hover { background: rgba(255,255,255,0.08); }
+#sess-menu .sess-act[data-danger] { color: #f87171; }
+.sess-sub { font-size: 10px; color: #888; padding: 6px 6px 3px; }
+.sess-chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 4px 4px; }
+.sess-colors { display: flex; gap: 6px; padding: 2px 6px 6px; }
+.sess-colors button { width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent; transition: border-color .2s ease, transform .2s ease; }
+.sess-colors button:active { transform: scale(.88); }
+.sess-colors button[aria-pressed="true"] { border-color: #fff; }
+.sess-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 2px; max-height: 186px; overflow-y: auto; padding: 0 2px 4px; }
+.sess-icons button {
+  height: 36px; display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: 1px solid transparent; border-radius: 6px; font-size: calc(24px / 1.05);
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.sess-icons .sess-empty { grid-column: 1 / -1; }
+.sess-icon-search { display: block; width: calc(100% - 8px); margin: 2px 4px 6px; }
+.sess-icons button:hover { background: rgba(255,255,255,0.08); }
+.sess-icons button[aria-pressed="true"] { border-color: #9ca3af; background: rgba(255,255,255,0.1); }
+
+.sess-empty { padding: 8px; font-size: 11px; color: #777; text-align: center; }
+.sess-toast { padding: 6px 8px; border-top: 1px solid #333; font-size: 11px; color: #f87171; }
+
+@media (pointer: coarse) {
+  .sess-item { padding-top: 8px; padding-bottom: 8px; }
+  .sess-more { width: 34px; height: 30px; opacity: 0.7; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sess-menu, #sess-btn .chev, .twist, .sess-fold { transition: none; }
+  .sess-item .ico.busy { animation: none; opacity: .6; }
+}

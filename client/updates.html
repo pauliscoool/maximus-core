@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <title>Updates — Maximus Core</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="transitions.css" />
+  <link rel="stylesheet" href="/icons/regular/style.css">
+  <link rel="stylesheet" href="/shared-nav.css">
+  <style>
+    .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    #update-btn { padding: 10px 18px; border-radius: 10px; border: 1px solid #f5b83d; background: #f5b83d; color: #17181b; font: 600 14px inherit; cursor: pointer; }
+    #check-btn { padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font: 600 14px inherit; cursor: pointer; transition: opacity .2s ease; }
+    #check-btn:disabled { opacity: .45; cursor: default; }
+    #update-list { list-style: none; }
+    #update-list a, #update-list a:visited { color: var(--text); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div id="settings-app">
+    <header>
+      <h1>Updates</h1>
+    </header>
+
+    <main>
+      <section>
+        <h2>This copy</h2>
+        <div class="field">
+          <label id="summary" role="status">Loading…</label>
+          <span class="hint" id="details"></span>
+          <div class="buttons">
+            <button type="button" id="update-btn" hidden>Update now</button>
+            <button type="button" id="check-btn" disabled>Check for updates</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="new-section" hidden>
+        <h2>What's new</h2>
+        <ul id="update-list"></ul>
+      </section>
+
+      <section>
+        <h2>How to update</h2>
+        <div class="field">
+          <span class="hint">Press <b>Update now</b>. It downloads the new version, restarts Maximus Core and reloads this page, usually in a minute or two. Your account, settings and data are kept, and if the new version doesn't start, the old one comes back. AI agents that are working at that moment are stopped; on Windows, open terminals close too.</span>
+          <span class="hint">How often it checks: <a href="/settings#updates">Settings</a>.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const when = (ms) => new Date(ms).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+
+    function render(s) {
+      $('summary').textContent = s.error ? s.error
+        : !s.checkedAt ? 'Not checked yet.'
+        : s.behindBy ? `Update available: ${s.behindBy} newer change${s.behindBy === 1 ? '' : 's'} on GitHub.`
+        : 'You have the latest version.';
+      $('details').textContent = [
+        s.commit && `Version ${s.commit}`,
+        s.checkedAt && `checked ${when(s.checkedAt)}`,
+        `checks every ${s.hours} hour${s.hours === 1 ? '' : 's'}`,
+      ].filter(Boolean).join(' · ');
+      $('update-btn').hidden = !s.behindBy;
+      $('new-section').hidden = !s.updates.length;
+      $('update-list').replaceChildren(...s.updates.map((u) => {
+        const item = document.createElement('li');
+        item.className = 'field';
+        const link = Object.assign(document.createElement('a'), { href: u.url, target: '_blank', rel: 'noopener', textContent: u.title });
+        const meta = Object.assign(document.createElement('span'), { className: 'hint', textContent: `#${u.number} · ${when(u.mergedAt)}` });
+        item.append(link, meta);
+        return item;
+      }));
+    }
+
+    async function request(url, options) {
+      const res = await fetch(url, options);
+      if (res.status === 401) location.href = '/login';
+      if (!res.ok) throw new Error('The server did not answer. Try again.');
+      return res.json();
+    }
+
+    // The button stays off for a few seconds after each check.
+    function cooldown(ms) {
+      const button = $('check-btn');
+      if (ms <= 0) { button.disabled = false; button.textContent = 'Check for updates'; return; }
+      button.disabled = true;
+      button.textContent = `Check again in ${Math.ceil(ms / 1000)}`;
+      setTimeout(() => cooldown(ms - 1000), 1000);
+    }
+
+    $('check-btn').addEventListener('click', async () => {
+      $('check-btn').disabled = true;
+      $('check-btn').textContent = 'Checking…';
+      let wait = 3000;
+      try {
+        const status = await request('/api/app-updates/check', { method: 'POST' });
+        wait = status.cooldownMs;
+        render(status);
+        document.dispatchEvent(new CustomEvent('maximus-update-checked'));
+      } catch (err) {
+        $('summary').textContent = err.message;
+      }
+      cooldown(wait);
+    });
+
+    $('update-btn').addEventListener('click', () => document.dispatchEvent(new CustomEvent('maximus-update-now')));
+
+    request('/api/app-updates').then((s) => { render(s); $('check-btn').disabled = false; })
+      .catch((err) => { $('summary').textContent = err.message; });
+  </script>
+  <script src="transitions.js"></script>
+  <link rel="stylesheet" href="/shared-sidebar.css">
+  <script defer src="/shared-sidebar.js"></script>
+</body>
+</html>

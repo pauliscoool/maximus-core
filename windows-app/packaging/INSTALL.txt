@@ -1,0 +1,41 @@
+Maximus Core — Windows CLIENT Install (a Maximus Dev product)
+=============================================================
+Version: 1.3.111
+
+THIS IS THE CLIENT (not the server)
+-----------------------------------
+
+How to install (proper Windows app)
+-----------------------------------
+1. Unzip this folder
+2. Double-click:  Install Maximus Core.bat
+   (Do NOT run Maximus Core.exe directly from the zip)
+3. After install:
+   - Desktop shortcut
+   - Start Menu entry
+   - Listed under Windows Settings → Apps
+
+SmartScreen note
+----------------
+Windows may still warn once on unsigned apps. The installer
+unblocks Mark-of-the-Web files. Prefer "Install … .bat" over
+running the raw EXE from Downloads.
+
+
+Updates
+-------
+In the app top-right:  Updates
+(or system menu → Check for updates…)
+
+When we publish a new client build to your home server, the
+app can download and reinstall itself automatically.
+
+
+System switcher
+---------------
+Top bar: Back | Forward | [System ▾]
+
+
+Server package (separate)
+-------------------------
+The server has its own installer: Maximus-Core-Server-Setup.exe

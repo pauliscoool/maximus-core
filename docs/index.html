@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus Core: your own dashboard</title>
+<link rel="icon" href="images/icon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: #0a0a0a; color: #fff; font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.55; }
+  main, header, footer { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+  header { text-align: center; padding-top: 64px; }
+  header img:not(.shot) { width: 76px; height: 76px; border-radius: 18px; border: 1px solid #333; }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -.035em; line-height: 1.1; margin: 18px 0 10px; }
+  h2 { font-size: clamp(1.4rem, 3.5vw, 2rem); letter-spacing: -.02em; margin: 80px 0 18px; text-align: center; }
+  p { color: #a3a3a3; }
+  nav { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 28px 0 40px; }
+  nav a { padding: 12px 22px; border-radius: 10px; border: 1px solid #fff; color: #fff; text-decoration: none; font-weight: 700; transition: opacity .15s; }
+  nav a:first-child { background: #fff; color: #000; }
+  nav a:hover { opacity: .75; }
+  img.shot { display: block; width: 100%; border: 1px solid #2e2e2e; border-radius: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 28px; }
+  figcaption { color: #a3a3a3; font-size: .95rem; margin-top: 10px; }
+  figcaption b { color: #fff; }
+  .phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 250px)); justify-content: center; gap: 22px; }
+  .card { background: #111; border: 1px solid #2a2a2a; border-radius: 14px; padding: 22px; margin-top: 16px; }
+  .card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+  ol { padding-left: 1.2rem; color: #a3a3a3; }
+  pre { background: #000; border: 1px solid #2a2a2a; border-radius: 10px; padding: 14px; overflow-x: auto; margin-top: 10px; font-size: .88rem; }
+  code { font-family: ui-monospace, "Cascadia Code", Menlo, monospace; }
+  p code, li code { color: #fff; }
+  footer { text-align: center; padding-top: 70px; padding-bottom: 50px; font-size: .9rem; }
+  footer a { color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <img src="images/icon.png" alt="">
+  <h1>Maximus Core</h1>
+  <p>Your own dashboard, running on your own computer. Terminals, files, AI and more, on every screen you own.</p>
+  <nav>
+    <a href="#download">Download</a>
+    <a href="#android">Android</a>
+    <a href="#preview">See it</a>
+  </nav>
+  <img class="shot" src="images/screens.png" alt="Maximus Core on a desktop and a phone">
+</header>
+
+<main>
+  <h2 id="preview">What it looks like</h2>
+  <div class="grid">
+    <figure><img class="shot" src="images/dashboard.png" alt="Dashboard page" loading="lazy"><figcaption><b>Dashboard.</b> Your computer at a glance, with a live terminal.</figcaption></figure>
+    <figure><img class="shot" src="images/terminal.png" alt="Terminal page" loading="lazy"><figcaption><b>Terminal.</b> Real shells that keep running when you close the tab.</figcaption></figure>
+    <figure><img class="shot" src="images/files.png" alt="Files page" loading="lazy"><figcaption><b>Files.</b> Browse, upload, move and preview.</figcaption></figure>
+    <figure><img class="shot" src="images/file-analytics.png" alt="File analytics page" loading="lazy"><figcaption><b>File analytics.</b> See what is using your disk.</figcaption></figure>
+  </div>
+
+  <h2 id="download">Download</h2>
+  <div class="card">
+    <h3>Easiest: let Claude set it up</h3>
+    <p>Open Claude Code on your computer and paste this.</p>
+    <pre><code>Set up Maximus Core for me from https://github.com/pauliscoool/maximus-core
+Clone it, read AGENTS.md first, and follow it.</code></pre>
+  </div>
+  <div class="card">
+    <h3>Linux and macOS</h3>
+    <p>Open the Terminal app, paste this line and press Enter. On Linux it may ask for your computer's password.</p>
+    <pre><code>curl -fsSL https://raw.githubusercontent.com/pauliscoool/maximus-core/main/install.sh | bash</code></pre>
+  </div>
+  <div class="card">
+    <h3>Windows 10 and 11</h3>
+    <p>Press the Windows key, type <b>powershell</b> and press Enter. Paste this line and press Enter.</p>
+    <pre><code>irm https://raw.githubusercontent.com/pauliscoool/maximus-core/main/install.ps1 | iex</code></pre>
+  </div>
+  <p class="card">The installer shows a progress bar, installs what it needs and prints a setup link. Open the link, make your account, done.</p>
+  <p class="card">It stays current: a banner tells you when there is a new version, and one button installs it and restarts. Nothing installs until you press it.</p>
+
+  <h2 id="android">On Android</h2>
+  <div class="phones">
+    <img class="shot" src="images/phone-dashboard.png" alt="Dashboard on a phone" loading="lazy">
+    <img class="shot" src="images/phone-files.png" alt="Files on a phone" loading="lazy">
+    <img class="shot" src="images/phone-terminal.png" alt="Terminal on a phone" loading="lazy">
+  </div>
+  <div class="card">
+    <h3>Add it to your home screen</h3>
+    <ol>
+      <li>Install Maximus Core on your computer first. The app talks to your own computer, so there is nothing to get from a store.</li>
+      <li>On the computer, open <b>Dashboard Settings</b>, <b>System</b>, then <b>Private access</b>, and follow the steps. They use
+        <a href="https://tailscale.com" style="color:#fff">Tailscale</a>, a free app that links your own devices privately.</li>
+      <li>On the phone, install Tailscale with the same account and open the https address in Chrome.</li>
+      <li>Sign in, tap the ⋮ menu, then <b>Add to Home screen</b>.</li>
+    </ol>
+  </div>
+</main>
+
+<footer><p>Made by Paul (Maximus Dev) · <a href="https://github.com/pauliscoool">@pauliscoool</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,17 @@
+/* The guided Tailscale steps (client/private-access.js) */
+.pa { font-size: .9rem; line-height: 1.55; }
+.pa-step { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+.pa-step:last-child { border-bottom: 0; }
+.pa-dot { flex: 0 0 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); display: grid; place-items: center; font-size: .78rem; font-weight: 700; }
+.pa-step.done .pa-dot { background: #22c55e; border-color: #22c55e; color: #000; }
+.pa-step.now .pa-dot { background: #fff; border-color: #fff; color: #000; }
+.pa-step.later { opacity: .75; }
+.pa-main { flex: 1; min-width: 0; }
+.pa-title { font-weight: 650; }
+.pa-main p { margin: 4px 0 0; color: #a3a3a3; font-size: .86rem; }
+.pa code { display: block; margin: 8px 0 0; padding: 10px 12px; border: 1px solid #2d2d2d; border-radius: 9px; background: #0a0a0a; color: #fff; font-size: .82rem; overflow-wrap: anywhere; user-select: all; }
+.pa-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pa-btn { flex: 0 0 auto; width: auto; font: inherit; font-weight: 650; line-height: 1.2; min-height: 40px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 9px; border: 1px solid #fff; background: #fff; color: #000; text-decoration: none; cursor: pointer; }
+.pa-btn.plain { background: transparent; color: #fff; border-color: #444; }
+.pa-btn:disabled { opacity: .5; cursor: default; }
+.pa-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

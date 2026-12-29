@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Toolbar</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #e8ecf4;
+      --muted: #8b92a0;
+      --hover: rgba(255, 255, 255, 0.08);
+      --disabled: #3a4150;
+      --panel: rgba(255, 255, 255, 0.04);
+      --accent: rgba(255, 255, 255, 0.2);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: var(--text);
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      -webkit-app-region: drag;
+      user-select: none;
+    }
+    .bar {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      border-bottom: 1px solid var(--border);
+      background: #000000 !important;
+    }
+    .nav, .systems-wrap {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      -webkit-app-region: no-drag;
+      position: relative;
+      margin-left: 6px;
+    }
+    button.icon {
+      width: 32px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    button.icon:hover:not(:disabled),
+    button.sys:hover {
+      background: var(--hover);
+    }
+    button.icon:disabled {
+      color: var(--disabled);
+      cursor: default;
+    }
+    button svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+    button.sys {
+      height: 28px;
+      min-width: 140px;
+      max-width: 260px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    button.sys .name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    button.sys .chev {
+      width: 12px;
+      height: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .menu {
+      display: none;
+    }
+    .spacer { flex: 1; -webkit-app-region: drag; }
+    .right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      -webkit-app-region: no-drag;
+    }
+    button.update {
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    button.update:hover { color: var(--text); border-color: #3a455c; }
+    button.update.has-update {
+      color: #0a0a0a;
+      background: #e8ecf4;
+      border-color: #e8ecf4;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.25), 0 0 16px rgba(232,236,244,0.25);
+    }
+    button.update.has-update:hover {
+      background: #fff;
+      border-color: #fff;
+      color: #000;
+    }
+    .ver {
+      font-size: 10px;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="nav">
+      <button type="button" class="icon" id="reloadBtn" title="Refresh (Ctrl+R / F5)" aria-label="Refresh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3L21.5 8M22 12.5a10 10 0 0 1-18.8 4.3L2.5 16"/>
+        </svg>
+      </button>
+      <button type="button" class="icon" id="backBtn" title="Back (Alt+Left)" aria-label="Back" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <button type="button" class="icon" id="fwdBtn" title="Forward (Alt+Right)" aria-label="Forward" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="systems-wrap">
+      <button type="button" class="sys" id="sysBtn" title="Switch system / computer" aria-haspopup="listbox" aria-expanded="false">
+        <span class="name" id="sysName">Select system…</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="right">
+      <span class="ver" id="verLabel"></span>
+      <button type="button" class="update" id="updateBtn" title="Check for client updates">Updates</button>
+    </div>
+  </div>
+  <script>
+    const backBtn = document.getElementById('backBtn');
+    const fwdBtn = document.getElementById('fwdBtn');
+    const sysBtn = document.getElementById('sysBtn');
+    const sysName = document.getElementById('sysName');
+    const updateBtn = document.getElementById('updateBtn');
+    const verLabel = document.getElementById('verLabel');
+    let pendingUpdate = null; // { latest, downloadUrl, notes, ... }
+    let updateStage = 'idle'; // idle | available | ready | busy
+    let menuOpen = false;
+
+    function applyNav(state) {
+      backBtn.disabled = !state?.canGoBack;
+      fwdBtn.disabled = !state?.canGoForward;
+    }
+
+    function renderSystems(payload) {
+      const systems = payload?.systems || [];
+      const activeId = payload?.activeSystemId || payload?.active?.id;
+      const active = systems.find(s => s.id === activeId) || payload?.active || systems[0];
+      const label = (active?.name && String(active.name).trim())
+        || (active?.serverUrl && String(active.serverUrl).trim())
+        || (systems.length ? 'Unnamed system' : 'Select system…');
+      sysName.textContent = label;
+      sysBtn.title = active?.serverUrl
+        ? `${label} — ${active.serverUrl}`
+        : 'Switch system / computer';
+    }
+
+    function closeMenu() {
+      menuOpen = false;
+      sysBtn.setAttribute('aria-expanded', 'false');
+      window.maximusDesktop.closeSystemsMenu?.();
+    }
+
+    async function openMenu() {
+      menuOpen = true;
+      sysBtn.setAttribute('aria-expanded', 'true');
+      const rect = sysBtn.getBoundingClientRect();
+      await window.maximusDesktop.openSystemsMenu?.({
+        x: Math.round(rect.left),
+        y: Math.round(rect.bottom + 4),
+        width: Math.max(260, Math.round(rect.width + 80)),
+        height: 280,
+      });
+    }
+
+    function paintUpdateButton() {
+      if (!updateBtn || updateStage === 'busy') return;
+      if (updateStage === 'ready' && pendingUpdate) {
+        updateBtn.classList.add('has-update');
+        updateBtn.textContent = 'Install & restart';
+        const ver = pendingUpdate.latest ? ` v${pendingUpdate.latest}` : '';
+        updateBtn.title = `Install extracted update${ver} and relaunch`;
+        return;
+      }
+      if (updateStage === 'available' && pendingUpdate) {
+        updateBtn.classList.add('has-update');
+        updateBtn.textContent = 'Update';
+        const ver = pendingUpdate.latest ? ` v${pendingUpdate.latest}` : '';
+        updateBtn.title = `Download, install, and restart${ver}`;
+        return;
+      }
+      updateBtn.classList.remove('has-update');
+      updateBtn.textContent = 'Updates';
+      updateBtn.title = 'Check for client updates';
+    }
+
+    function flashUpToDate() {
+      updateStage = 'idle';
+      pendingUpdate = null;
+      if (!updateBtn) return;
+      updateBtn.classList.remove('has-update');
+      updateBtn.textContent = 'Up to date';
+      updateBtn.title = 'Everything is up to date';
+      clearTimeout(flashUpToDate._t);
+      flashUpToDate._t = setTimeout(() => paintUpdateButton(), 2200);
+    }
+
+    function markUpdateAvailable(info) {
+      if (!info) return;
+      if (info.upToDate || info.newer === false) {
+        flashUpToDate();
+        return;
+      }
+      const hasNewer = !!(info.newer || info.updateAvailable || info.stage === 'ready' || info.stage === 'available');
+      if (!hasNewer) return;
+      pendingUpdate = {
+        latest: info.latest || info.version || pendingUpdate?.latest,
+        downloadUrl: info.downloadUrl || pendingUpdate?.downloadUrl,
+        notes: info.notes || '',
+        ok: true,
+        newer: true,
+      };
+      if (info.stage === 'ready') updateStage = 'ready';
+      else if (updateStage !== 'ready') updateStage = 'available';
+      paintUpdateButton();
+    }
+
+    function applyUpdateState(state) {
+      if (!state) return;
+      if (state.stage === 'idle' || state.upToDate || state.newer === false) {
+        // Don't flash "Up to date" on cold idle sync — only clear offer styling
+        if (updateStage === 'busy') return;
+        updateStage = 'idle';
+        pendingUpdate = null;
+        paintUpdateButton();
+        return;
+      }
+      if (state.stage === 'available' || state.stage === 'ready' || state.stage === 'downloading' || state.stage === 'extracting' || state.stage === 'applying') {
+        if (state.version || state.downloadUrl) {
+          pendingUpdate = {
+            ...(pendingUpdate || {}),
+            latest: state.version || pendingUpdate?.latest,
+            downloadUrl: state.downloadUrl || pendingUpdate?.downloadUrl,
+            newer: true,
+            ok: true,
+          };
+        }
+      }
+      if (state.stage === 'ready') {
+        updateStage = 'ready';
+        paintUpdateButton();
+      } else if (state.stage === 'available') {
+        if (updateStage !== 'ready') updateStage = 'available';
+        paintUpdateButton();
+      } else if (state.stage === 'downloading' || state.stage === 'extracting' || state.stage === 'applying') {
+        updateStage = 'busy';
+        updateBtn.classList.add('has-update');
+        if (state.stage === 'downloading') {
+          const p = Number(state.progress);
+          updateBtn.textContent = Number.isFinite(p) ? `Downloading… ${p}%` : 'Downloading…';
+        } else if (state.stage === 'extracting') updateBtn.textContent = 'Extracting…';
+        else if (state.stage === 'applying') updateBtn.textContent = 'Restarting…';
+        else updateBtn.textContent = 'Updating…';
+      }
+    }
+
+    async function runUpdateCheck(interactive) {
+      updateStage = 'busy';
+      updateBtn.textContent = 'Checking…';
+      try {
+        if (interactive && window.maximusDesktop.checkInteractive) {
+          const info = await window.maximusDesktop.checkInteractive();
+          if (info?.newer || info?.stage === 'available' || info?.stage === 'ready') {
+            markUpdateAvailable({ ...info, stage: info.stage || 'available' });
+          } else {
+            flashUpToDate();
+          }
+          return;
+        }
+        const info = await window.maximusDesktop.checkForUpdates();
+        if (info?.ok && (info.newer || info.stage === 'available' || info.stage === 'ready')) {
+          markUpdateAvailable({ ...info, stage: info.stage || 'available' });
+        } else if (info?.ok) {
+          updateStage = 'idle';
+          pendingUpdate = null;
+          paintUpdateButton();
+        } else {
+          updateStage = 'idle';
+          paintUpdateButton();
+        }
+      } catch {
+        updateStage = 'idle';
+        paintUpdateButton();
+      }
+    }
+
+    async function onUpdateButtonClick() {
+      if (updateStage === 'busy') return;
+
+      // Already extracted → install + restart only
+      if (updateStage === 'ready' && pendingUpdate) {
+        updateStage = 'busy';
+        updateBtn.textContent = 'Installing…';
+        try {
+          const res = await window.maximusDesktop.applyUpdate();
+          if (!res?.ok && !res?.updating) {
+            updateStage = 'ready';
+            paintUpdateButton();
+            alert(res?.error || 'Update failed');
+          }
+        } catch (err) {
+          updateStage = 'ready';
+          paintUpdateButton();
+          alert(err?.message || 'Update failed');
+        }
+        return;
+      }
+
+      // One click: download → install → restart
+      if (updateStage === 'available' && pendingUpdate) {
+        updateStage = 'busy';
+        updateBtn.textContent = 'Downloading…';
+        try {
+          const fn = window.maximusDesktop.downloadAndApplyUpdate
+            || window.maximusDesktop.installUpdate;
+          const res = await fn(
+            pendingUpdate.downloadUrl || null,
+            pendingUpdate.latest
+          );
+          if (res?.upToDate || (res?.ok && res.newer === false)) {
+            flashUpToDate();
+            return;
+          }
+          if (res?.ok && (res.updating || res.stage === 'applying')) {
+            updateBtn.textContent = 'Restarting…';
+            return;
+          }
+          // Older main process without download-and-apply: fall back to prepare then apply
+          if (res?.ok && res.ready) {
+            updateBtn.textContent = 'Installing…';
+            const apply = await window.maximusDesktop.applyUpdate();
+            if (!apply?.ok && !apply?.updating) {
+              updateStage = 'ready';
+              pendingUpdate = { ...(pendingUpdate || {}), latest: res.version || pendingUpdate.latest };
+              paintUpdateButton();
+              alert(apply?.error || 'Could not install update');
+            }
+            return;
+          }
+          updateStage = 'available';
+          paintUpdateButton();
+          alert((res?.error || 'Could not install update') +
+            '\n\nIf this keeps failing, check %TEMP%\\maximus-client-update.log and run the latest Setup.exe again.');
+        } catch (err) {
+          updateStage = 'available';
+          paintUpdateButton();
+          alert((err?.message || 'Could not install update') +
+            '\n\nIf this keeps failing, check %TEMP%\\maximus-client-update.log and run the latest Setup.exe again.');
+        }
+        return;
+      }
+
+      // Otherwise check for updates
+      await runUpdateCheck(true);
+    }
+
+    sysBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (menuOpen) closeMenu();
+      else await openMenu();
+    });
+
+    updateBtn.addEventListener('click', () => { onUpdateButtonClick(); });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenu();
+    });
+
+    document.getElementById('reloadBtn')?.addEventListener('click', () => window.maximusDesktop.reload?.());
+    backBtn.addEventListener('click', () => window.maximusDesktop.goBack());
+    fwdBtn.addEventListener('click', () => window.maximusDesktop.goForward());
+
+    window.maximusDesktop.onNavState(applyNav);
+    window.maximusDesktop.getNavState().then(applyNav);
+    window.maximusDesktop.onSystemsChanged(renderSystems);
+    window.maximusDesktop.listSystems().then(renderSystems);
+    window.maximusDesktop.getVersion().then((v) => { verLabel.textContent = 'v' + v; });
+    window.maximusDesktop.onUpdateAvailable((info) => markUpdateAvailable(info));
+    if (window.maximusDesktop.onUpdateStatus) {
+      window.maximusDesktop.onUpdateStatus((msg) => {
+        if (msg && /up to date/i.test(String(msg))) {
+          flashUpToDate();
+          return;
+        }
+        if (updateStage === 'busy') updateBtn.textContent = msg;
+      });
+    }
+    if (window.maximusDesktop.onUpdateState) {
+      window.maximusDesktop.onUpdateState(applyUpdateState);
+    }
+    window.maximusDesktop.getPreparedUpdate?.().then((p) => {
+      if (p?.ready) {
+        pendingUpdate = { ...(pendingUpdate || {}), latest: p.version, newer: true, ok: true };
+        updateStage = 'ready';
+        paintUpdateButton();
+      }
+    });
+
+    paintUpdateButton();
+    // Paint immediately if main already knows about an offer; also self-check shortly after load
+    setTimeout(() => runUpdateCheck(false), 600);
+  </script>
+</body>
+</html>

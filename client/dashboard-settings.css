@@ -1,0 +1,131 @@
+/* The settings page's tabs, and the widgets of its Dashboard tab (dashboard-settings.js). */
+.ds-tab[hidden], .ds-tab > section[hidden], #save-btn[hidden] { display: none; }
+.ds-tab { display: flex; flex-direction: column; gap: 12px; }
+.ds-tab > section { scroll-margin-top: 124px; }
+.ds-tabs::before { content: ""; position: absolute; z-index: -1; inset: -13px -1px auto; height: 12px; background: var(--bg, #000); } /* nothing shows between the header and the tabs */
+.ds-tabs { position: sticky; top: 64px; z-index: 20; display: flex; padding: 4px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.ds-tabs button, .ds-seg button { position: relative; flex: 1; min-height: 40px; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: color .3s; }
+.ds-tabs button:hover, .ds-tabs button[aria-selected=true], .ds-seg button:hover, .ds-seg button[aria-pressed=true] { color: var(--text); }
+.ds-tabs button:focus-visible, .ds-seg button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; border-radius: 10px; }
+.ds-pill { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 10px; background: var(--surface3); transition: transform .42s cubic-bezier(.32, .72, 0, 1), width .42s cubic-bezier(.32, .72, 0, 1); }
+section h2 .ph { font-size: 17px; opacity: .8; }
+.ds-say { margin: 0; padding: 14px 20px 0; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+
+/* Your cards, in the colors they have on the dashboard */
+[data-card] { --tint: #e5e5e5; } [data-card=mem] { --tint: #60a5fa; } [data-card=disk] { --tint: #4ade80; } [data-card=load] { --tint: #fb923c; } [data-card=netrx], [data-card=nettx] { --tint: #22d3ee; } [data-card=gpu] { --tint: #facc15; }
+.ds-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 20px 20px; }
+.ds-tile { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; height: 124px; padding: 13px 14px 0; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface2); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: opacity .3s, background .3s, border-color .2s, transform .15s; }
+.ds-tile:hover { border-color: var(--text-subtle); }
+.ds-tile:active, .ds-speed:active { transform: scale(.985); }
+.ds-tile:focus-visible, .ds-speed:focus-visible, .ds-mini button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.ds-tile-top { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 13px; }
+.ds-tile-top > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-tile-top .ph { font-size: 17px; }
+.ds-tile-top .ph:first-child { color: var(--tint); }
+.ds-tile-now { display: flex; align-items: center; gap: 9px; }
+.ds-tile-now b { font-size: 23px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.ds-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-subtle); transition: background .4s; }
+.is-live .ds-dot { background: #22c55e; }
+.ds-tile svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 42px; }
+.ds-line { fill: none; stroke: var(--tint); transition: stroke .4s; stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ds-area { fill: var(--tint); opacity: .12; transition: fill .4s; }
+.ds-bar { height: 7px; margin-top: 12px; border-radius: 99px; background: var(--surface3); overflow: hidden; }
+.ds-bar i { display: block; height: 100%; border-radius: 99px; background: var(--tint); transition: width .5s; }
+.ds-tile[aria-pressed=false] { border-style: dashed; background: transparent; }
+.ds-tile[aria-pressed=false] > :not(.ds-tile-top) { opacity: .22; }
+
+/* Your graph */
+.ds-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 20px 0; }
+.ds-seg { position: relative; display: flex; flex: 1 1 auto; padding: 4px; border: 1px solid var(--border); border-radius: 12px; }
+.ds-seg button { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.ds-plot { position: relative; flex: 1; min-height: 170px; margin: 16px 20px 0; border-bottom: 1px solid var(--border); background: linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 100% 33.34%; }
+.ds-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ds-plot .ds-line { stroke-width: 2; }
+.ds-facts { display: flex; gap: 32px; padding: 14px 20px 18px; }
+.ds-facts span { display: block; color: var(--text-muted); font-size: 12px; }
+.ds-facts b { font-size: 17px; font-variant-numeric: tabular-nums; }
+
+/* How fast numbers move */
+.ds-speeds { display: grid; flex: 1; gap: 10px; padding: 14px 20px 20px; }
+.ds-speed { display: flex; align-items: center; gap: 14px; min-height: 74px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .25s, background .25s, transform .15s; }
+.ds-speed:hover { background: var(--surface2); }
+.ds-speed[aria-pressed=true] { border-color: var(--text); background: var(--surface2); }
+.ds-speed > span:nth-child(2) { flex: 1; min-width: 0; }
+.ds-speed b { display: block; font-size: 14px; }
+.ds-speed small { display: block; margin-top: 3px; color: var(--text-muted); font-size: 12.5px; line-height: 1.35; }
+.ds-speed > .ph { opacity: 0; transition: opacity .25s; }
+.ds-speed[aria-pressed=true] > .ph { opacity: 1; }
+.ds-demo { display: flex; gap: 4px; }
+.ds-demo i { display: flex; align-items: flex-end; width: 10px; height: 38px; border-radius: 4px; background: var(--surface3); overflow: hidden; }
+.ds-demo u { width: 100%; background: var(--text-subtle); transition: height .7s cubic-bezier(.32, .72, 0, 1); }
+.ds-demo .moves u { background: #22c55e; }
+
+/* Favorites, terminal, left side panel */
+.ds-favorites { padding: 14px 20px; }
+.ds-tab-dashboard .secondary-btn { align-self: flex-start; margin: auto 20px 20px; }
+.ds-term { flex: 1; min-height: 150px; max-height: 210px; margin: 14px 20px 0; padding: 14px; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: #000; color: #e6e6e6; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.4; transition: font-size .15s; }
+.ds-term i { color: #4ade80; font-style: normal; }
+.ds-term b { display: inline-block; width: .6em; height: 1.1em; background: #e6e6e6; vertical-align: text-bottom; }
+#terminal .slider-row { padding: 16px 20px 0; }
+#terminal .ds-say:last-child { padding: 8px 20px 20px; }
+.ds-mini { display: flex; flex: 1; min-height: 170px; margin: 14px 20px 20px; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.ds-mini u { display: block; height: 7px; border-radius: 4px; background: var(--surface3); text-decoration: none; }
+.ds-mini button { display: flex; align-items: center; gap: 7px; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.ds-mini button .ph { font-size: 18px; }
+.ds-mini-side { display: flex; flex-direction: column; gap: 13px; width: 42%; padding: 10px; overflow: hidden; border-right: 1px solid var(--border); background: var(--surface2); transition: width .28s cubic-bezier(.22, 1, .36, 1), padding .28s; }
+.ds-mini-side button { flex: none; min-height: 32px; margin: -3px; padding: 3px 5px; border-radius: 8px; }
+.ds-mini-side button u { width: 48px; background: var(--text); }
+.ds-mini-side button:hover, .ds-mini-page button:hover { background: var(--surface3); }
+.ds-mini-side > u:nth-child(3) { width: 70%; }
+.ds-mini-page { display: flex; flex: 1; gap: 0; min-width: 0; padding: 10px; }
+.ds-mini-page > button { justify-content: center; width: 0; height: 30px; padding: 0; overflow: hidden; border-radius: 8px; opacity: 0; transition: width .28s cubic-bezier(.22, 1, .36, 1), opacity .15s; }
+.ds-mini-page > div { display: grid; flex: 1; align-content: start; gap: 11px; padding: 11px 6px; }
+.ds-mini-page u:first-child { width: 45%; background: var(--text-subtle); }
+.ds-mini-page div u:not(:first-child) { height: 24px; }
+.ds-mini.shut .ds-mini-side { width: 0; padding-inline: 0; border: 0; }
+.ds-mini.shut .ds-mini-page > button { width: 30px; opacity: 1; transition: width .28s cubic-bezier(.22, 1, .36, 1), opacity .5s 2s; }
+
+/* AI Chat: a small chat that looks like yours */
+.ds-chat { display: flex; flex-direction: column; gap: 12px; margin: 16px 20px 20px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); }
+.ds-chat-top { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 600; }
+.ds-chat-top b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--surface3); font-size: 13px; }
+.ds-chat p { margin: 0; color: var(--text-muted); font-size: 13px; text-align: center; }
+.ds-chat p:empty { display: none; }
+.ds-me { align-self: flex-end; padding: 10px 14px; background: var(--mine, var(--surface3)); color: #fff; }
+.ds-chat .preview-bubble { margin: 0; max-width: 88%; }
+
+/* A computer: the whole width, widgets side by side */
+@media (min-width: 901px) {
+  main { max-width: 1500px; padding: 24px 32px 48px; gap: 18px; }
+  .ds-tabs { align-self: flex-start; width: 440px; }
+  .ds-tab-dashboard { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+  .ds-tab-dashboard > section { display: flex; flex-direction: column; grid-column: span 12; }
+  .ds-tab-dashboard > #graph { grid-column: span 8; }
+  .ds-tab-dashboard > :is(#live, #menu, #terminal, #panel) { grid-column: span 4; }
+  .ds-tab:is(.ds-tab-chat, .ds-tab-system) { display: block; columns: 2; column-gap: 18px; }
+  .ds-tab:is(.ds-tab-chat, .ds-tab-system) > section { margin-bottom: 18px; break-inside: avoid; }
+  .ds-tab[hidden] { display: none !important; }
+  .ds-tab > .danger-section { column-span: all; margin-top: 18px; }
+  .ds-tab > .danger-section:first-child { margin-top: 0; }
+  .danger-actions { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .danger-item { flex-direction: column; align-items: flex-start; justify-content: space-between; border-bottom: 0; }
+  .danger-item + .danger-item { border-left: 1px solid var(--border); }
+  .ds-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .ds-tile { height: 138px; }
+  .ds-plot { min-height: 230px; }
+  .ds-term { max-height: none; }
+  .ds-favorites .fp-list { max-height: 230px; }
+  .ds-row { justify-content: space-between; }
+  .ds-seg { flex: 0 0 auto; }
+  .ds-tab > section > h2 { padding: 18px 20px 0; border-bottom: 0; color: var(--text); font-size: 15px; letter-spacing: 0; text-transform: none; }
+  .ds-tab > section > .ds-say { padding-top: 6px; }
+  #appearance .mxt-list:not([hidden]) { display: block; columns: 2; column-gap: 28px; }
+  #appearance .mxt-group { break-after: avoid; margin: 0 0 8px; }
+  #appearance .mxt-grid { break-inside: avoid; margin-bottom: 14px; }
+  #appearance .mxt-switch { width: 420px; }
+  #tour .field { flex-direction: row; align-items: center; justify-content: space-between; }
+  #tour .secondary-btn { margin: 0; text-decoration: none; }
+}
+@media (max-width: 900px) { #panel { display: none; } }
+@media (max-width: 600px) { .ds-cards { padding: 12px; } .ds-row { padding-inline: 12px; } .ds-seg { overflow-x: auto; scrollbar-width: none; } .ds-seg button { padding: 0 9px; } }
+@media (prefers-reduced-motion: reduce) { .ds-pill, .ds-tab *, .ds-tab *::before { transition: none !important; } }

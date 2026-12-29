@@ -1,0 +1,139 @@
+/* Theme picker. Colours are written for the Original theme; the server turns them into theme variables.
+   Theme previews use --p-* values set by theme-picker.js, so they keep their own colours. */
+.mxt-picker { display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 20px; color: #fff; text-align: left; }
+.mxt-picker *, .mxt-picker *::before, .mxt-picker *::after { box-sizing: border-box; margin: 0; padding: 0; }
+.mxt-picker .mxt-list[hidden] { display: none; }
+.mxt-picker label { font-size: 13px; font-weight: 500; color: #fff; cursor: pointer; }
+.mxt-picker input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+#theme-picker { border-bottom: 1px solid rgba(255,255,255,0.08); }
+
+/* ── Darker / Brighter ── */
+.mxt-picker .mxt-switch {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px;
+  background: #1a1a1a; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+}
+.mxt-picker .mxt-thumb {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
+  background: #fff; border-radius: 999px; transition: transform .32s cubic-bezier(.22,1,.36,1);
+}
+.mxt-picker .mxt-switch[data-mode="light"] .mxt-thumb { transform: translateX(100%); }
+.mxt-picker .mxt-switch label { position: relative; }
+.mxt-picker .mxt-switch label > span {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px;
+  border-radius: 999px; font-size: 16px; font-weight: 600; color: #a0a0a0; transition: color .2s;
+}
+.mxt-picker .mxt-switch label:hover > span { color: #fff; }
+.mxt-picker .mxt-switch input:checked + span { color: #000; }
+.mxt-picker .mxt-switch i { font-size: 20px; }
+.mxt-picker .mxt-switch input:focus-visible + span { outline: 2px solid #fff; outline-offset: 6px; }
+
+/* ── Checkboxes ── */
+.mxt-picker .mxt-check { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.mxt-picker .mxt-check input { width: 20px; height: 20px; flex-shrink: 0; accent-color: #e5e5e5; cursor: pointer; }
+.mxt-picker .mxt-check > span { display: flex; flex-direction: column; gap: 2px; }
+.mxt-picker small { font-size: 12px; font-weight: 400; color: #a0a0a0; line-height: 1.4; }
+
+/* ── Sliders ── */
+.mxt-picker .mxt-slider-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.mxt-picker output { font-size: 12px; color: #a0a0a0; }
+.mxt-picker input[type="range"] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 40px;
+  background: transparent; border: 0; box-shadow: none; cursor: pointer;
+}
+.mxt-picker input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: #333; }
+.mxt-picker input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: #333; }
+.mxt-picker input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px;
+  border: 3px solid #000; border-radius: 50%; background: #fff; box-shadow: none;
+}
+.mxt-picker input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 3px solid #000; border-radius: 50%; background: #fff; }
+.mxt-picker input[type="range"]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 8px; }
+.mxt-picker .mxt-ends { display: flex; justify-content: space-between; margin-top: -4px; font-size: 11px; color: #a0a0a0; }
+
+.mxt-picker .mxt-status { font-size: 13px; color: #f87171; }
+.mxt-picker .mxt-status:empty { position: absolute; }
+
+/* ── Theme cards ── */
+.mxt-picker .mxt-list { display: flex; flex-direction: column; gap: 8px; animation: mxtFade .25s ease both; }
+@keyframes mxtFade { from { opacity: 0; } to { opacity: 1; } }
+.mxt-picker .mxt-group {
+  margin-top: 8px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #a0a0a0;
+}
+.mxt-picker .mxt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mxt-picker .mxt-theme { position: relative; display: flex; }
+.mxt-picker .mxt-face {
+  position: relative; display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 5px 5px 8px;
+  background: #141414; border: 2px solid rgba(255,255,255,0.08); border-radius: 12px; transition: border-color .15s;
+}
+.mxt-picker .mxt-theme:hover .mxt-face { border-color: rgba(255,255,255,0.3); }
+.mxt-picker .mxt-theme input:checked + .mxt-face { border-color: #fff; }
+.mxt-picker .mxt-theme input:focus-visible + .mxt-face { outline: 2px solid #fff; outline-offset: 2px; }
+.mxt-picker .mxt-name { padding: 0 3px; font-size: 12px; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+.mxt-picker .mxt-tick {
+  position: absolute; top: 8px; right: 8px; display: none; width: 22px; height: 22px; border: 2px solid #000; border-radius: 50%;
+  align-items: center; justify-content: center; background: #fff; color: #000; font-size: 13px; font-weight: 700;
+}
+.mxt-picker .mxt-theme input:checked + .mxt-face .mxt-tick { display: flex; }
+
+/* The little picture of each theme. */
+.mxt-picker .mxt-mock {
+  display: flex; height: 64px; overflow: hidden; border-radius: 7px; background: var(--p-bg);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.mxt-picker .mxt-mock i, .mxt-picker .mxt-mock b { display: block; height: 4px; border-radius: 2px; }
+.mxt-picker .mxt-side {
+  display: flex; flex-direction: column; gap: 5px; width: 28%; padding: 8px 5px; background: var(--p-surface);
+  border-right: 1px solid color-mix(in srgb, var(--p-ink) 14%, transparent);
+}
+.mxt-picker .mxt-side i { background: var(--p-muted); }
+.mxt-picker .mxt-side i:first-child { background: var(--p-accent); }
+.mxt-picker .mxt-main { display: flex; flex: 1; padding: 8px; }
+.mxt-picker .mxt-sheet {
+  display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 100%; padding: 0 7px;
+  background: var(--p-surface); border: 1px solid color-mix(in srgb, var(--p-ink) 14%, transparent); border-radius: 6px;
+}
+.mxt-picker .mxt-sheet i:first-child { width: 70%; background: var(--p-ink); }
+.mxt-picker .mxt-sheet i:nth-child(2) { width: 90%; background: var(--p-muted); }
+.mxt-picker .mxt-mock .mxt-sheet b { width: 46%; height: 10px; margin-top: 2px; border-radius: 4px; background: var(--p-accent); }
+
+/* ── More options ── */
+.mxt-picker .mxt-more { border-top: 1px solid rgba(255,255,255,0.08); }
+.mxt-picker summary {
+  display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: -12px;
+  padding-top: 8px; font-size: 13px; font-weight: 600; cursor: pointer; list-style: none;
+}
+.mxt-picker summary::-webkit-details-marker { display: none; }
+.mxt-picker summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 8px; }
+.mxt-picker .mxt-more[open] summary i { transform: rotate(180deg); }
+.mxt-picker .mxt-options { display: flex; flex-direction: column; gap: 16px; padding-top: 24px; }
+.mxt-picker .mxt-label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 500; }
+.mxt-picker .mxt-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.mxt-picker .mxt-swatches label { position: relative; display: flex; }
+.mxt-picker .mxt-swatches label > span {
+  display: flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+  border: 1px solid rgba(255,255,255,0.14); border-radius: 50%; font-size: 16px;
+}
+.mxt-picker .mxt-swatches .mxt-auto-accent > span { width: auto; padding: 0 14px; border-radius: 999px; font-size: 13px; }
+.mxt-picker .mxt-swatches input:checked + span, .mxt-picker .mxt-custom.is-on > span { outline: 2px solid #fff; outline-offset: -5px; border-color: #fff; }
+.mxt-picker .mxt-swatches .mxt-swatch input:checked + span, .mxt-picker .mxt-custom.is-on > span { box-shadow: inset 0 0 0 7px rgba(0,0,0,0.25); }
+.mxt-picker .mxt-swatches input:focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
+.mxt-picker .mxt-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.mxt-picker .mxt-reset {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; align-self: flex-start;
+  padding: 0 18px; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; background: #141414;
+  color: #fff; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer;
+}
+.mxt-picker .mxt-reset:hover { background: #222; }
+.mxt-picker .mxt-reset:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .mxt-picker { padding: 14px 14px 18px; }
+  .mxt-picker .mxt-grid { gap: 8px; }
+  .mxt-picker .mxt-mock { height: 56px; }
+  .mxt-picker .mxt-face { padding: 3px 3px 7px; }
+  .mxt-picker .mxt-tick { top: 6px; right: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mxt-picker *, .mxt-picker *::before { transition: none !important; animation: none !important; }
+}

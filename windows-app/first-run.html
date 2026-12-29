@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Maximus Core — Setup</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --border: #2a3140;
+      --text: #e8ecf4;
+      --muted: #9aa3b5;
+      --accent: rgba(255, 255, 255, 0.2);
+      --accent-hover: rgba(255, 255, 255, 0.3);
+      --ok: #3ecf8e;
+      --bad: #ff6b6b;
+      --input: #0c0e13;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% -10%, #1a2336 0%, var(--bg) 55%);
+      color: var(--text);
+    }
+    body {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: min(560px, 100%);
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+    .brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input[type="url"], input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      font-size: 0.98rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 20px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--text); border-color: #3a455c; }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button.primary, button.secondary {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: white; }
+    button.primary:hover { background: var(--accent-hover); }
+    button.primary:disabled,
+    button.secondary:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.secondary:hover { border-color: #3a455c; }
+    .status {
+      min-height: 1.4em;
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .status.ok { color: var(--ok); }
+    .status.bad { color: var(--bad); }
+    .hint {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <img src="assets/icon-512.png" alt="Maximus Core" />
+      <h1>Maximus Core</h1>
+    </div>
+    <p class="sub" style="margin:-14px 0 22px;color:var(--muted);font-size:0.82rem;">A Maximus Dev Product</p>
+    </div>
+    <p class="sub">Add your first system — a PC running Maximus Server. Systems list starts empty; you can add more and switch anytime from the top bar.</p>
+
+    <label for="systemName">System name</label>
+    <input id="systemName" type="text" spellcheck="false" autocomplete="off" placeholder="Home Server" value="Home Server" style="margin-bottom:14px;" />
+
+    <label for="serverUrl">Server URL</label>
+    <input id="serverUrl" type="url" spellcheck="false" autocomplete="off" placeholder="https://your-pc.tailnet.ts.net:8443" />
+
+    <div class="presets">
+      <button type="button" class="chip" data-url="https://your-pc.tailnet.ts.net:8443" data-name="Home Server">Tailscale HTTPS (push)</button>
+      <button type="button" class="chip" data-url="http://your-pc.tailnet.ts.net:47821" data-name="Home Server">Tailscale HTTP</button>
+      <button type="button" class="chip" data-url="http://YOUR_LAN_IP:47821" data-name="Home Server (LAN)">LAN IP</button>
+      <button type="button" class="chip" data-url="http://127.0.0.1:47821" data-name="This PC">Localhost</button>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="secondary" id="testBtn">Test connection</button>
+      <button type="button" class="primary" id="openBtn">Save &amp; open dashboard</button>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+
+    <p class="hint">
+      1) Install <strong>Maximus Core Server Setup</strong> on the host PC.<br />
+      2) Install <a href="https://tailscale.com/download" target="_blank" rel="noreferrer">Tailscale</a> on host + this PC (recommended).<br />
+      3) Prefer the <strong>HTTPS</strong> Tailscale Serve URL (<code>:8443</code>) so Enable push notifications works — plain HTTP cannot register Web Push.<br />
+      4) When closing the app, choose <strong>Keep open in background</strong> if you want push notifications; fully quitting stops them.<br />
+      5) Assistant AI needs a license from your Maximus account; terminals and stats stay free.<br />
+      Do not expose the dashboard to the public internet.
+    </p>
+  </main>
+
+  <script>
+    const nameInput = document.getElementById('systemName');
+    const input = document.getElementById('serverUrl');
+    const statusEl = document.getElementById('status');
+    const testBtn = document.getElementById('testBtn');
+    const openBtn = document.getElementById('openBtn');
+
+    function setStatus(text, kind) {
+      statusEl.textContent = text || '';
+      statusEl.className = 'status' + (kind ? ' ' + kind : '');
+    }
+
+    async function init() {
+      const existing = await window.maximusDesktop.getConfig();
+      if (existing?.active?.serverUrl) {
+        input.value = existing.active.serverUrl;
+        nameInput.value = existing.active.name || 'Home Server';
+      } else {
+        input.value = 'https://your-pc.tailnet.ts.net:8443';
+      }
+    }
+
+    document.querySelectorAll('.chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        input.value = chip.dataset.url;
+        if (chip.dataset.name) nameInput.value = chip.dataset.name;
+        setStatus('');
+      });
+    });
+
+    testBtn.addEventListener('click', async () => {
+      testBtn.disabled = true;
+      setStatus('Testing…');
+      try {
+        const result = await window.maximusDesktop.testConnection(input.value);
+        if (result.ok) setStatus('Connected (HTTP ' + result.status + '). Ready to open.', 'ok');
+        else setStatus(result.error || 'Could not reach server.', 'bad');
+      } catch (err) {
+        setStatus(err.message || 'Test failed', 'bad');
+      } finally {
+        testBtn.disabled = false;
+      }
+    });
+
+    openBtn.addEventListener('click', async () => {
+      openBtn.disabled = true;
+      setStatus('Saving…');
+      try {
+        const existing = await window.maximusDesktop.listSystems();
+        let saved;
+        if (existing?.systems?.length) {
+          saved = await window.maximusDesktop.saveConfig({
+            name: nameInput.value,
+            serverUrl: input.value,
+          });
+        } else {
+          saved = await window.maximusDesktop.addSystem({
+            id: 'home',
+            name: nameInput.value || 'Home Server',
+            serverUrl: input.value,
+          });
+          if (saved.ok) {
+            await window.maximusDesktop.switchSystem('home');
+            setStatus('Saved.', 'ok');
+            openBtn.disabled = false;
+            return;
+          }
+        }
+        if (!saved.ok) {
+          setStatus(saved.error || 'Save failed', 'bad');
+          return;
+        }
+        const opened = await window.maximusDesktop.openDashboard();
+        if (!opened.ok) setStatus(opened.error || 'Could not open dashboard', 'bad');
+      } catch (err) {
+        setStatus(err.message || 'Failed', 'bad');
+      } finally {
+        openBtn.disabled = false;
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

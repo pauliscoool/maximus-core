@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Set up Maximus Core</title>
+  <link rel="icon" type="image/png" href="/favicon-32.png" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 16px;
+      background: #000; color: #fff; font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .card { width: 100%; max-width: 440px; background: #111; border: 1px solid #2a2a2a; border-radius: 18px; padding: 30px 28px; }
+    .bars { display: flex; gap: 6px; margin-bottom: 26px; }
+    .bars i { flex: 1; height: 4px; border-radius: 2px; background: #262626; transition: background-color .3s; }
+    .bars i.on { background: #fff; }
+    section { display: none; }
+    section.on { display: block; animation: fade .3s ease; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    img.logo { width: 76px; height: 76px; border-radius: 18px; display: block; margin-bottom: 16px; }
+    h1 { font-size: 1.35rem; letter-spacing: -.02em; margin-bottom: 8px; }
+    p, li { color: #a3a3a3; font-size: .9rem; line-height: 1.55; }
+    ul, ol { padding-left: 1.15rem; margin-top: 10px; }
+    label { display: block; font-size: .78rem; color: #999; margin: 14px 0 5px; }
+    input {
+      width: 100%; padding: 11px 13px; background: #0a0a0a; border: 1px solid #2d2d2d;
+      border-radius: 9px; color: #fff; font-size: .95rem;
+    }
+    input:focus { outline: none; border-color: #fff; }
+    .hint { font-size: .75rem; color: #777; margin-top: 5px; }
+    .row { display: flex; gap: 10px; margin-top: 24px; }
+    button, a.button {
+      flex: 1; display: block; text-align: center; text-decoration: none; padding: 13px; border-radius: 9px;
+      font: 700 .95rem/1.2 inherit; font-family: inherit; cursor: pointer; border: 1px solid #fff; background: #fff; color: #000;
+    }
+    a.button.ghost { background: transparent; color: #fff; border-color: #2d2d2d; }
+    button.ghost { flex: 0 0 96px; background: transparent; color: #fff; border-color: #2d2d2d; }
+    button:disabled { opacity: .5; cursor: default; }
+    button:focus-visible, a.button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .error { display: none; margin-top: 14px; padding: 9px 12px; border-radius: 8px; font-size: .82rem; background: #1a1010; border: 1px solid #552020; color: #ff8080; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <form id="form" novalidate>
+      <section data-step="0">
+        <img class="logo" src="/icon-512.png" alt="" />
+        <h1>Welcome to Maximus Core</h1>
+        <div id="language" style="margin: 14px 0"></div>
+        <p>Your own dashboard, running on your own computer. Three short steps:</p>
+        <ul>
+          <li>Create your owner account</li>
+          <li>Turn on the AI (optional)</li>
+          <li>Use it on your phone, privately</li>
+        </ul>
+        <div class="row"><button type="button" data-next>Get started</button></div>
+      </section>
+
+      <section data-step="1">
+        <h1>Create your account</h1>
+        <p>This is the only account on this dashboard. It stays on this computer.</p>
+        <div id="code-field">
+          <label for="code">Setup code</label>
+          <input id="code" name="code" autocomplete="off" spellcheck="false" required />
+          <div class="hint">Shown by the installer. Also in setup-code.txt in the app folder.</div>
+        </div>
+        <label for="name">Your name</label>
+        <input id="name" name="name" autocomplete="name" maxlength="60" required />
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+        <div class="hint">At least 8 characters.</div>
+        <div class="row">
+          <button type="button" class="ghost" data-back>Back</button>
+          <button type="button" data-next>Continue</button>
+        </div>
+      </section>
+
+      <section data-step="2">
+        <h1>Turn on the AI</h1>
+        <p>Paste an OpenAI key if you have one. You can skip this: the AI Chat page also works with free models on this computer, Claude, Gemini and others, and lets you connect them at any time.</p>
+        <label for="openaiKey">OpenAI API key (optional)</label>
+        <input id="openaiKey" name="openaiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..." />
+        <div class="hint">Saved only on this computer.</div>
+        <div class="error" id="error" role="alert"></div>
+        <div class="row">
+          <button type="button" class="ghost" data-back>Back</button>
+          <button type="submit" id="create">Create my dashboard</button>
+        </div>
+      </section>
+    </form>
+
+    <section data-step="3">
+      <h1>Use it on your phone too</h1>
+      <p>Your dashboard only opens on this computer. A free app called Tailscale lets your own devices in, over https, from
+        anywhere. Nobody else can reach it.</p>
+      <div id="private-access"></div>
+      <div class="row"><a class="button ghost" id="open" href="/dashboard?welcome">Skip for now</a></div>
+      <div class="hint">You can do this later in Settings, under Private access.</div>
+    </section>
+  </main>
+
+  <script src="/private-access.js"></script>
+  <script>MaximusLanguage.mount(document.getElementById('language'));</script>
+  <script>
+    const sections = [...document.querySelectorAll('section')];
+    const bars = [...document.querySelectorAll('.bars i')];
+    const form = document.getElementById('form');
+    const errorBox = document.getElementById('error');
+    let step = 0;
+
+    function show(n) {
+      step = n;
+      sections.forEach((s, i) => s.classList.toggle('on', i === n));
+      bars.forEach((b, i) => b.classList.toggle('on', i <= n));
+      sections[n].querySelector('input:not([value])')?.focus();
+    }
+
+    function stepIsValid() {
+      const bad = [...sections[step].querySelectorAll('input')].find((i) => !i.checkValidity());
+      bad?.reportValidity();
+      return !bad;
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-next]') && stepIsValid()) show(step + 1);
+      if (e.target.closest('[data-back]')) show(step - 1);
+    });
+
+    // Enter moves to the next step until the last one.
+    form.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || step === 2) return;
+      e.preventDefault();
+      if (stepIsValid()) show(step + 1);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = document.getElementById('create');
+      button.disabled = true;
+      button.textContent = 'Setting up…';
+      errorBox.style.display = 'none';
+      try {
+        const res = await fetch('/auth/setup', { method: 'POST', body: new URLSearchParams(new FormData(form)) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        show(3);
+        PrivateAccess.mount(document.getElementById('private-access'), {
+          onReady: () => {
+            const open = document.getElementById('open');
+            open.textContent = 'Open my dashboard';
+            open.classList.remove('ghost');
+          },
+        });
+      } catch (err) {
+        errorBox.textContent = err.message || 'Could not reach the server. Is it still running?';
+        errorBox.style.display = 'block';
+        document.getElementById('code-field').hidden = false; // the code from the link may be the wrong part
+        button.disabled = false;
+        button.textContent = 'Create my dashboard';
+      }
+    });
+
+    const code = new URLSearchParams(location.search).get('code');
+    if (code) {
+      const input = document.getElementById('code');
+      input.value = code;
+      input.setAttribute('value', code);
+      document.getElementById('code-field').hidden = true;
+      history.replaceState(null, '', location.pathname);
+    }
+    show(0);
+  </script>
+</body>
+</html>

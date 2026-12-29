@@ -1,0 +1,30 @@
+Maximus Core — Windows SERVER (a Maximus Dev product)
+====================================================
+
+Use the Setup EXE (recommended)
+-------------------------------
+1. Run:  Maximus-Core-Server-Setup.exe
+2. Fill first-time setup → Save & start
+3. Status should show Running
+
+No PowerShell. No npm install on your PC.
+Node + Windows dependencies ship inside the EXE.
+
+
+Tray / background
+-----------------
+- Closing the window keeps the server in the tray (bottom-right)
+- Buttons: Start / Stop / Restart / Open dashboard / Logs
+- If status is Stopped, click Logs for the crash reason
+
+
+Add to CLIENT
+-------------
+In the client system switcher → Manage systems…
+Add the https address from Dashboard Settings → System → Private access
+
+
+Notes
+-----
+- The dashboard only opens on this PC and, through Tailscale, on your own devices
+- Mobile Android is a separate browser install (PWA), not this EXE

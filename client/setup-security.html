@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Optional security — Maximus Core</title>
+  <link rel="icon" type="image/png" href="/favicon-32.png" />
+  <style>
+    body {
+      min-height: 100dvh; margin: 0; display: grid; place-items: center;
+      background: #000; color: #fff; font-family: "Segoe UI", sans-serif;
+    }
+    .card {
+      width: min(420px, 92vw); background: #111; border: 1px solid #2a2a2a;
+      border-radius: 18px; padding: 32px 28px; animation: rise .4s ease both;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    h1 { margin: 0 0 8px; font-size: 1.2rem; }
+    p { color: #888; font-size: 0.9rem; line-height: 1.45; margin: 0 0 18px; }
+    label { display: block; font-size: 0.8rem; color: #999; margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #2d2d2d;
+      background: #0a0a0a; color: #fff; font-size: 1rem; box-sizing: border-box;
+    }
+    .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    button {
+      flex: 1; min-width: 120px; padding: 12px; border-radius: 10px; border: none;
+      font-weight: 700; cursor: pointer; font-size: 0.92rem;
+    }
+    .primary { background: #fff; color: #000; }
+    .ghost { background: transparent; color: #fff; border: 1px solid #333; }
+    .err { color: #ff8080; font-size: 0.85rem; margin-bottom: 10px; display: none; }
+    .err.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Add a verification code?</h1>
+    <p>Optional. If you set one, new sign-ups and logins will need it. You can skip and enable it later.</p>
+    <div class="err" id="err"></div>
+    <form method="POST" action="/auth/set-signup-code">
+      <label for="code">Verification code</label>
+      <input id="code" name="code" type="text" autocomplete="off" placeholder="e.g. family-secret" />
+      <div class="actions">
+        <button type="submit" class="primary">Save code</button>
+        <button type="submit" name="skip" value="1" class="ghost">Skip for now</button>
+      </div>
+    </form>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get('error') === 'short') {
+      const el = document.getElementById('err');
+      el.textContent = 'Code must be at least 4 characters.';
+      el.classList.add('show');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Max Agents" />
+  <title>Install Max Agents — Android</title>
+  <link rel="manifest" href="/cursor-agents-manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/cursor-agents-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/cursor-agents-apple-touch.png" />
+  <style>
+    :root {
+      --bg: #000;
+      --panel: #111;
+      --border: rgba(255,255,255,0.14);
+      --text: #e8e8e8;
+      --muted: rgba(210,210,210,0.62);
+      --ok: #3ecf8e;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 28px 18px 40px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.03em; }
+    .sub { color: var(--muted); line-height: 1.45; margin: 0 0 18px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+    }
+    ol, ul { margin: 0; padding-left: 1.2rem; color: var(--muted); line-height: 1.55; }
+    li { margin: 4px 0; }
+    code {
+      display: block;
+      background: #0c0c0c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 16px 0 8px;
+    }
+    button, a.btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-weight: 650;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .primary { background: #fff; color: #000; }
+    .secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .status {
+      min-height: 1.3em;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+    .status.ok { color: var(--ok); }
+    .hint { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand">
+      <img src="/cursor-agents-192.png" alt="Max Agents" />
+      <h1>Install Max Agents</h1>
+    </div>
+    <p class="sub">Add it to your Android home screen. Opens the Max Agents chat over Tailscale. Lock the phone mid-run — you’ll get a notification when it finishes.</p>
+
+    <div class="actions">
+      <button type="button" class="primary" id="installBtn">Install Max Agents</button>
+      <a class="btn secondary" href="/cursor-agents">Open Max Agents</a>
+    </div>
+    <div class="status" id="status"></div>
+
+    <div class="card">
+      <h2>Tap this URL on your phone</h2>
+      <p class="hint">Tailscale must be on. Chrome, not the in-app browser.</p>
+      <p><code id="httpsUrl">https://your-machine.tailnet.ts.net:8443/install-cursor-agents.html</code></p>
+    </div>
+
+    <div class="card">
+      <h2>Install</h2>
+      <ol>
+        <li>Connect Tailscale on the phone</li>
+        <li>Open this page in Chrome</li>
+        <li>Tap <strong>Install Max Agents</strong> (or Chrome ⋮ → <strong>Install app</strong>)</li>
+        <li>Open the new home-screen icon, sign in if asked, then More → <strong>Enable notifications</strong></li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Updates</h2>
+      <p class="hint">Don’t uninstall to get a new build. When an update is ready, the app shows <strong>New app update available</strong> at the top — tap <strong>Update</strong>. Use this install page only the first time.</p>
+    </div>
+  </main>
+
+  <script>
+    const statusEl = document.getElementById('status');
+    const installBtn = document.getElementById('installBtn');
+    let deferredPrompt = null;
+    let installReady = false;
+
+    function setStatus(text, ok, { force = false } = {}) {
+      if (installReady && !force && statusEl.classList.contains('ok')) return;
+      statusEl.textContent = text || '';
+      statusEl.className = 'status' + (ok ? ' ok' : '');
+    }
+
+    if (location.protocol === 'https:') {
+      document.getElementById('httpsUrl').textContent = location.origin + '/install-cursor-agents';
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.hidden = false;
+      installReady = true;
+      setStatus('Ready to install on this device.', true, { force: true });
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) {
+        setStatus('Use Chrome ⋮ → Install app (or Add to Home screen).', false, { force: true });
+        return;
+      }
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice.catch(() => ({ outcome: 'dismissed' }));
+      deferredPrompt = null;
+      if (choice.outcome === 'accepted') {
+        installBtn.hidden = true;
+        installReady = true;
+        setStatus('Installed. Open Max Agents from your home screen.', true, { force: true });
+      } else {
+        setStatus('Install dismissed. Use Chrome ⋮ → Install app.', false, { force: true });
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installReady = true;
+      setStatus('Installed. Open Max Agents from your home screen.', true, { force: true });
+      installBtn.hidden = true;
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(() => {
+        if (!installReady) {
+          setStatus('Ready. If the Install button is hidden, use Chrome ⋮ → Install app.');
+        }
+      }).catch((err) => {
+        setStatus('Needs HTTPS. Use the Tailscale URL above. (' + (err.message || 'SW failed') + ')');
+      });
+    }
+
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+      installReady = true;
+      setStatus('Already running as an installed app.', true, { force: true });
+      installBtn.hidden = true;
+    }
+  </script>
+</body>
+</html>

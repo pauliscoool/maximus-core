@@ -1,0 +1,15 @@
+READ ME FIRST — CLIENT v1.2
+===========================
+
+Install with:  Install Maximus Core.bat
+
+That gives you a real Windows install:
+  - Desktop + Start Menu
+  - Apps & Features uninstall entry
+  - Unblocks download warning flags
+
+Do NOT open the .exe straight from the zip.
+
+Updates: top-right "Updates" button after install.
+
+Server zip is separate (filename contains SERVER).

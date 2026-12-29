@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Systems</title>
+  <style>
+    :root {
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #e8ecf4;
+      --muted: #9a9a9a;
+      --hover: rgba(255, 255, 255, 0.08);
+      --accent: rgba(255, 255, 255, 0.22);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background: #1a1a1a;
+      color: var(--text);
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    .menu {
+      background: #1a1a1a;
+      padding: 6px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    button {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      border-radius: 7px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    button:hover { background: var(--hover); }
+    button.active { outline: 1px solid var(--accent); }
+    .sep { height: 1px; background: var(--border); margin: 4px 2px; }
+    .hint { color: var(--muted); font-size: 11px; padding: 2px 0 0; }
+    .empty { color: var(--muted); font-size: 12px; padding: 8px 10px; }
+  </style>
+</head>
+<body>
+  <div class="menu" id="menu"></div>
+  <script>
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render(payload) {
+      const systems = payload?.systems || [];
+      const activeId = payload?.activeSystemId || payload?.active?.id;
+      const parts = [];
+      if (!systems.length) {
+        parts.push('<div class="empty">No systems yet</div>');
+      } else {
+        for (const s of systems) {
+          const activeCls = s.id === activeId ? ' active' : '';
+          parts.push(
+            `<button type="button" data-id="${escapeHtml(s.id)}" class="${activeCls}">` +
+            `${escapeHtml(s.name)}<div class="hint">${escapeHtml(s.serverUrl)}</div></button>`
+          );
+        }
+      }
+      parts.push('<div class="sep"></div>');
+      parts.push('<button type="button" data-action="manage">Manage systems…</button>');
+      parts.push('<button type="button" data-action="updates">Check for updates…</button>');
+      document.getElementById('menu').innerHTML = parts.join('');
+    }
+
+    document.getElementById('menu').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.action === 'manage') {
+        await window.maximusDesktop.systemsMenuAction('manage');
+        return;
+      }
+      if (btn.dataset.action === 'updates') {
+        await window.maximusDesktop.systemsMenuAction('updates');
+        return;
+      }
+      if (btn.dataset.id) {
+        await window.maximusDesktop.systemsMenuAction('switch', btn.dataset.id);
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      window.maximusDesktop.systemsMenuAction('close');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') window.maximusDesktop.systemsMenuAction('close');
+    });
+
+    window.maximusDesktop.listSystems().then(render);
+    window.maximusDesktop.onSystemsChanged(render);
+  </script>
+</body>
+</html>

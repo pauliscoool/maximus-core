@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maximus Core</title>
+  <link rel="icon" type="image/png" href="/favicon-32.png" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #fff;
+    }
+    .card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 18px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 400px;
+      margin: 16px;
+      animation: rise 0.45s ease both;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: none; }
+    }
+    .brand { text-align: center; margin-bottom: 22px; }
+    .brand img { width: 84px; height: 84px; border-radius: 20px; object-fit: cover; margin-bottom: 10px; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { color: #777; font-size: 0.82rem; margin-top: 4px; }
+    label { display: block; font-size: 0.78rem; color: #999; margin: 14px 0 5px; }
+    label:first-of-type { margin-top: 0; }
+    input {
+      width: 100%; padding: 11px 13px; background: #0a0a0a; border: 1px solid #2d2d2d;
+      border-radius: 9px; color: #fff; font-size: 0.95rem; outline: none;
+    }
+    input:focus { border-color: #fff; }
+    .submit-btn {
+      width: 100%; padding: 13px; background: #fff; color: #000; border: none;
+      border-radius: 9px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 20px;
+    }
+    .submit-btn:hover { opacity: 0.9; }
+    .alert {
+      padding: 9px 12px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 16px; display: none;
+    }
+    .alert.visible { display: block; }
+    .alert-error { background: #1a1010; border: 1px solid #552020; color: #ff8080; }
+    .code-hint { font-size: 0.75rem; color: #555; margin-top: 4px; }
+    .code-wrap.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <img src="/icon-512.png" alt="Maximus Core" />
+      <h1>Maximus Core</h1>
+      <p id="brandSub">A Maximus Dev Product · Sign in</p>
+    </div>
+
+    <div class="alert alert-error" id="login-error"></div>
+    <form method="POST" action="/auth/login">
+      <input type="hidden" name="next" id="l-next" value="/dashboard" />
+      <label for="l-email">Email</label>
+      <input type="email" id="l-email" name="email" autocomplete="email" required placeholder="you@email.com" />
+      <label for="l-password">Password</label>
+      <input type="password" id="l-password" name="password" autocomplete="current-password" required />
+      <div class="code-wrap hidden" id="login-code-wrap">
+        <label for="l-code">Verification Code</label>
+        <input type="text" id="l-code" name="code" autocomplete="off" placeholder="Enter verification code" />
+        <div class="code-hint">Only used for new signups (disabled on this dashboard).</div>
+      </div>
+      <button type="submit" class="submit-btn">Sign In</button>
+    </form>
+  </div>
+  <script>
+    async function boot() {
+      let boot = { codeRequired: false };
+      try {
+        const res = await fetch('/api/auth/bootstrap', { credentials: 'same-origin' });
+        if (res.ok) boot = await res.json();
+      } catch {}
+
+      const wrap = document.getElementById('login-code-wrap');
+      const codeInput = document.getElementById('l-code');
+      if (boot.codeRequired) {
+        wrap.classList.remove('hidden');
+        codeInput.required = true;
+      } else {
+        wrap.classList.add('hidden');
+        codeInput.required = false;
+        codeInput.value = '';
+      }
+
+      const params = new URLSearchParams(location.search);
+      const next = params.get('next');
+      const nextInput = document.getElementById('l-next');
+      if (nextInput && next && next.startsWith('/') && !next.startsWith('//')) {
+        nextInput.value = next;
+      }
+      const error = params.get('error') || (params.get('locked') === '1' ? 'locked' : null);
+      if (error) {
+        const msgs = {
+          '1': 'Incorrect email or password.',
+          'code': 'Invalid verification code.',
+          'signup': 'Sign up is disabled. Sign in with your existing account.',
+          'locked': 'Too many failed attempts. Try again in 15 minutes.',
+        };
+        const errEl = document.getElementById('login-error');
+        errEl.textContent = msgs[error] || 'Something went wrong.';
+        errEl.classList.add('visible');
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

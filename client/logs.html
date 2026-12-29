@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logs — Maximus</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/transitions.css" />
+  <link rel="stylesheet" href="/icons/regular/style.css" />
+  <style>
+    :root {
+      --bg: #000; --surface: #0d0d0d; --surface2: #141414; --surface3: #1e1e1e;
+      --border: rgba(255,255,255,0.08); --accent: #e5e5e5; --accent2: #a0a0a0;
+      --green: #22c55e; --yellow: #eab308; --red: #ef4444;
+      --gradient: linear-gradient(135deg, #ffffff, #a0a0a0);
+      --text: #fff; --muted: rgba(255,255,255,0.5); --subtle: rgba(255,255,255,0.25);
+      --radius: 12px; --ease: cubic-bezier(0.22,1,0.36,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px; -webkit-font-smoothing: antialiased; overflow: hidden; }
+
+    /* ── Page transitions ── */
+    @keyframes pageSlideIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pageSlideOut {
+      from { opacity: 1; transform: translateY(0); }
+      to   { opacity: 0; transform: translateY(-12px); }
+    }
+    
+
+    /* Aurora */
+    #aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    #aurora::before, #aurora::after { content: ''; position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.055; }
+    #aurora::before { width: 600px; height: 600px; background: radial-gradient(circle, #888888, transparent 70%); top: -200px; left: -100px; }
+    #aurora::after  { width: 500px; height: 500px; background: radial-gradient(circle, #aaaaaa, transparent 70%); bottom: -150px; right: -100px; animation-delay: -9s; animation-direction: alternate-reverse; }
+    @keyframes auroraDrift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(60px,40px) scale(1.15); } }
+
+    /* Layout */
+    #layout { display: flex; height: 100dvh; overflow: hidden; position: relative; z-index: 1; }
+
+    /* Sidebar */
+    #nav-sidebar { width: 220px; min-width: 220px; background: rgba(13,13,13,0.85); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; transition: width 0.28s var(--ease), min-width 0.28s var(--ease), border-color 0.28s var(--ease); z-index: 20;  overflow: hidden; }
+    #nav-sidebar.collapsed { width: 0; min-width: 0; border-right-color: transparent; }
+    #nav-overlay { display: none; }
+    .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 18px 16px 12px; flex-shrink: 0; cursor: pointer; user-select: none; }
+    .logo-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--gradient); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #000; flex-shrink: 0; }
+    .logo-text { font-weight: 600; font-size: 14px; white-space: nowrap; }
+    .nav-section-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--subtle); padding: 14px 14px 4px; white-space: nowrap; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; margin: 1px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); transition: background 0.15s, color 0.15s; border: none; background: none; width: calc(100% - 16px); text-align: left; text-decoration: none; white-space: nowrap; }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); text-decoration: none; }
+    .nav-item.active { background: rgba(229,229,229,0.12); color: var(--text); }
+    .nav-item svg { flex-shrink: 0; opacity: 0.7; }
+    .nav-item i.ph { font-size: 16px; line-height: 1; opacity: 0.7; flex-shrink: 0; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; }
+    .nav-item.active i.ph { opacity: 1; }
+    .nav-item img.nav-mark { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; object-fit: contain; }
+    .nav-item.active img.nav-mark { opacity: 1; }
+
+    .nav-item.active svg { opacity: 1; }
+
+    /* Main */
+    #content { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+    /* Header */
+    #header { height: 52px; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.5);  flex-shrink: 0; gap: 10px; z-index: 10; }
+    #sidebar-toggle { width: 34px; height: 34px; border-radius: 8px; border: none; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.15s, background 0.15s; flex-shrink: 0; }
+    #sidebar-toggle:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+    #sidebar-toggle .ic { width: 18px; height: 18px; }
+    #header h1 { font-size: 15px; font-weight: 600; flex: 1; }
+    .header-right { display: flex; gap: 8px; align-items: center; }
+
+    /* Toolbar: row 1 = source tabs + actions, row 2 = filter + level chips.
+       One wrapping flex box; .tb-break forces the second row on wide screens. */
+    #toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.3); flex-shrink: 0; }
+    .tb-break { flex-basis: 100%; height: 0; order: 3; }
+
+    /* Source tabs (scrolls sideways on narrow screens) */
+    #source-tabs { order: 1; position: relative; display: inline-flex; gap: 2px; height: 36px; background: var(--surface3); border-radius: 10px; padding: 3px; border: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; max-width: 100%; flex: 0 1 auto; }
+    #source-tabs::-webkit-scrollbar { display: none; }
+    .tab-ind { position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 7px; background: rgba(229,229,229,0.14); border: 1px solid rgba(229,229,229,0.12); transition: transform 0.32s var(--ease), width 0.32s var(--ease); pointer-events: none; }
+    .tab-ind.no-anim { transition: none; }
+    .source-tab { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 0 13px; border-radius: 7px; border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; transition: color 0.2s, background 0.2s; white-space: nowrap; scroll-snap-align: start; }
+    .source-tab .ic { width: 15px; height: 15px; }
+    .source-tab:hover { color: var(--text); }
+    .source-tab:not(.active):hover { background: rgba(255,255,255,0.04); }
+    .source-tab.active { color: var(--text); }
+
+    /* Search */
+    #search-wrap { order: 4; display: flex; align-items: center; gap: 8px; background: var(--surface3); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; height: 36px; flex: 0 1 320px; min-width: 180px; transition: border-color 0.15s; }
+    #search-wrap:focus-within { border-color: rgba(229,229,229,0.4); }
+    #search-wrap > .ic { color: var(--subtle); width: 15px; height: 15px; }
+    #search-input { flex: 1; background: none; border: none; outline: none; color: var(--text); font-size: 13px; font-family: inherit; min-width: 0; height: 100%; }
+    #search-input::placeholder { color: var(--subtle); }
+    #search-clear { display: none; align-items: center; justify-content: center; width: 22px; height: 22px; border: none; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+    #search-clear:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+    #search-clear .ic { width: 14px; height: 14px; }
+    #search-wrap.has-text #search-clear { display: inline-flex; }
+
+    /* Level chips */
+    #level-chips { order: 5; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+    #level-chips::-webkit-scrollbar { display: none; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); color: var(--muted); font-size: 12px; font-family: inherit; cursor: pointer; white-space: nowrap; transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.12s var(--ease); }
+    .chip:active, .tb-btn:active, .source-tab:active { transform: scale(0.96); }
+    .chip:hover { color: var(--text); background: rgba(255,255,255,0.07); }
+    .chip.active { color: var(--text); background: rgba(229,229,229,0.14); border-color: rgba(229,229,229,0.28); }
+    .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--subtle); }
+    .chip[data-level="error"] .dot { background: var(--red); }
+    .chip[data-level="warn"] .dot { background: var(--yellow); }
+    .chip[data-level="info"] .dot { background: var(--green); }
+    .chip .n { font-variant-numeric: tabular-nums; color: var(--subtle); }
+    .chip.active .n { color: var(--muted); }
+
+    /* Buttons */
+    .tb-actions { order: 2; display: flex; gap: 6px; margin-left: auto; flex-shrink: 0; }
+    .tb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--muted); font-size: 13px; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.12s var(--ease); font-family: inherit; white-space: nowrap; }
+    .tb-btn.done { color: var(--green); border-color: rgba(34,197,94,0.35); }
+    .tb-btn .ic { width: 16px; height: 16px; }
+    .tb-btn:hover { background: rgba(255,255,255,0.09); color: var(--text); }
+    .tb-btn.active { background: rgba(229,229,229,0.12); color: var(--text); border-color: rgba(229,229,229,0.25); }
+    .tb-btn.spin .ic { animation: spin 0.7s linear infinite; }
+
+    /* Live status pill */
+    #status-text { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); padding: 4px 10px; border-radius: 999px; background: var(--surface3); border: 1px solid var(--border); white-space: nowrap; }
+    #refresh-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(34,197,94,0.5); animation: pulse 2s ease-out infinite; }
+    #refresh-dot.paused { background: var(--subtle); animation: none; }
+    #refresh-dot.bad { background: var(--red); animation: none; }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 6px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+
+    /* Log panel */
+    #log-area { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; background: #060606; --unit-w: 10ch; }
+    #log-panel { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 8px 0 calc(24px + env(safe-area-inset-bottom)); font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Menlo, Consolas, monospace; font-size: 12px; line-height: 1.6; min-height: 0; }
+    #log-panel::-webkit-scrollbar { width: 8px; }
+    #log-panel::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
+    #log-panel::-webkit-scrollbar-track { background: transparent; }
+
+    /* Unit column fits the longest unit name on screen (set from JS, capped at 24ch) */
+    .log-line { position: relative; display: grid; grid-template-columns: 8ch var(--unit-w) minmax(0, 1fr); column-gap: 14px; align-items: baseline; padding: 3px 44px 3px 13px; border-left: 3px solid transparent; }
+    .log-line:hover { background: rgba(255,255,255,0.035); }
+    .log-line.enter { animation: lineIn 0.35s var(--ease) both; }
+    @keyframes lineIn { from { opacity: 0; transform: translateY(4px); } }
+    .line-copy { position: absolute; right: 10px; top: 2px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid var(--border); background: #141414; color: var(--muted); cursor: pointer; opacity: 0; transition: opacity 0.15s, color 0.15s; }
+    .line-copy .ic { width: 13px; height: 13px; }
+    .log-line:hover .line-copy, .line-copy:focus-visible { opacity: 1; }
+    .line-copy:hover { color: var(--text); }
+    @media (hover: none) { .line-copy { display: none; } .log-line { padding-right: 12px; } }
+
+    /* Entrance: header, toolbar pieces and the log area rise in, one after another */
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+    #header, #source-tabs, .tb-actions, #search-wrap, #level-chips, #log-area { animation: rise 0.5s var(--ease) both; }
+    #source-tabs { animation-delay: 0.05s; } .tb-actions { animation-delay: 0.1s; }
+    #search-wrap { animation-delay: 0.14s; } #level-chips { animation-delay: 0.18s; } #log-area { animation-delay: 0.22s; }
+    @media (prefers-reduced-motion: reduce) {
+      #header, #source-tabs, .tb-actions, #search-wrap, #level-chips, #log-area, .log-line.enter { animation: none; }
+      .tab-ind { transition: none; }
+    }
+    .log-line.hidden { display: none; }
+    .log-time { color: var(--subtle); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .log-unit { color: #7dd3fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .log-text { white-space: pre-wrap; overflow-wrap: anywhere; color: rgba(255,255,255,0.72); min-width: 0; }
+    .log-line.level-error { border-left-color: var(--red); background: rgba(239,68,68,0.06); }
+    .log-line.level-warn  { border-left-color: var(--yellow); background: rgba(234,179,8,0.045); }
+    .log-line.level-error .log-text { color: #fca5a5; }
+    .log-line.level-warn  .log-text { color: #fcd34d; }
+    .log-line.level-info  .log-text { color: #bbf7d0; }
+    .log-line.level-debug .log-text { color: rgba(255,255,255,0.38); }
+    .log-text mark { background: rgba(250,204,21,0.35); color: #fff; border-radius: 3px; padding: 0 1px; }
+
+    /* Jump-to-latest */
+    #jump-btn .ic { width: 15px; height: 15px; }
+    #jump-btn { position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: none; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); background: rgba(30,30,30,0.9); backdrop-filter: blur(12px); color: var(--text); font-size: 13px; font-family: inherit; cursor: pointer; box-shadow: 0 6px 24px rgba(0,0,0,0.5); z-index: 5; }
+    #jump-btn.visible { display: inline-flex; }
+
+    /* Loading / empty / error state */
+    #log-state { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; color: var(--muted); background: #060606; z-index: 4; }
+    #log-state.visible { display: flex; }
+    #state-skel { width: min(560px, 100%); display: flex; flex-direction: column; gap: 10px; }
+    #state-msg { display: none; max-width: 340px; line-height: 1.5; }
+    #state-msg b { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+    #log-state.msg #state-skel { display: none; }
+    #log-state.msg #state-msg { display: block; }
+    #state-btn { display: none; }
+    #log-state.msg.retry #state-btn { display: inline-flex; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Line count badge */
+    #line-count { font-size: 12px; color: var(--muted); padding: 4px 10px; border-radius: 999px; background: var(--surface3); border: 1px solid var(--border); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Toast */
+    #toast-container { position: fixed; top: 66px; right: 16px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; font-size: 13px;  border: 1px solid transparent; box-shadow: 0 8px 32px rgba(0,0,0,0.5); pointer-events: auto; animation: toastIn 0.3s var(--ease) forwards; max-width: 320px; }
+    .toast.out { animation: toastOut 0.3s var(--ease) forwards; }
+    .toast.info    { background: rgba(136,136,136,0.2);  border-color: rgba(136,136,136,0.35); color: #d0d0d0; }
+    .toast.success { background: rgba(34,197,94,0.2);    border-color: rgba(34,197,94,0.35);   color: #86efac; }
+    .toast.danger  { background: rgba(239,68,68,0.2);    border-color: rgba(239,68,68,0.35);   color: #fca5a5; }
+    @keyframes toastIn  { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity:1; } to { opacity:0; transform: translateX(20px); } }
+    .toast-close { display: inline-flex; background: none; border: none; color: inherit; opacity: 0.6; cursor: pointer; padding: 0; margin-left: auto; }
+    .toast-close .ic { width: 14px; height: 14px; }
+
+    /* Tablet + phone */
+    @media (max-width: 900px) {
+      #nav-sidebar { position: fixed; left: 0; top: 0; height: 100dvh; transform: translateX(-100%); transition: transform 0.28s var(--ease); z-index: 300; width: 260px; min-width: 260px; }
+      #nav-sidebar.collapsed { width: 260px; min-width: 260px; border-right-color: var(--border); }
+      #nav-sidebar.mobile-open { transform: translateX(0); }
+      #nav-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 299; }
+      #nav-overlay.visible { display: block; }
+    }
+    @media (max-width: 640px) {
+      #header { padding: 0 12px; }
+      #toolbar { padding: 10px 12px; gap: 8px; }
+      /* phone: tabs / search + icon buttons / chips */
+      .tb-break { display: none; }
+      #source-tabs { flex: 1 1 100%; height: 40px; }
+      #search-wrap { order: 2; min-width: 0; flex: 1 1 0; height: 40px; }
+      .tb-actions { order: 3; margin-left: 0; }
+      #level-chips { order: 4; flex: 1 1 100%; }
+      #search-input { font-size: 16px; } /* stops iOS zoom-on-focus */
+      .tb-btn { height: 40px; width: 40px; padding: 0; }
+      .tb-btn .lbl { display: none; }
+      .source-tab { padding: 8px 12px; }
+      .chip { height: 32px; }
+      #status-label-wrap { display: none; }
+      /* two-line rows: time + unit on top, message below */
+      .log-line { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 0; padding: 6px 12px 6px 10px; font-size: 12px; }
+      .log-text { grid-column: 1 / -1; }
+      .log-unit { text-align: right; }
+      #toast-container { left: 12px; right: 12px; }
+      .toast { max-width: none; }
+    }
+    @media (min-width: 1500px) {
+      .log-line { font-size: 13px; }
+      #log-panel { font-size: 13px; }
+    }
+    /* ── Skeleton shimmer: same-size glare placeholders while data loads ── */
+    @keyframes skel-sweep {
+      0% { background-position: -500px 0; }
+      100% { background-position: 500px 0; }
+    }
+    .skel {
+      border-radius: 6px;
+      background: linear-gradient(100deg, #191919 35%, #2c2c2c 50%, #191919 65%);
+      background-size: 1000px 100%;
+      animation: skel-sweep 1.5s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+    /* Lucide icons: one size system, one stroke weight everywhere on the page */
+    .ic { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; display: block; }
+
+    /* Loading placeholder = real log rows (time, unit, message), top-aligned like the log itself */
+    #log-state.skel-mode { justify-content: flex-start; align-items: stretch; padding: 8px 0 0; text-align: left; overflow: hidden; }
+    #state-skel { width: 100%; font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Menlo, Consolas, monospace; font-size: 12px; line-height: 1.6; }
+    .skel-row { display: grid; grid-template-columns: 8ch var(--unit-w, 10ch) minmax(0, 1fr); column-gap: 14px; padding: 3px 44px 3px 16px; }
+    .skel-row .skel { height: 9px; margin: 5px 0; border-radius: 4px; }
+    .skel-row .msg { display: flex; flex-direction: column; }
+    @media (min-width: 1500px) { #state-skel { font-size: 13px; } }
+    @media (max-width: 640px) {
+      .skel-row { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; padding: 6px 12px 6px 13px; }
+      .skel-row .msg { grid-column: 1 / -1; }
+      .skel-row .unit { justify-self: end; }
+    }
+
+    /* Day separator: a rule with the day's name; sticks to the top while you scroll that day */
+    .log-day { position: sticky; top: -8px; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 14px 16px 9px; background: #060606; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; font-size: 12px; color: var(--muted); }
+    .log-day::before { content: ''; font: 12px 'SF Mono', 'Fira Code', 'Cascadia Code', Menlo, Consolas, monospace; width: 8ch; height: 1px; background: rgba(255,255,255,0.14); flex-shrink: 0; }
+    .log-day::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.14); }
+    .log-day b { font-weight: 600; color: var(--text); }
+    .log-day.hidden { display: none; }
+    @media (min-width: 1500px) { .log-day::before { font-size: 13px; } }
+  </style>
+
+<link rel="stylesheet" href="/shared-nav.css?v=2"><link rel="stylesheet" href="/shared-sidebar.css?v=7">
+<script defer src="/shared-sidebar.js?v=10"></script>
+</head>
+<body>
+<!-- Lucide icons (ISC licence, lucide.dev), only the ones this page uses -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-scroll-text" viewBox="0 0 24 24"><path d="M15 12h-5" /><path d="M15 8h-5" /><path d="M19 17V5a2 2 0 0 0-2-2H4" /><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1" /><rect x="2" y="16" width="6" height="6" rx="1" /><rect x="9" y="2" width="6" height="6" rx="1" /><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /><path d="M12 12V8" /></symbol>
+  <symbol id="i-layout-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><path d="M12 20v2" /><path d="M12 2v2" /><path d="M17 20v2" /><path d="M17 2v2" /><path d="M2 12h2" /><path d="M2 17h2" /><path d="M2 7h2" /><path d="M20 12h2" /><path d="M20 17h2" /><path d="M20 7h2" /><path d="M7 20v2" /><path d="M7 2v2" /><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="8" y="8" width="8" height="8" rx="1" /></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+  <symbol id="i-arrow-down-to-line" viewBox="0 0 24 24"><path d="M12 17V3" /><path d="m6 11 6 6 6-6" /><path d="M19 21H5" /></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></symbol>
+  <symbol id="i-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></symbol>
+  <symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></symbol>
+</svg>
+<div id="aurora"></div>
+<div id="layout">
+  <!-- Sidebar -->
+  <nav id="nav-sidebar">
+    <div class="sidebar-logo">
+      <img src="/icon-512.png" alt="Maximus Core" style="height:28px;width:28px;border-radius:8px;object-fit:cover;display:block;flex-shrink:0;">
+      <span class="logo-text">Maximus Core</span>
+    </div>
+    <div class="nav-section-label">Main</div>
+
+    <a href="/chat" class="nav-item">
+      <i class="ph ph-chat" aria-hidden="true"></i>
+      AI Chat
+    </a>
+    <a href="/dashboard" class="nav-item">
+      <i class="ph ph-squares-four" aria-hidden="true"></i>
+      Dashboard
+    </a>
+    <a href="/cursor-agents" class="nav-item">
+      <img class="nav-mark" src="/lib/model-icons/cursor-app.svg" alt="" width="16" height="16" />
+      Max Agents
+    </a>
+    <a href="/files" class="nav-item">
+      <i class="ph ph-folder-simple" aria-hidden="true"></i>
+      Files
+    </a>
+    <div class="nav-section-label">Services</div>
+    <div class="nav-section-label">System</div>
+    <a href="/logs" class="nav-item active">
+      <i class="ph ph-scroll" aria-hidden="true"></i>
+      Logs
+    </a>
+    <a href="/settings" class="nav-item">
+      <i class="ph ph-gear" aria-hidden="true"></i>
+      Settings
+    </a>
+  </nav>
+
+  <!-- Main content -->
+  <div id="content">
+    <!-- Header -->
+    <div id="header">
+      <button id="sidebar-toggle" aria-label="Menu">
+        <svg class="ic"><use href="#i-panel-left"/></svg>
+      </button>
+      <h1>System Logs</h1>
+      <div class="header-right">
+        <span id="status-text"><span id="refresh-dot" class="paused"></span><span id="status-label">Connecting…</span></span>
+        <span id="line-count">0 lines</span>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div id="toolbar">
+      <div id="source-tabs" role="tablist">
+        <span class="tab-ind no-anim" aria-hidden="true"></span>
+        <button class="source-tab active" data-source="journal"><svg class="ic"><use href="#i-scroll-text"/></svg>System</button>
+        <button class="source-tab" data-source="network"><svg class="ic"><use href="#i-network"/></svg>Network</button>
+        <button class="source-tab" data-source="app"><svg class="ic"><use href="#i-layout-dashboard"/></svg>Dashboard</button>
+        <button class="source-tab" data-source="nginx"><svg class="ic"><use href="#i-globe"/></svg>Nginx</button>
+        <button class="source-tab" data-source="kernel"><svg class="ic"><use href="#i-cpu"/></svg>Kernel</button>
+      </div>
+
+      <div class="tb-actions">
+        <button class="tb-btn active" id="tail-btn" title="Follow newest lines"><svg class="ic"><use href="#i-arrow-down-to-line"/></svg><span class="lbl">Follow</span></button>
+        <button class="tb-btn" id="copy-btn" title="Copy every line shown (search and level filters apply)"><svg class="ic"><use href="#i-copy"/></svg><span class="lbl">Copy all</span></button>
+        <button class="tb-btn" id="refresh-btn" title="Reload"><svg class="ic"><use href="#i-refresh-cw"/></svg><span class="lbl">Reload</span></button>
+      </div>
+
+      <div class="tb-break"></div>
+
+      <div id="search-wrap">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="search-input" type="search" placeholder="Filter lines…" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <button id="search-clear" aria-label="Clear filter"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div id="level-chips">
+        <button class="chip active" data-level=""><span class="dot"></span>All <span class="n" id="n-all">0</span></button>
+        <button class="chip" data-level="error"><span class="dot"></span>Errors <span class="n" id="n-error">0</span></button>
+        <button class="chip" data-level="warn"><span class="dot"></span>Warnings <span class="n" id="n-warn">0</span></button>
+        <button class="chip" data-level="info"><span class="dot"></span>Info <span class="n" id="n-info">0</span></button>
+      </div>
+    </div>
+
+    <!-- Log panel -->
+    <div id="log-area">
+      <div id="log-panel"></div>
+      <button id="jump-btn"><svg class="ic"><use href="#i-arrow-down"/></svg> Latest</button>
+      <div id="log-state" class="visible">
+        <div id="state-skel" aria-label="Loading logs"></div>
+        <div id="state-msg"><b id="state-title"></b><span id="state-detail"></span></div>
+        <button class="tb-btn" id="state-btn" style="width:auto;padding:0 16px">Try again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Nav overlay -->
+<div id="nav-overlay"></div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg, type = 'info', duration = 4000) {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span style="flex:1">${msg}</span><button class="toast-close" aria-label="Dismiss"><svg class="ic"><use href="#i-x"/></svg></button>`;
+  document.getElementById('toast-container').appendChild(t);
+  t.querySelector('.toast-close').addEventListener('click', () => dismissToast(t));
+  if (duration > 0) setTimeout(() => dismissToast(t), duration);
+}
+function dismissToast(t) {
+  t.classList.add('out');
+  t.addEventListener('animationend', () => t.remove(), { once: true });
+}
+
+// ── Sidebar toggle ────────────────────────────────────────────────────────────
+const navSidebar = document.getElementById('nav-sidebar');
+const navOverlay = document.getElementById('nav-overlay');
+function isMobileNav() { return window.innerWidth <= 900; }
+function setNavCollapsed(collapsed) {
+  navSidebar.classList.toggle('collapsed', !!collapsed);
+  try { localStorage.setItem('maximus_nav_collapsed', collapsed ? '1' : '0'); } catch {}
+}
+function toggleNav() {
+  if (isMobileNav()) {
+    navSidebar.classList.toggle('mobile-open');
+    navOverlay.classList.toggle('visible');
+    return;
+  }
+  setNavCollapsed(!navSidebar.classList.contains('collapsed'));
+}
+document.getElementById('sidebar-toggle').addEventListener('click', toggleNav);
+document.querySelector('.sidebar-logo')?.addEventListener('click', () => {
+  if (!isMobileNav()) setNavCollapsed(true);
+});
+if (!isMobileNav()) {
+  try { if (localStorage.getItem('maximus_nav_collapsed') === '1') navSidebar.classList.add('collapsed'); } catch {}
+}
+navOverlay.addEventListener('click', () => { navSidebar.classList.remove('mobile-open'); navOverlay.classList.remove('visible'); });
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let currentSource = 'journal';
+let tailMode = true;
+let filterText = '';
+let levelFilter = '';
+let evtSource = null;
+let pollTimer = null;
+let gen = 0;               // bumps on every source switch; stale callbacks bail out
+let lastLine = '';
+let paused = false;
+let maxUnit = 0;           // longest unit name, sizes the unit column
+let lastDay = '';          // YYYY-MM-DD of the newest row, for day separators
+const MAX_LINES = 2000;
+const counts = { all: 0, error: 0, warn: 0, info: 0 };
+
+const $ = id => document.getElementById(id);
+const logPanel = $('log-panel'), logState = $('log-state'), lineCount = $('line-count'), logArea = $('log-area');
+const lineEls = logPanel.getElementsByClassName('log-line'); // live list, rows only (not day separators)
+const searchInput = $('search-input'), searchWrap = $('search-wrap');
+const tailBtn = $('tail-btn'), refreshBtn = $('refresh-btn'), jumpBtn = $('jump-btn');
+const refreshDot = $('refresh-dot'), statusLabel = $('status-label');
+
+const EMPTY = {
+  nginx: ['No Nginx entries', 'The Nginx proxy runs in Docker, so it has no host log here.'],
+  network: ['Nothing on the network yet', 'Firewall blocks, Tailscale and NetworkManager events show up here.'],
+  default: ['No log lines yet', 'New lines appear here as they arrive.'],
+};
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function scrollToBottom() { requestAnimationFrame(() => { logPanel.scrollTop = logPanel.scrollHeight; }); }
+function getLevel(line) {
+  // Firewall packet logs ([UFW BLOCK]/[UFW AUDIT]…) are the firewall doing its job, not a problem.
+  if (/\[UFW (BLOCK|AUDIT|ALLOW|LIMIT)/i.test(line)) return 'info';
+  // An explicit level tag wins over words in the message ("[12:00 INFO]: Saved 9 block chunks",
+  // "WARNING weather fetch failed"). Only uppercase tags count, so plain prose falls through.
+  const tag = line.match(/\b(FATAL|CRITICAL|ERROR|WARNING|WARN|INFO|NOTICE|DEBUG|TRACE)\b/) || line.toUpperCase().match(/\bLEVEL=(FATAL|ERROR|WARNING|WARN|INFO|DEBUG|TRACE)\b/);
+  if (tag) return { FATAL: 'error', CRITICAL: 'error', ERROR: 'error', WARNING: 'warn', WARN: 'warn', DEBUG: 'debug', TRACE: 'debug' }[tag[1]] || 'info';
+  // Zero counts ("sent=4 failed=0", "0 errors", "no errors") are good news.
+  const l = line.toLowerCase().replace(/\b(failed|failures?|errors?|denied)\s*[=:]\s*0\b|\b0 (failed|failures?|errors?)\b|\b(no|without) errors?\b/g, '');
+  if (/\b(error|fatal|crit|critical|emerg|alert|failed|failure|denied|panic|segfault)\b|out of memory/.test(l)) return 'error';
+  if (/\b(warn|warning|timeout|deprecated)\b/.test(l)) return 'warn';
+  if (/\b(info|notice|success|started|listening)\b/.test(l)) return 'info';
+  if (/\b(debug|trace|verbose)\b/.test(l)) return 'debug';
+  return '';
+}
+// "2026-10-29T22:09:54-04:00 host unit[123]: message" -> parts
+function parseLine(line) {
+  const m = line.match(/^(\d{4}-\d\d-\d\dT(\d\d:\d\d:\d\d)\S*)\s+\S+\s+([^:\s]+?)(?:\[\d+\])?:\s?([\s\S]*)$/);
+  return m ? { time: m[2], unit: m[3], msg: m[4] } : { time: '', unit: '', msg: line };
+}
+function setStatus(kind, text) {
+  refreshDot.className = kind === 'live' ? '' : kind === 'bad' ? 'bad' : 'paused';
+  statusLabel.textContent = text;
+}
+function buildSkeleton() {
+  const rows = Math.ceil((logArea.clientHeight || 800) / 24) + 1;
+  const w = (a, b) => (a + Math.random() * (b - a)).toFixed(0);
+  let h = '';
+  for (let i = 0; i < rows; i++) {
+    const two = Math.random() < 0.3;
+    h += `<div class="skel-row"><div class="skel" style="width:7.5ch"></div><div class="skel unit" style="width:${w(4, 9)}ch"></div>`
+       + `<div class="msg"><div class="skel" style="width:${two ? 96 : w(28, 88)}%"></div>${two ? `<div class="skel" style="width:${w(15, 45)}%"></div>` : ''}</div></div>`;
+  }
+  $('state-skel').innerHTML = h;
+}
+function showState(mode, title, detail, retry) {
+  if (mode === 'skel') buildSkeleton();
+  logState.className = 'visible' + (mode === 'msg' ? ' msg' : mode === 'skel' ? ' skel-mode' : '') + (retry ? ' retry' : '');
+  $('state-title').textContent = title || '';
+  $('state-detail').textContent = detail || '';
+}
+function hideState() { logState.className = ''; }
+
+function updateCounts() {
+  const q = filterText.toLowerCase().trim();
+  let visible = 0;
+  for (const d of lineEls) if (!d.classList.contains('hidden')) visible++;
+  const total = lineEls.length;
+  lineCount.textContent = (q || levelFilter) ? `${visible} / ${total} lines` : `${total} lines`;
+  $('n-all').textContent = counts.all; $('n-error').textContent = counts.error;
+  $('n-warn').textContent = counts.warn; $('n-info').textContent = counts.info;
+}
+
+// ── DOM building ──────────────────────────────────────────────────────────────
+function makeLine(line) {
+  const div = document.createElement('div');
+  div.className = 'log-line';
+  const level = getLevel(line);
+  if (level) div.classList.add('level-' + level);
+  div.dataset.level = level;
+  counts.all++; if (counts[level] !== undefined) counts[level]++;
+  const p = parseLine(line);
+  const t = document.createElement('span'); t.className = 'log-time'; t.textContent = p.time;
+  const u = document.createElement('span'); u.className = 'log-unit'; u.textContent = p.unit; u.title = p.unit;
+  const x = document.createElement('span'); x.className = 'log-text'; x.textContent = p.msg;
+  const c = document.createElement('button'); c.className = 'line-copy'; c.title = 'Copy this line'; c.setAttribute('aria-label', 'Copy this line');
+  c.innerHTML = '<svg class="ic"><use href="#i-copy"/></svg>';
+  div.append(t, u, x, c);
+  div._raw = line;
+  if (p.unit.length > maxUnit) maxUnit = p.unit.length;
+  div.classList.toggle('hidden', !matches(div));
+  if (!div.classList.contains('hidden')) highlight(x, p.msg);
+  return div;
+}
+function matches(div) {
+  const q = filterText.toLowerCase().trim();
+  if (levelFilter && div.dataset.level !== levelFilter) return false;
+  return !q || div._raw.toLowerCase().includes(q);
+}
+function highlight(span, text) {
+  const q = filterText.trim();
+  if (!q) return;
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx < 0) return;
+  span.innerHTML = esc(text.slice(0, idx)) + '<mark>' + esc(text.slice(idx, idx + q.length)) + '</mark>' + esc(text.slice(idx + q.length));
+}
+// "2026-12-01" -> "Yesterday, Dec 1" / "Today, Dec 2" / "Sun, Nov 29"
+function dayLabel(day) {
+  const d = new Date(day + 'T12:00:00');
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  const diff = Math.round((today - d) / 86400000);
+  const date = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const name = diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'long' });
+  return { name, date };
+}
+function makeDay(day) {
+  const el = document.createElement('div');
+  el.className = 'log-day'; el.setAttribute('role', 'separator');
+  const { name, date } = dayLabel(day);
+  el.innerHTML = `<b>${name}</b><span>${date}</span>`;
+  return el;
+}
+function todayKey() { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; }
+// anim: 'load' = staggered fade on a fresh load, 'live' = each new row fades in, 'none' = quiet catch-up
+function addLines(lines, anim = 'live') {
+  if (!lines.length) return;
+  const frag = document.createDocumentFragment();
+  const made = [];
+  for (const l of lines) {
+    const day = (l.match(/^(\d{4}-\d\d-\d\d)T/) || [])[1];
+    // A separator where the day changes; none above today's rows when the log starts today.
+    if (day && day !== lastDay && (lastDay || day !== todayKey())) made.push(makeDay(day));
+    if (day) lastDay = day;
+    made.push(makeLine(l));
+  }
+  if (anim !== 'none') {
+    made.slice(-40).forEach((d, i) => {
+      d.classList.add('enter');
+      if (anim === 'load') d.style.animationDelay = (i * 10) + 'ms';
+      d.addEventListener('animationend', () => { d.classList.remove('enter'); d.style.animationDelay = ''; }, { once: true });
+    });
+  }
+  for (const d of made) frag.appendChild(d);
+  logPanel.appendChild(frag);
+  logArea.style.setProperty('--unit-w', Math.min(Math.max(maxUnit, 4), 24) + 'ch');
+  lastLine = lines[lines.length - 1];
+  while (lineEls.length > MAX_LINES) logPanel.removeChild(logPanel.firstChild);
+  hideEmptyDays();
+  updateCounts();
+  if (tailMode) scrollToBottom(); else if (logPanel.children.length) jumpBtn.classList.add('visible');
+}
+function hideEmptyDays() {
+  let sep = null, any = false;
+  for (const el of logPanel.children) {
+    if (el.classList.contains('log-day')) { if (sep) sep.classList.toggle('hidden', !any); sep = el; any = false; }
+    else if (!el.classList.contains('hidden')) any = true;
+  }
+  if (sep) sep.classList.toggle('hidden', !any);
+}
+function applyFilter() {
+  for (const d of lineEls) {
+    const show = matches(d);
+    d.classList.toggle('hidden', !show);
+    const x = d.querySelector('.log-text');
+    x.textContent = parseLine(d._raw).msg;
+    if (show) highlight(x, x.textContent);
+  }
+  hideEmptyDays();
+  updateCounts();
+  if (tailMode) scrollToBottom();
+}
+
+// ── Loading: snapshot first (fast), then live stream, polling as a fallback ──
+async function fetchSnapshot(source, n) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(`/api/logs/${source}?n=${n}`, { credentials: 'same-origin', signal: ctl.signal, cache: 'no-store' });
+    if (r.status === 401) throw Object.assign(new Error('auth'), { auth: true });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return (await r.json()).lines || [];
+  } finally { clearTimeout(timer); }
+}
+function stopLive() {
+  if (evtSource) { evtSource.close(); evtSource = null; }
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+function failState(e) {
+  if (e && e.auth) showState('msg', 'Session expired', 'Sign in again to see logs.', true), $('state-btn').textContent = 'Sign in', $('state-btn').onclick = () => { location.href = '/login'; };
+  else showState('msg', "Couldn't load logs", e && e.name === 'AbortError' ? 'The server took too long to answer.' : 'The server is not responding.', true), $('state-btn').textContent = 'Try again', $('state-btn').onclick = () => load(currentSource);
+  setStatus('bad', 'Offline');
+}
+
+async function load(source, { quiet = false } = {}) {
+  stopLive();
+  const my = ++gen;
+  if (!quiet) {
+    logPanel.textContent = '';
+    counts.all = counts.error = counts.warn = counts.info = 0;
+    lastLine = ''; maxUnit = 0; lastDay = '';
+    updateCounts();
+    showState('skel');
+    setStatus('wait', 'Loading…');
+  }
+  refreshBtn.classList.add('spin');
+  try {
+    const lines = await fetchSnapshot(source, 300);
+    if (my !== gen) return;
+    if (quiet) { // swap the content in one go: no blank panel, no placeholder, no replayed animation
+      logPanel.textContent = '';
+      counts.all = counts.error = counts.warn = counts.info = 0;
+      lastLine = ''; maxUnit = 0; lastDay = '';
+    }
+    addLines(lines, quiet ? 'none' : 'load');
+    if (lines.length) hideState();
+    else { const [t, d] = EMPTY[source] || EMPTY.default; showState('msg', t, d, false); }
+    tailMode = true; tailBtn.classList.add('active'); jumpBtn.classList.remove('visible');
+    if (lines.length) scrollToBottom();
+    startLive(source, my);
+  } catch (e) {
+    if (my !== gen) return;
+    failState(e);
+  } finally { if (my === gen) refreshBtn.classList.remove('spin'); }
+}
+
+function startLive(source, my) {
+  if (paused) return setStatus('wait', 'Paused');
+  let opened = false;
+  evtSource = new EventSource(`/api/logs/${source}/stream`);
+  evtSource.onopen = () => { opened = true; setStatus('live', 'Live'); };
+  evtSource.onmessage = e => {
+    if (my !== gen || !e.data) return;
+    try { const l = JSON.parse(e.data); if (logState.classList.contains('msg')) hideState(); addLines([l]); setStatus('live', 'Live'); } catch {}
+  };
+  evtSource.onerror = () => {
+    if (my !== gen) return;
+    // Proxy or network won't hold the stream open: fall back to polling the snapshot.
+    if (!opened || evtSource.readyState === EventSource.CLOSED) {
+      stopLive();
+      setStatus('live', 'Live (polling)');
+      pollTimer = setInterval(() => poll(source, my), 4000);
+    } else setStatus('wait', 'Reconnecting…');
+  };
+}
+async function poll(source, my) {
+  if (document.hidden || my !== gen) return;
+  try {
+    const lines = await fetchSnapshot(source, 120);
+    if (my !== gen) return;
+    const i = lastLine ? lines.lastIndexOf(lastLine) : -1;
+    const fresh = i >= 0 ? lines.slice(i + 1) : (lastLine ? lines : []);
+    if (fresh.length) { if (logState.classList.contains('msg')) hideState(); addLines(fresh); }
+    setStatus('live', 'Live (polling)');
+  } catch (e) { if (e.auth) { stopLive(); failState(e); } else setStatus('bad', 'Offline'); }
+}
+
+// Back on the tab: add only the lines that arrived while away (the old code wiped and reloaded
+// the whole panel, which looked like the log "refreshing" by itself).
+async function catchUp() {
+  const my = gen;
+  if (!lastLine) return load(currentSource);
+  try {
+    const lines = await fetchSnapshot(currentSource, 1000);
+    if (my !== gen) return;
+    const i = lines.lastIndexOf(lastLine);
+    if (i < 0) return load(currentSource, { quiet: true }); // away so long the old view is gone: swap quietly
+    addLines(lines.slice(i + 1), 'none');
+    startLive(currentSource, my);
+  } catch (e) { if (my === gen) { if (e.auth) failState(e); else { setStatus('bad', 'Offline'); startLive(currentSource, my); } } }
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────────
+// Sliding highlight behind the active source tab.
+const tabInd = document.querySelector('.tab-ind');
+function moveTabInd() {
+  const a = document.querySelector('.source-tab.active');
+  if (!a || !tabInd) return;
+  tabInd.style.width = a.offsetWidth + 'px';
+  tabInd.style.transform = `translateX(${a.offsetLeft}px)`;
+}
+moveTabInd();
+requestAnimationFrame(() => requestAnimationFrame(() => tabInd && tabInd.classList.remove('no-anim')));
+window.addEventListener('resize', moveTabInd);
+document.fonts && document.fonts.ready.then(moveTabInd);
+
+// Clipboard with a fallback for plain-http LAN pages (navigator.clipboard needs https).
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch {}
+  ta.remove(); return ok;
+}
+function flashDone(btn) {
+  const u = btn.querySelector('.ic use'); if (!u) return;
+  btn.classList.add('done'); u.setAttribute('href', '#i-check');
+  clearTimeout(btn._t); btn._t = setTimeout(() => { btn.classList.remove('done'); u.setAttribute('href', '#i-copy'); }, 1400);
+}
+logPanel.addEventListener('click', async e => {
+  const b = e.target.closest('.line-copy'); if (!b) return;
+  if (await copyText(b.parentElement._raw)) flashDone(b);
+  else showToast('Copy blocked by the browser', 'danger', 3000);
+});
+
+refreshBtn.addEventListener('click', () => load(currentSource));
+document.querySelectorAll('.source-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.source-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    moveTabInd();
+    tab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    currentSource = tab.dataset.source;
+    load(currentSource);
+  });
+});
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    levelFilter = c.dataset.level;
+    applyFilter();
+  });
+});
+searchInput.addEventListener('input', () => {
+  filterText = searchInput.value;
+  searchWrap.classList.toggle('has-text', !!filterText);
+  applyFilter();
+});
+$('search-clear').addEventListener('click', () => { searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); searchInput.focus(); });
+tailBtn.addEventListener('click', () => {
+  tailMode = !tailMode;
+  tailBtn.classList.toggle('active', tailMode);
+  if (tailMode) { scrollToBottom(); jumpBtn.classList.remove('visible'); }
+});
+jumpBtn.addEventListener('click', () => {
+  tailMode = true; tailBtn.classList.add('active'); jumpBtn.classList.remove('visible'); scrollToBottom();
+});
+$('copy-btn').addEventListener('click', async () => {
+  const text = [...lineEls].filter(d => !d.classList.contains('hidden')).map(d => d._raw).join('\n');
+  if (!text) return showToast('Nothing to copy', 'info', 2000);
+  const n = text.split('\n').length;
+  if (await copyText(text)) { flashDone($('copy-btn')); showToast(`Copied ${n} line${n === 1 ? '' : 's'}`, 'success', 2000); }
+  else showToast('Copy blocked by the browser', 'danger', 3000);
+});
+logPanel.addEventListener('scroll', () => {
+  const atBottom = logPanel.scrollHeight - logPanel.scrollTop - logPanel.clientHeight < 40;
+  if (atBottom) { jumpBtn.classList.remove('visible'); if (!tailMode) { tailMode = true; tailBtn.classList.add('active'); } }
+  else if (tailMode) { tailMode = false; tailBtn.classList.remove('active'); jumpBtn.classList.add('visible'); }
+}, { passive: true });
+// Save battery/data while the tab is hidden; catch up when it returns.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { paused = true; stopLive(); setStatus('wait', 'Paused'); return; }
+  paused = false;
+  catchUp();
+});
+
+// Open outside services in the system browser (not trapped in Maximus).
+document.addEventListener('click', (e) => {
+  const a = e.target && e.target.closest ? e.target.closest('a[data-open-external="1"]') : null;
+  if (!a) return;
+  const href = a.getAttribute('href');
+  if (!href || href.startsWith('/') || href.startsWith('#')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (evtSource) evtSource.close();
+  (async () => {
+    try {
+      if (window.maximusDesktop && typeof window.maximusDesktop.openExternal === 'function') {
+        const res = await window.maximusDesktop.openExternal(href);
+        if (res && res.ok !== false) return;
+      }
+    } catch { /* fall through */ }
+    window.open(href, '_blank', 'noopener,noreferrer');
+  })();
+}, true);
+
+// ── Page transition ───────────────────────────────────────────────────────────
+document.querySelectorAll('.nav-item[href]').forEach(link => {
+  link.addEventListener('click', function() {
+    if (evtSource) evtSource.close();
+  });
+});
+
+load(currentSource);
+</script>
+<script src="/transitions.js"></script>
+</body>
+</html>

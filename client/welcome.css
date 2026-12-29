@@ -1,0 +1,100 @@
+/* First visit: jump-in animation, look pop-ups, guided tour and the closing pop-up (client/welcome.js). */
+.wl-wait #layout, .wl-wait #ai-bubble, .wl-wait #mobile-nav { opacity: 0 !important; }
+
+.wl { position: fixed; inset: 0; z-index: 2147483100; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: #fff; }
+.wl *, .wl *::before { box-sizing: border-box; }
+.wl [hidden] { display: none !important; }
+
+/* Pop-ups */
+.wl-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); opacity: 0; transition: opacity 0.4s ease; }
+.wl-shade.on { opacity: 1; }
+.wl-shade.light { opacity: 0; } /* picking colours: show the page as it will look */
+.wl-pop {
+  position: absolute; inset: 0; margin: auto; width: min(480px, calc(100vw - 24px)); height: fit-content; max-height: calc(100dvh - 24px);
+  display: flex; flex-direction: column; background: #141414; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 20px;
+  overflow: hidden;
+}
+.wl-pop:focus { outline: none; }
+.wl-pop.wide { width: min(720px, calc(100vw - 24px)); }
+.wl-pop.side { margin-right: 24px; }
+.wl-body { padding: 28px 28px 8px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.wl h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+.wl p { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: #a8a8a8; }
+.wl-foot { display: flex; align-items: center; gap: 10px; padding: 16px 28px 24px; }
+.wl-foot .wl-space { flex: 1; }
+.wl-btn {
+  min-height: 42px; padding: 0 18px; border-radius: 10px; border: 1px solid #fff; background: #fff; color: #000;
+  font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; white-space: nowrap;
+}
+.wl-btn.plain { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.2); }
+.wl-btn.text { background: transparent; color: #a8a8a8; border-color: transparent; padding: 0 8px; }
+.wl-btn:hover { opacity: 0.88; }
+.wl button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.wl-logo { width: 64px; height: 64px; border-radius: 16px; display: block; margin-bottom: 18px; }
+.wl-lang { margin: 14px 0; }
+.wl-choices { display: grid; gap: 10px; margin-top: 20px; }
+.wl-choice {
+  display: grid; grid-template-columns: 40px 1fr 18px; align-items: center; gap: 14px; width: 100%; padding: 14px; text-align: left;
+  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; background: #1a1a1a; color: #fff; font: inherit; cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.wl-choice:hover { border-color: rgba(255, 255, 255, 0.4); background: #222; }
+.wl-choice > i:first-child { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 11px; background: #2a2a2a; font-size: 20px; }
+.wl-choice > i:last-child { color: #808080; font-size: 16px; }
+.wl-choice b { display: block; font-size: 15px; font-weight: 650; }
+.wl-choice span span { display: block; margin-top: 2px; font-size: 13px; color: #a8a8a8; }
+
+/* The theme picker, split over two pop-ups */
+.wl-look { margin-top: 20px; }
+.wl-look .mxt-picker { padding: 0 2px; }
+.wl-look.colors .mxt-more { display: none; }
+.wl-look.details .mxt-more { margin: 0; padding: 0; border: 0; }
+.wl-look.details .mxt-options { padding: 0; }
+.wl-look.details .mxt-picker > :not(.mxt-more) { display: none; }
+.wl-look.details .mxt-more > summary { display: none; }
+
+/* Tour */
+.wl-catch { position: absolute; inset: 0; }
+.wl-ring {
+  position: absolute; left: 0; top: 0; border-radius: 14px; pointer-events: none; opacity: 0; transition: opacity 0.3s ease;
+  --shade: 1; /* this shadow is the dimmed page, not a soft shadow */
+  outline: 2px solid #fff; box-shadow: 0 0 0 300vmax rgba(0, 0, 0, 0.58);
+}
+.wl-ring.on { opacity: 1; }
+.wl-card {
+  position: absolute; left: 0; top: 0; width: min(340px, calc(100vw - 24px)); padding: 20px; background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 16px; opacity: 0;
+}
+.wl-card:focus { outline: none; }
+.wl-card h2 { font-size: 17px; }
+.wl-card .wl-count { font-size: 12px; font-weight: 600; color: #909090; margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.wl-card .wl-foot { padding: 18px 0 0; gap: 8px; }
+.wl-card .wl-btn { min-height: 40px; padding: 0 14px; }
+.wl-card .wl-btn.text { padding: 0; }
+.wl kbd {
+  display: inline-block; min-width: 24px; padding: 2px 7px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.22); border-bottom-width: 2px;
+  border-radius: 6px; background: #242424; color: #fff; font: 600 12px/1.5 inherit; font-family: inherit;
+}
+.wl-cursor { position: absolute; left: 0; top: 0; width: 26px; height: 26px; pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
+.wl-cursor.on { opacity: 1; }
+.wl-cursor svg { display: block; width: 100%; height: 100%; }
+.wl-tap { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 2px solid #fff; border-radius: 50%; pointer-events: none; }
+
+/* Closing pop-up */
+.wl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
+.wl-feature { padding: 14px 12px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; background: #1a1a1a; }
+.wl-feature i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: #2a2a2a; font-size: 20px; }
+.wl-feature b { display: block; margin-top: 12px; font-size: 14px; font-weight: 650; }
+.wl-feature span { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: #a8a8a8; }
+.wl-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin: 22px 0 4px; padding: 0; list-style: none; }
+.wl-keys li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: 13.5px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.wl-keys li > span:last-child { white-space: nowrap; }
+
+@media (max-width: 700px) {
+  .wl-pop.side { margin: auto auto 12px; max-height: min(74dvh, 640px); }
+  .wl-body { padding: 22px 18px 6px; }
+  .wl-foot { padding: 14px 18px 18px; }
+  .wl-grid { grid-template-columns: 1fr 1fr; }
+  .wl-keys { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,5 @@
+# Stamps the commit into downloaded ZIPs and release tarballs, so the update checker knows its version.
+build-commit.txt export-subst
+# The installers must keep the line endings their system needs, however they are downloaded.
+*.sh text eol=lf
+*.cmd text eol=crlf

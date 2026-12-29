@@ -1,0 +1,4 @@
+node_modules/
+dist/
+.install-stage/
+*.log

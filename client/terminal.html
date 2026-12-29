@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>Terminal — Maximus</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/transitions.css" />
+  <link rel="stylesheet" href="/lib/xterm.css" />
+  <style>
+    @font-face {
+      font-family: 'Ubuntu Mono';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url(/fonts/ubuntu-mono.ttf) format('truetype');
+    }
+    :root {
+      --tb-bg: #2d2d2d;
+      --tb-border: #1b1b1b;
+      --tb-text: #dddddd;
+      --term-bg: #000000;
+      --ubuntu-orange: #E95420;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #000000; overflow: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; }
+
+    #win {
+      position: fixed; top: 0; left: 0; width: 100vw;
+      height: 100dvh;
+      display: flex; flex-direction: column;
+      background: var(--term-bg);
+    }
+
+    #titlebar {
+      height: 39px; flex-shrink: 0; /* even content height keeps the round buttons on whole pixels */
+      display: flex; align-items: center; gap: 8px;
+      background: var(--tb-bg);
+      border-bottom: 1px solid var(--tb-border);
+      padding: 0 8px;
+      user-select: none;
+    }
+    body.zen #titlebar { display: none; }
+
+    .tb-btn {
+      width: 28px; height: 28px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: none; border: none; border-radius: 6px;
+      color: var(--tb-text); cursor: pointer; text-decoration: none;
+    }
+    #titlebar > .shared-workspace-launcher { width: 30px; height: 30px; margin: 0; }
+    .tb-btn:hover { background: rgba(255,255,255,0.08); }
+    .tb-btn svg { opacity: 0.85; }
+
+    #win-title {
+      flex: 1; text-align: center;
+      font-size: 13px; font-weight: 500; color: var(--tb-text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      padding: 0 8px;
+    }
+
+    #win-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    #conn-dot { width: 8px; height: 8px; border-radius: 50%; background: #777; flex-shrink: 0; }
+    #conn-dot.on { background: #26a269; }
+
+    .win-circle {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #454545; border: none; color: #e6e6e6; cursor: pointer;
+      text-decoration: none;
+    }
+    .win-circle svg { display: block; }
+    .win-circle:hover { background: #565656; }
+    .win-circle.delete:hover, .win-circle.delete.confirm { background: var(--ubuntu-orange); color: #fff; }
+    .win-circle.delete i { font-size: 14px; }
+    .win-circle.delete span { display: none; font-size: 12px; font-weight: 600; }
+    .win-circle.delete.confirm { width: auto; padding: 0 10px; border-radius: 12px; }
+    .win-circle.delete.confirm i { display: none; }
+    .win-circle.delete.confirm span { display: inline; }
+
+    #zen-exit {
+      display: none;
+      position: fixed; top: 8px; right: 8px; z-index: 30;
+      width: 28px; height: 28px; border-radius: 6px;
+      background: rgba(45,45,45,0.85); border: 1px solid var(--tb-border);
+      color: var(--tb-text); cursor: pointer;
+      align-items: center; justify-content: center;
+    }
+    body.zen #zen-exit { display: inline-flex; }
+
+    #term-wrap {
+      flex: 1; min-height: 0;
+      background: var(--term-bg);
+      padding: 0;
+    }
+    #term-wrap .xterm { height: 100%; }
+    /* Edge-to-edge: xterm reserves a permanent scrollbar gutter (overflow-y:scroll),
+       which shows as a gray strip on systems with classic scrollbars (e.g. Linux Mint).
+       Hide the bars entirely — wheel / Shift+PageUp scrollback keeps working. */
+    #term-wrap .xterm-viewport { scrollbar-width: none !important; -ms-overflow-style: none; }
+    #term-wrap .xterm-viewport::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none; }
+
+    #mobile-keys {
+      display: none;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      align-items: center; gap: 6px;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      background: var(--tb-bg);
+      border-top: 1px solid var(--tb-border);
+      position: relative;
+    }
+    @media (pointer: coarse) { #mobile-keys { display: flex; } }
+    .mk-btn {
+      flex: 1 1 auto;
+      min-width: 44px; height: 34px; padding: 0 10px;
+      background: #3d3d3d; border: 1px solid #4a4a4a; border-radius: 6px;
+      color: #e6e6e6; font-size: 12px; font-weight: 600; font-family: inherit;
+      cursor: pointer;
+    }
+    .mk-btn:active { background: #505050; }
+    .mk-hotkeys-wrap { position: relative; flex: 1 1 auto; display: flex; }
+    #mk-hotkeys-btn { width: 100%; }
+    #mk-hotkeys-btn .hotkeys-caret { display: inline-block; font-size: 10px; margin-left: 2px; transition: transform .15s; }
+    #mk-hotkeys-btn.open .hotkeys-caret { transform: rotate(180deg); }
+    #mk-hotkeys-menu {
+      display: none; position: absolute; right: 0; bottom: calc(100% + 6px);
+      min-width: 150px; padding: 6px; gap: 4px; flex-direction: column;
+      background: var(--tb-bg); border: 1px solid var(--tb-border); border-radius: 8px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5); z-index: 20;
+    }
+    #mk-hotkeys-menu.open { display: flex; }
+    #mk-hotkeys-menu .mk-btn { flex: none; width: 100%; height: 40px; text-align: left; }
+
+    #paste-modal {
+      position: fixed; inset: 0; z-index: 100;
+      display: none; flex-direction: column; gap: 10px;
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+      background: var(--tb-bg); color: var(--tb-text);
+    }
+    #paste-modal.open { display: flex; }
+    #paste-modal h2 { font-size: 14px; font-weight: 600; }
+    #paste-text {
+      flex: 1; width: 100%; resize: none; padding: 10px;
+      background: #111; color: #e6e6e6; border: 1px solid #4a4a4a; border-radius: 8px;
+      font: 14px/1.4 ui-monospace, Menlo, monospace;
+    }
+    #paste-actions { display: flex; gap: 8px; }
+    #paste-actions .mk-btn { height: 44px; font-size: 14px; }
+    #paste-send { background: var(--ubuntu-orange); border-color: var(--ubuntu-orange); color: #fff; flex: 2 1 auto; }
+
+    #exit-overlay {
+      position: absolute; inset: 39px 0 0 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.55);
+    }
+    body.zen #exit-overlay { inset: 0; }
+    #exit-overlay[hidden] { display: none; }
+    .exit-card {
+      background: var(--tb-bg); border: 1px solid var(--tb-border); border-radius: 10px;
+      padding: 22px 26px; text-align: center; color: var(--tb-text);
+    }
+    .exit-card p { font-size: 13px; margin-bottom: 14px; }
+    #btn-restart {
+      background: var(--ubuntu-orange); border: none; border-radius: 6px;
+      color: #fff; font-size: 13px; font-weight: 600; font-family: inherit;
+      padding: 8px 18px; cursor: pointer;
+    }
+    #btn-restart:hover { background: #d64a1a; }
+    /* ── Skeleton shimmer: same-size glare placeholders while data loads ── */
+    @keyframes skel-sweep {
+      0% { background-position: -500px 0; }
+      100% { background-position: 500px 0; }
+    }
+    .skel {
+      border-radius: 6px;
+      background: linear-gradient(100deg, #191919 35%, #2c2c2c 50%, #191919 65%);
+      background-size: 1000px 100%;
+      animation: skel-sweep 1.5s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+    #term-wrap { position: relative; }
+    #term-loading {
+      position: absolute; inset: 0; z-index: 5;
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 14px 12px; background: #000000;
+    }
+    #term-loading[hidden] { display: none; }
+  </style>
+<link rel="stylesheet" href="/icons/regular/style.css"><link rel="stylesheet" href="/icons/bold/style.css"><link rel="stylesheet" href="/shared-nav.css?v=2"><link rel="stylesheet" href="/shared-sidebar.css?v=7"><link rel="stylesheet" href="/terminal-sessions.css?v=9"><script defer src="/shared-sidebar.js?v=10"></script></head>
+<body>
+  <div id="win">
+    <div id="titlebar">
+      <div id="sess-wrap">
+        <button type="button" class="tb-btn" id="sess-btn" title="Open session / group" aria-label="Open session or group" aria-haspopup="true" aria-expanded="false">
+          <i class="ph ph-terminal" id="sess-icon" aria-hidden="true"></i>
+          <span class="sess-label" id="sess-label" data-translate>Sessions</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>
+        </button>
+      </div>
+      <div id="sess-menu" role="menu" aria-label="Sessions and groups"></div>
+      <script>
+        // No session in the address (the sidebar's Terminal link): reopen the last one used on this device, not Console.
+        window.openTermId = (new URLSearchParams(location.search).get('id') || '').trim();
+        try { window.openTermId ||= localStorage.getItem('dashboard_active_terminal'); } catch {}
+        window.openTermId ||= 'console';
+        // Paint the last known icon and name before first frame, so a refresh does not flash the default.
+        try {
+          const id = window.openTermId;
+          const hit = JSON.parse(localStorage.getItem('term_btn_cache'))[id];
+          if (/^(ai ai-|ph ph-)[a-z-]+$/.test(hit.icon)) document.getElementById('sess-icon').className = hit.icon;
+          document.getElementById('sess-label').textContent = hit.label;
+        } catch {}
+      </script>
+      <div id="win-title">Terminal</div>
+      <div id="win-btns">
+        <span id="conn-dot" title="Connection status"></span>
+        <button class="win-circle" id="btn-refresh" title="Refresh terminal" aria-label="Refresh terminal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
+        </button>
+        <button class="win-circle" id="btn-max" title="Toggle title bar" aria-label="Toggle title bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><rect x="4" y="4" width="16" height="16" rx="1.5"/></svg>
+        </button>
+        <button type="button" class="win-circle delete" id="btn-delete" title="Delete session" aria-label="Delete session">
+          <i class="ph ph-trash" aria-hidden="true"></i><span aria-hidden="true">Delete?</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="term-wrap"><div id="term"></div>
+      <div id="term-loading" aria-hidden="true"><div class="skel" style="height:13px;width:42%;"></div><div class="skel" style="height:13px;width:68%;"></div><div class="skel" style="height:13px;width:55%;"></div><div class="skel" style="height:13px;width:30%;"></div></div>
+    </div>
+
+    <div id="mobile-keys" aria-label="Terminal keys">
+      <button type="button" class="mk-btn" data-key="tab">Tab</button>
+      <button type="button" class="mk-btn" data-key="shift-tab">⇧Tab</button>
+      <button type="button" class="mk-btn" data-key="esc">Esc</button>
+      <button type="button" class="mk-btn" data-key="up">▲</button>
+      <button type="button" class="mk-btn" data-key="down">▼</button>
+      <button type="button" class="mk-btn" data-key="enter">Enter</button>
+      <button type="button" class="mk-btn" id="mk-paste-btn">Paste</button>
+      <div class="mk-hotkeys-wrap">
+        <button type="button" class="mk-btn" id="mk-hotkeys-btn" aria-haspopup="true" aria-expanded="false">Hotkeys <span class="hotkeys-caret">▾</span></button>
+        <div id="mk-hotkeys-menu" role="menu">
+          <button type="button" class="mk-btn" data-key="ctrl-c" role="menuitem">Ctrl+C</button>
+          <button type="button" class="mk-btn" data-key="ctrl-l" role="menuitem">Ctrl+L</button>
+          <button type="button" class="mk-btn" data-key="ctrl-d" role="menuitem">Ctrl+D</button>
+          <button type="button" class="mk-btn" data-key="pgup" role="menuitem">Page Up</button>
+          <button type="button" class="mk-btn" data-key="pgdn" role="menuitem">Page Down</button>
+          <button type="button" class="mk-btn" data-key="left" role="menuitem">◀ Left</button>
+          <button type="button" class="mk-btn" data-key="right" role="menuitem">▶ Right</button>
+        </div>
+      </div>
+    </div>
+    <div id="paste-modal" role="dialog" aria-label="Paste text">
+      <h2>Paste text</h2>
+      <textarea id="paste-text" placeholder="Paste here (long-press → Paste if it doesn't fill automatically)" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+      <div id="paste-actions">
+        <button type="button" class="mk-btn" id="paste-cancel">Cancel</button>
+        <button type="button" class="mk-btn" id="paste-send">Send ↵</button>
+      </div>
+    </div>
+
+    <div id="exit-overlay" hidden>
+      <div class="exit-card">
+        <p id="exit-msg">Shell exited</p>
+        <button type="button" id="btn-restart">Restart shell</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" id="zen-exit" title="Show title bar" aria-label="Show title bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="8 3 3 3 3 8"/><polyline points="16 3 21 3 21 8"/><polyline points="3 16 3 21 8 21"/><polyline points="21 16 21 21 16 21"/></svg>
+  </button>
+
+  <script src="/lib/xterm.js"></script>
+  <script src="/lib/xterm-addon-fit.js"></script>
+  <script src="/speech-dedupe.js"></script>
+  <script src="/terminal-clipboard.js?v=1"></script>
+  <script src="/terminal-sessions.js?v=12"></script>
+  <script>
+(function () {
+  'use strict';
+
+  const _qs = new URLSearchParams(location.search);
+  let TERM_ID = window.openTermId;
+  let TERM_LABEL = (_qs.get('label') || '').trim();
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const $ = (id) => document.getElementById(id);
+
+  const winEl = $('win');
+  const termWrap = $('term-wrap');
+  const titleEl = $('win-title');
+  const dot = $('conn-dot');
+  const exitOverlay = $('exit-overlay');
+  const exitMsg = $('exit-msg');
+
+  const IS_MOBILE = window.innerWidth <= 600;
+  const DEFAULT_FONT = IS_MOBILE ? 12 : 14;
+
+  function savedFontSize() {
+    const n = Number(localStorage.getItem('term_font_size'));
+    return (n >= 8 && n <= 32) ? n : DEFAULT_FONT;
+  }
+
+  const POWERSHELL_THEME = {
+    background: '#000000',
+    foreground: '#CCCCCC',
+    cursor: '#CCCCCC',
+    cursorAccent: '#000000',
+    selectionBackground: '#264F78',
+    selectionForeground: '#FFFFFF',
+    black: '#0C0C0C',
+    red: '#C50F1F',
+    green: '#13A10E',
+    yellow: '#C19C00',
+    blue: '#0037DA',
+    magenta: '#881798',
+    cyan: '#3A96DD',
+    white: '#CCCCCC',
+    brightBlack: '#767676',
+    brightRed: '#E74856',
+    brightGreen: '#16C60C',
+    brightYellow: '#F9F1A5',
+    brightBlue: '#3B78FF',
+    brightMagenta: '#B4009E',
+    brightCyan: '#61D6D6',
+    brightWhite: '#F2F2F2',
+  };
+
+  const term = new Terminal({
+    theme: POWERSHELL_THEME,
+    // Ubuntu Mono has no emoji / Nerd-Font glyphs — fall back to system emoji
+    // fonts so icons render instead of tofu. lineHeight > 1.0 gives tall
+    // glyphs (emoji, Nerd Font icons) room so they aren't clipped half-height.
+    fontFamily: "'Ubuntu Mono', 'Symbols Nerd Font Mono', 'NerdFontsSymbols Nerd Font', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', monospace",
+    fontSize: savedFontSize(),
+    lineHeight: 1.2,
+    letterSpacing: 0,
+    cursorStyle: 'block',
+    cursorBlink: true,
+    cursorInactiveStyle: 'outline',
+    allowTransparency: false,
+    scrollback: 10000,
+    smoothScrollDuration: 0,
+    drawBoldTextInBrightColors: false,
+    macOptionIsMeta: true,
+    rightClickSelectsWord: true,
+    overviewRulerWidth: 0,
+  });
+  const fit = new FitAddon.FitAddon();
+  term.loadAddon(fit);
+
+  // Newer xterm unicode versions measure emoji as width 2. Guarded so old
+  // bundled xterm.js without the API keeps working.
+  try {
+    if (term.unicode && typeof term.unicode.activeVersion !== 'undefined') {
+      term.unicode.activeVersion = '15';
+    }
+  } catch {}
+
+  function waitForFonts(sizePx) {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.race([
+      Promise.all([
+        document.fonts.load(`${sizePx}px 'Ubuntu Mono'`),
+        document.fonts.load(`bold ${sizePx}px 'Ubuntu Mono'`),
+        document.fonts.ready,
+      ]),
+      new Promise((r) => setTimeout(r, 1000)),
+    ]).catch(() => {});
+  }
+
+  let baseTitle = 'Terminal';
+  // Deep-linked session (?id=&label=) names the window until the shell retitles it
+  if (TERM_LABEL) {
+    baseTitle = TERM_LABEL;
+    applyTitleSoon();
+  }
+  function applyTitleSoon() {
+    try { titleEl.textContent = baseTitle; document.title = `${baseTitle} — Terminal`; } catch {}
+  }
+  function applyTitle(text) {
+    const t = (text || '').trim() || baseTitle;
+    titleEl.textContent = t;
+    document.title = `${t} — Terminal`;
+  }
+  try {
+    term.registerOscHandler(0, (data) => { applyTitle(data); return true; });
+    term.registerOscHandler(2, (data) => { applyTitle(data); return true; });
+  } catch {}
+
+  fetch('/api/metrics')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((m) => {
+      if (!m || !m.hostname) return;
+      baseTitle = m.user ? `${m.user}@${m.hostname}: ~` : `${m.hostname}: ~`;
+      applyTitle();
+    })
+    .catch(() => {});
+
+  let ws = null;
+  let reconnectTimer = null;
+  let reconnectDelay = 1000;
+  let exited = false;
+
+  function setConn(ok) { dot.classList.toggle('on', ok); }
+  function hideTermLoading() { const tl = $('term-loading'); if (tl) tl.hidden = true; }
+  function showExit(code) {
+    exitMsg.textContent = code ? `Shell exited (code ${code})` : 'Shell exited';
+    exitOverlay.hidden = false;
+  }
+  function hideExit() { exitOverlay.hidden = true; }
+
+  function sendResize() {
+    if (!ws || ws.readyState !== 1 || !term.cols || !term.rows) return;
+    try { ws.send(JSON.stringify({ type: 'resize', cols: term.cols, rows: term.rows })); } catch {}
+  }
+
+  function fitNow() {
+    if (document.hidden) return;
+    try { fit.fit(); } catch {}
+    sendResize();
+  }
+
+  // Only the device in use should set the shared terminal size.
+  function claimSize() {
+    if (!ws || ws.readyState !== 1 || document.hidden || !document.hasFocus()) return;
+    try { ws.send(JSON.stringify({ type: 'claim' })); } catch {}
+  }
+
+  // Full-screen apps (Claude Code) redraw only when the size really changes, so shrink by one row
+  // and restore after a pause. Same effect as toggling the title bar by hand.
+  let nudgeTimer = null;
+  let stale = false; // another device drove the screen, so what we show may be incomplete
+  function repaint() {
+    if (document.hidden || !ws || ws.readyState !== 1) return;
+    clearTimeout(nudgeTimer);
+    stale = false;
+    claimSize();
+    fitNow();
+    if (term.rows > 3) {
+      try { ws.send(JSON.stringify({ type: 'resize', cols: term.cols, rows: term.rows - 1 })); } catch {}
+    }
+    nudgeTimer = setTimeout(() => {
+      sendResize();
+      try { term.refresh(0, term.rows - 1); } catch {}
+    }, 150);
+  }
+
+  function connect() {
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+    if (ws) {
+      try { ws.onclose = null; ws.onerror = null; ws.close(); } catch {}
+    }
+    exited = false;
+    hideExit();
+    setConn(false);
+    const _label = (TERM_LABEL || baseTitle || TERM_ID || 'Console');
+    ws = new WebSocket(`${proto}//${location.host}/ws/terminal?id=${encodeURIComponent(TERM_ID)}&label=${encodeURIComponent(_label)}&view=page`);
+
+    let resetPending = true;   // first replay replaces what is on screen instead of stacking under it
+    let repaintPending = true;
+    ws.onopen = () => {
+      reconnectDelay = 1000;
+      setConn(true);
+      claimSize();
+      fitNow();
+      [250, 700, 1600].forEach((ms) => setTimeout(() => {
+        if (ws && ws.readyState === 1) fitNow();
+      }, ms));
+      focusTermIfFree();
+    };
+
+    ws.onmessage = (e) => {
+      let m;
+      try { m = JSON.parse(e.data); } catch { return; }
+      if (m.type === 'output') {
+        if (exited) { exited = false; hideExit(); }
+        hideTermLoading();
+        if (m.replay && resetPending) { resetPending = false; term.reset(); }
+        if (m.replay) term._userCopyAt = 0; // history can hold old copies
+        term.write(m.data);
+        if (m.replay) stale = true;
+        if (repaintPending) { repaintPending = false; setTimeout(repaint, 400); }
+      } else if (m.type === 'size') {
+        // Without `follow` this is just the old size from before we connected.
+        try {
+          if (m.follow) stale = true;
+          if (m.follow && m.cols && m.rows && (term.cols !== m.cols || term.rows !== m.rows)) {
+            term.resize(m.cols, m.rows);
+          }
+        } catch {}
+      } else if (m.type === 'exit') {
+        exited = true;
+        setConn(false);
+        hideTermLoading();
+        showExit(m.exitCode);
+      }
+    };
+
+    ws.onclose = (e) => {
+      setConn(false);
+      if (e.code === 1008) { location.href = '/login'; return; }
+      if (exited) return;
+      if (reconnectTimer) return;
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        connect();
+      }, reconnectDelay);
+      reconnectDelay = Math.min(reconnectDelay * 2, 15000);
+    };
+    ws.onerror = () => {};
+  }
+
+  const IS_TOUCH = window.matchMedia('(pointer: coarse)').matches;
+
+  // Keyboard goes to the terminal on open, refresh, tab/window return and back-button restores,
+  // but never steals it from a menu or text box the user is in (phones keep tap-to-type).
+  function focusTermIfFree() {
+    if (IS_TOUCH || document.hidden) return;
+    const a = document.activeElement;
+    const free = !a || a === document.body || a === document.documentElement
+      || a.classList?.contains('xterm-helper-textarea') || a.id === 'btn-max' || a.id === 'zen-exit';
+    if (free) { try { term.focus(); } catch {} }
+  }
+  const refocusSoon = () => setTimeout(focusTermIfFree, 0);
+  // After a load/refresh the browser sometimes moves the keyboard by itself to the first button on
+  // the page (the ☰ launcher or the Back arrow). Send it back unless the user just clicked or pressed a key.
+  let lastUserInput = 0;
+  ['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, () => { lastUserInput = performance.now(); }, true));
+  document.addEventListener('focusin', (e) => {
+    if (IS_TOUCH || exited || performance.now() - lastUserInput < 500) return;
+    if (e.target.matches?.('.shared-workspace-launcher')) setTimeout(() => { try { term.focus(); } catch {} }, 0);
+  });
+  window.addEventListener('focus', refocusSoon);
+  window.addEventListener('pageshow', refocusSoon);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refocusSoon(); });
+
+
+  let wrapSpeechData = null;
+  let _lastBurst = null;
+  term.onData((d) => {
+    const send = (data) => {
+      if (!data) return;
+      if (!wrapSpeechData) {
+        const now = Date.now();
+        const looksLikePaste = data.length > 8 && data.charCodeAt(0) !== 0x1b;
+        if (looksLikePaste && _lastBurst && _lastBurst.data === data && now - _lastBurst.ts < 200) {
+          return;
+        }
+        _lastBurst = { data, ts: now };
+      }
+      if (ws && ws.readyState === 1) {
+        try { ws.send(JSON.stringify({ type: 'input', data })); } catch {}
+      }
+    };
+    if (wrapSpeechData) wrapSpeechData(d, send);
+    else send(d);
+  });
+
+  function writeClipboardText(text) {
+    if (!text) return Promise.resolve(false);
+    if (navigator.clipboard?.writeText) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => copyViaExecCommand(text));
+    }
+    return Promise.resolve(copyViaExecCommand(text));
+  }
+  function copyViaExecCommand(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus({ preventScroll: true });
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      try { term.focus(); } catch {}
+      return !!ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function copySelection() {
+    const sel = term.getSelection();
+    if (!sel) return false;
+    writeClipboardText(sel).catch(() => {});
+    return true;
+  }
+
+  async function pasteFromClipboard() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text) return;
+      if (typeof shouldAcceptTerminalPaste === 'function' && !shouldAcceptTerminalPaste(term, text)) return;
+      if (typeof noteTerminalPaste === 'function') noteTerminalPaste(term, text);
+      term.paste(text);
+    } catch {}
+  }
+
+  function setFontSize(n, save) {
+    n = Math.max(8, Math.min(32, n));
+    term.options.fontSize = n;
+    if (save) { try { localStorage.setItem('term_font_size', String(n)); } catch {} }
+    waitForFonts(n).then(() => fitNow());
+  }
+
+  term.attachCustomKeyEventHandler((e) => {
+    if (e.type !== 'keydown') return true;
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && !e.shiftKey && (e.key === 'v' || e.key === 'V')) { pasteFromClipboard(); return false; }
+    const isCopyChord = mod && e.shiftKey && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC');
+    const isModC = mod && !e.shiftKey && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC');
+    if (isCopyChord || isModC) {
+      // Text selected → copy (never send ^C, so OpenCode/TUI stays alive).
+      // Plain Ctrl+C with no selection → pass through (interrupt), as usual.
+      if (term.getSelection()) { copySelection(); return false; }
+      if (isCopyChord) return false;
+      return true;
+    }
+    if (e.shiftKey && e.key === 'Insert') { pasteFromClipboard(); return false; }
+    if (mod && (e.key === '=' || e.key === '+')) { setFontSize((term.options.fontSize || DEFAULT_FONT) + 1, true); return false; }
+    if (mod && (e.key === '-' || e.key === '_')) { setFontSize((term.options.fontSize || DEFAULT_FONT) - 1, true); return false; }
+    if (mod && e.key === '0') { setFontSize(DEFAULT_FONT, true); return false; }
+    return true;
+  });
+
+  const MOBILE_KEY_SEQ = {
+    'ctrl-c': '\x03',
+    'ctrl-d': '\x04',
+    'ctrl-l': '\x0c',
+    tab: '\t',
+    'shift-tab': '\x1b[Z',
+    esc: '\x1b',
+    up: '\x1b[A',
+    down: '\x1b[B',
+    left: '\x1b[D',
+    right: '\x1b[C',
+    pgup: '\x1b[5~',
+    pgdn: '\x1b[6~',
+    enter: '\r',
+  };
+  $('mobile-keys')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-key]');
+    if (!btn) return;
+    e.preventDefault();
+    setHotkeysOpen(false);
+    const seq = MOBILE_KEY_SEQ[btn.getAttribute('data-key')];
+    if (!seq) return;
+    if (ws && ws.readyState === 1) {
+      try { ws.send(JSON.stringify({ type: 'input', data: seq })); } catch {}
+    }
+  });
+
+  function setHotkeysOpen(open) {
+    $('mk-hotkeys-menu')?.classList.toggle('open', open);
+    $('mk-hotkeys-btn')?.classList.toggle('open', open);
+    $('mk-hotkeys-btn')?.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  $('mk-hotkeys-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setHotkeysOpen(!$('mk-hotkeys-menu').classList.contains('open'));
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.mk-hotkeys-wrap')) setHotkeysOpen(false);
+  });
+
+  const pasteModal = $('paste-modal');
+  const pasteText = $('paste-text');
+  async function openPasteModal() {
+    setHotkeysOpen(false);
+    pasteText.value = '';
+    pasteModal.classList.add('open');
+    try {
+      const t = await navigator.clipboard.readText();
+      if (t) pasteText.value = t;
+    } catch {}
+    pasteText.focus();
+  }
+  function closePasteModal() {
+    pasteModal.classList.remove('open');
+    pasteText.blur();
+    setTimeout(() => { try { term.focus(); } catch {} }, 0);
+  }
+  function sendPasteModal() {
+    const text = pasteText.value;
+    closePasteModal();
+    if (!text) return;
+    term.paste(text);
+    setTimeout(() => {
+      if (ws && ws.readyState === 1) {
+        try { ws.send(JSON.stringify({ type: 'input', data: '\r' })); } catch {}
+      }
+    }, 80);
+  }
+  $('mk-paste-btn')?.addEventListener('click', openPasteModal);
+  $('paste-cancel')?.addEventListener('click', closePasteModal);
+  $('paste-send')?.addEventListener('click', sendPasteModal);
+  pasteText?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendPasteModal(); }
+    if (e.key === 'Escape') closePasteModal();
+  });
+
+  $('btn-max')?.addEventListener('click', () => {
+    document.body.classList.toggle('zen');
+    setTimeout(() => { fitNow(); focusTermIfFree(); }, 50);
+  });
+  $('zen-exit')?.addEventListener('click', () => {
+    document.body.classList.remove('zen');
+    setTimeout(() => { fitNow(); focusTermIfFree(); }, 50);
+  });
+
+  $('btn-restart')?.addEventListener('click', () => connect());
+  $('btn-refresh')?.addEventListener('click', () => {
+    reconnectDelay = 1000;
+    term.reset();
+    connect();
+    focusTermIfFree();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (exited && !exitOverlay.hidden && e.key === 'Enter') { e.preventDefault(); connect(); }
+  });
+
+  let fitTimer = null;
+  function scheduleFit() {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitNow, 80);
+  }
+  try {
+    new ResizeObserver(scheduleFit).observe(termWrap);
+  } catch {}
+  window.addEventListener('resize', scheduleFit);
+  // Coming back to the tab: reconnect at once if the socket died, otherwise redraw.
+  function resume(redraw) {
+    if (document.hidden || exited || !ws) return;
+    if (ws.readyState > 1) { reconnectDelay = 1000; connect(); return; }
+    if (redraw) repaint();
+    else { claimSize(); fitNow(); }
+  }
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    setTimeout(() => resume(Date.now() - hiddenAt > 2000), 60);
+  });
+  window.addEventListener('focus', () => setTimeout(() => resume(stale), 60));
+  window.addEventListener('online', () => resume(true));
+  window.addEventListener('pageshow', (e) => { if (e.persisted) resume(true); });
+
+  function layoutViewport() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    winEl.style.height = `${vv.height}px`;
+    winEl.style.transform = vv.offsetTop ? `translateY(${vv.offsetTop}px)` : '';
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', layoutViewport);
+    window.visualViewport.addEventListener('scroll', layoutViewport);
+    layoutViewport();
+  }
+
+  termWrap.addEventListener('pointerdown', () => {
+    if (exited) return;
+    setTimeout(() => term.focus(), 0);
+  });
+
+  const sessionsMenu = initTerminalSessions({
+    getId: () => TERM_ID,
+    onRenamed: (name) => { TERM_LABEL = name; baseTitle = name; applyTitle(); },
+    onClose: () => focusTermIfFree(),
+    onClosingCurrent: () => { exited = true; if (ws) { ws.onclose = null; ws.onmessage = null; } },
+  });
+
+  // First click asks, second click deletes: deleting ends whatever is running in the session.
+  const delBtn = $('btn-delete');
+  let delTimer = null;
+  const askDelete = (on) => {
+    clearTimeout(delTimer);
+    delBtn.classList.toggle('confirm', on);
+    delBtn.title = on ? 'Click again to delete this session' : 'Delete session';
+    delBtn.setAttribute('aria-label', delBtn.title);
+    if (on) delTimer = setTimeout(() => askDelete(false), 4000);
+  };
+  delBtn.addEventListener('click', () => {
+    const sure = delBtn.classList.contains('confirm');
+    askDelete(!sure);
+    if (sure) sessionsMenu.deleteSession(TERM_ID);
+  });
+
+  // Connecting to a deleted session would create it again, so a remembered one must still exist.
+  async function settleSession() {
+    if (!_qs.get('id')?.trim() && TERM_ID !== 'console') {
+      const live = await fetch('/api/terminals', { signal: AbortSignal.timeout(5000) }).then((r) => r.json()).catch(() => null);
+      if (Array.isArray(live) && !live.some((s) => s.id === TERM_ID)) TERM_ID = 'console';
+      history.replaceState(null, '', `/terminal?id=${encodeURIComponent(TERM_ID)}`); // a refresh stays here
+    }
+    if (TERM_ID !== 'console') { try { localStorage.setItem('dashboard_active_terminal', TERM_ID); } catch {} }
+  }
+
+  Promise.all([waitForFonts(term.options.fontSize), settleSession()]).then(() => {
+    term.open(termWrap);
+    bindTerminalOsc52(term, writeClipboardText);
+    if (typeof bindTerminalSpeechGuards === 'function') {
+      wrapSpeechData = bindTerminalSpeechGuards(term);
+    }
+    fitNow();
+    focusTermIfFree(); // focus as soon as the terminal exists, not only once the server answers
+    connect();
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => setTimeout(fitNow, 50)).catch(() => {});
+  }
+})();
+  </script>
+</body>
+</html>

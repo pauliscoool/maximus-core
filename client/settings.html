@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <title>Dashboard Settings</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="dashboard-settings.css" />
+  <link rel="stylesheet" href="transitions.css" />
+  <link rel="stylesheet" href="theme-picker.css" />
+  <link rel="stylesheet" href="/chat-parts.css" />
+  <style>
+    /* ── Skeleton shimmer: same-size glare placeholders while data loads ── */
+    @keyframes skel-sweep {
+      0% { background-position: -500px 0; }
+      100% { background-position: 500px 0; }
+    }
+    .skel {
+      border-radius: 6px;
+      background: linear-gradient(100deg, #191919 35%, #2c2c2c 50%, #191919 65%);
+      background-size: 1000px 100%;
+      animation: skel-sweep 1.5s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+  </style>
+<link rel="stylesheet" href="/icons/regular/style.css">
+<link rel="stylesheet" href="/shared-nav.css">
+</head>
+<body>
+  <div id="settings-app">
+
+    <header>
+      <h1>Dashboard Settings</h1>
+      <button id="save-btn">Save</button>
+    </header>
+
+    <div id="toast" class="toast hidden">Settings saved</div>
+
+    <main>
+
+      <!-- ── AI Configuration ── -->
+      <section>
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+          AI Model
+        </h2>
+
+        <div class="field">
+          <label>AI connections and memory</label>
+          <button type="button" class="ai-open" id="open-ai">Choose an AI, web search and memory</button>
+          <span class="hint" id="ai-now">Models on this computer, or your own OpenAI, Claude, Gemini and other keys. Pick the model at the top of the AI Chat page.</span>
+        </div>
+
+        <div class="field">
+          <label for="maxTokens">Max response length</label>
+          <div class="slider-row">
+            <input type="range" id="maxTokens" min="512" max="32768" step="512" />
+            <span id="maxTokens-val" class="slider-val">8192</span>
+          </div>
+          <span class="hint">Most tokens per answer. Models that think first need more.</span>
+        </div>
+
+        <div class="field">
+          <label for="historyLimit">Conversation memory</label>
+          <div class="slider-row">
+            <input type="range" id="historyLimit" min="10" max="100" step="5" />
+            <span id="historyLimit-val" class="slider-val">40</span>
+          </div>
+          <span class="hint">How many recent messages the AI sees. Longer chats are summarized first.</span>
+        </div>
+
+      </section>
+
+      <!-- ── System Prompt ── -->
+      <section>
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          System Prompt
+        </h2>
+        <div class="field">
+          <label for="systemPrompt">Personality & instructions</label>
+          <textarea id="systemPrompt" rows="12" placeholder="Tell the AI who it is and how it should behave..."></textarea>
+          <span class="hint">This is sent to the AI before every conversation. Edit it to change the assistant's personality, focus, or knowledge.</span>
+        </div>
+        <button class="secondary-btn" id="reset-prompt-btn">Reset to default</button>
+      </section>
+
+      <!-- ── Identity ── -->
+      <section>
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Identity
+        </h2>
+
+        <div class="field">
+          <label for="userName">Your name</label>
+          <input type="text" id="userName" placeholder="Your name" />
+          <span class="hint">Used in greetings and the system prompt</span>
+        </div>
+
+        <div class="field">
+          <label for="greetingMessage">Greeting message</label>
+          <input type="text" id="greetingMessage" placeholder="Good to see you" />
+          <span class="hint">Shown when you open the app</span>
+        </div>
+
+        <div class="field">
+          <label for="assistantName">Assistant name</label>
+          <input type="text" id="assistantName" placeholder="Maximus AI" />
+        </div>
+
+        <div class="field">
+          <label for="assistantAvatar">Avatar letter</label>
+          <input type="text" id="assistantAvatar" maxlength="2" placeholder="M" style="max-width:80px" />
+          <span class="hint">Single letter shown in the chat header</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Assistant subscription</h2>
+        <p class="hint" id="licenseStatusText"><span class="skel" style="display:inline-block;height:12px;width:220px;vertical-align:middle;"></span></p>
+        <div class="field">
+          <label for="licenseKey">License key</label>
+          <input type="text" id="licenseKey" placeholder="Paste license key" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="licenseEmail">Account email (optional)</label>
+          <input type="email" id="licenseEmail" placeholder="you@example.com" />
+        </div>
+        <button type="button" id="licenseSaveBtn" class="btn-primary">Save license</button>
+        <button type="button" id="licenseClearBtn" class="btn-secondary">Clear</button>
+        <span class="hint">Without a subscription, terminals and stats stay available. Assistant AI chat is locked.</span>
+      </section>
+
+      <!-- ── Appearance ── -->
+      <section id="appearance" data-tab="dashboard">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          Appearance
+        </h2>
+
+        <div class="field">
+          <label>Language</label>
+          <div id="language"></div>
+        </div>
+
+        <div id="theme-picker"></div>
+
+      </section>
+
+      <section>
+        <h2>Chat look</h2>
+
+        <div class="field">
+          <label for="accentColor">Chat accent color</label>
+          <div class="color-row">
+            <input type="color" id="accentColor" value="#7c6af7" />
+            <input type="text" id="accentColorHex" placeholder="#7c6af7" maxlength="7" />
+          </div>
+          <div class="color-presets">
+            <button class="preset-color" data-color="#7c6af7" style="background:#7c6af7" title="Purple"></button>
+            <button class="preset-color" data-color="#3b82f6" style="background:#3b82f6" title="Blue"></button>
+            <button class="preset-color" data-color="#10b981" style="background:#10b981" title="Green"></button>
+            <button class="preset-color" data-color="#f59e0b" style="background:#f59e0b" title="Amber"></button>
+            <button class="preset-color" data-color="#ef4444" style="background:#ef4444" title="Red"></button>
+            <button class="preset-color" data-color="#ec4899" style="background:#ec4899" title="Pink"></button>
+            <button class="preset-color" data-color="#06b6d4" style="background:#06b6d4" title="Cyan"></button>
+          </div>
+          <span class="hint">Changes highlights and message bubbles in chat</span>
+        </div>
+
+        <div class="field">
+          <label for="fontSize">Chat text size</label>
+          <div class="slider-row">
+            <input type="range" id="fontSize" min="13" max="19" step="1" />
+            <span id="fontSize-val" class="slider-val">15px</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bubbleRadius">Chat bubble roundness</label>
+          <div class="slider-row">
+            <input type="range" id="bubbleRadius" min="4" max="28" step="2" />
+            <span id="bubbleRadius-val" class="slider-val">18px</span>
+          </div>
+        </div>
+
+        <div class="preview-bubble" id="preview-bubble">
+          This is a preview of how assistant messages will look with your settings applied.
+        </div>
+      </section>
+
+      <!-- ── Morning Briefing ── -->
+      <section>
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.78" y2="4.22"/></svg>
+          Morning Briefing
+        </h2>
+
+        <div class="field toggle-field">
+          <div>
+            <label>Enable daily briefing</label>
+            <span class="hint">Auto-generates a briefing at the scheduled time</span>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="briefingEnabled" />
+            <span class="track"></span>
+          </label>
+        </div>
+
+        <div class="field" id="briefing-time-field">
+          <label>Briefing time</label>
+          <input type="time" id="briefingTimePicker" value="07:00" />
+          <span class="hint">What time to generate the morning briefing each day</span>
+        </div>
+
+        <div class="field">
+          <label for="bibleTranslation">Bible translation</label>
+          <select id="bibleTranslation">
+            <option value="de4e12af7f28f599-02">KJV — King James Version</option>
+            <option value="06125adad2d5898a-01">ESV — English Standard Version</option>
+          </select>
+          <span class="hint">Translation used for the daily verse in the briefing</span>
+        </div>
+      </section>
+
+      <section id="private-access" data-tab="system">
+        <h2>Private access</h2>
+        <div class="field">
+          <span class="hint">The dashboard opens on this computer, and on your own devices through Tailscale. Always over https, never for anyone else.</span>
+          <div id="private-access-steps"></div>
+        </div>
+      </section>
+
+      <section id="tour" data-tab="dashboard">
+        <h2>Tour</h2>
+        <div class="field">
+          <span class="hint">A one-minute look at the menu, search, terminal and shortcuts.</span>
+          <a class="secondary-btn" href="/dashboard?welcome=tour">Show me around</a>
+        </div>
+      </section>
+
+      <section id="updates" data-tab="system">
+        <h2>Updates</h2>
+        <div class="field">
+          <label for="updateHours">Check GitHub for updates</label>
+          <select id="updateHours" disabled></select>
+          <span class="hint">Saved as soon as you pick it. <a href="/updates">Check now</a>.</span>
+        </div>
+      </section>
+
+      <!-- ── Danger zone ── -->
+      <section class="danger-section" data-tab="system">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Danger Zone
+        </h2>
+        <div class="danger-actions">
+          <div class="danger-item">
+            <div>
+              <strong>Clear all conversations</strong>
+              <p>Permanently deletes all saved chat history from your browser.</p>
+            </div>
+            <button class="danger-btn" id="clear-all-convos-btn">Clear all</button>
+          </div>
+          <div class="danger-item">
+            <div>
+              <strong>Disconnect Google account</strong>
+              <p>Removes saved Google tokens from the server.</p>
+            </div>
+            <button class="danger-btn" id="disconnect-google-btn">Disconnect</button>
+          </div>
+          <div class="danger-item">
+            <div>
+              <strong>Reset all settings</strong>
+              <p>Restores all settings to factory defaults.</p>
+            </div>
+            <button class="danger-btn" id="reset-settings-btn">Reset</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="/private-access.js"></script>
+  <script>PrivateAccess.mount(document.getElementById('private-access-steps'));</script>
+  <script src="theme-picker.js"></script>
+  <script>MaximusLanguage.mount(document.getElementById('language'));</script>
+  <script>MaximusThemePicker.mount(document.getElementById('theme-picker'));</script>
+  <script src="/ai-connect.js"></script>
+  <script src="settings.js"></script>
+  <script src="dashboard-settings.js"></script>
+  <script src="transitions.js"></script>
+<link rel="stylesheet" href="/shared-sidebar.css">
+<script defer src="/shared-sidebar.js"></script>
+</body>
+</html>

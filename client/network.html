@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Network — Maximus</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/transitions.css" />
+  <link rel="stylesheet" href="/icons/regular/style.css" />
+  <style>
+    :root {
+      --bg: #000; --surface: #0d0d0d; --surface2: #141414; --surface3: #1e1e1e;
+      --border: rgba(255,255,255,0.08); --accent: #e5e5e5; --accent2: #a0a0a0;
+      --green: #22c55e; --yellow: #eab308; --red: #ef4444;
+      --gradient: linear-gradient(135deg, #ffffff, #a0a0a0);
+      --text: #fff; --muted: rgba(255,255,255,0.5); --subtle: rgba(255,255,255,0.25);
+      --radius: 12px; --ease: cubic-bezier(0.22,1,0.36,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px; -webkit-font-smoothing: antialiased; overflow: hidden; }
+    @keyframes pageSlideIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pageSlideOut {
+      from { opacity: 1; transform: translateY(0); }
+      to   { opacity: 0; transform: translateY(-12px); }
+    }
+    
+
+    #aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    #aurora::before, #aurora::after { content: ''; position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.055; }
+    #aurora::before { width: 600px; height: 600px; background: radial-gradient(circle, #888888, transparent 70%); top: -200px; left: -100px; }
+    #aurora::after  { width: 500px; height: 500px; background: radial-gradient(circle, #aaaaaa, transparent 70%); bottom: -150px; right: -100px; animation-delay: -9s; animation-direction: alternate-reverse; }
+    @keyframes auroraDrift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(60px,40px) scale(1.15); } }
+
+    #layout { display: flex; height: 100dvh; overflow: hidden; position: relative; z-index: 1; }
+    #nav-sidebar { width: 220px; min-width: 220px; background: rgba(13,13,13,0.85); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; transition: width 0.28s var(--ease), min-width 0.28s var(--ease), border-color 0.28s var(--ease); z-index: 20;  overflow: hidden; }
+    #nav-sidebar.collapsed { width: 0; min-width: 0; border-right-color: transparent; }
+    #nav-overlay { display: none; }
+    .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 18px 16px 12px; flex-shrink: 0; cursor: pointer; user-select: none; }
+    .logo-text { font-weight: 600; font-size: 14px; white-space: nowrap; }
+    .nav-section-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--subtle); padding: 14px 14px 4px; white-space: nowrap; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; margin: 1px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); transition: background 0.15s, color 0.15s; border: none; background: none; width: calc(100% - 16px); text-align: left; text-decoration: none; white-space: nowrap; }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); text-decoration: none; }
+    .nav-item.active { background: rgba(229,229,229,0.12); color: var(--text); }
+    .nav-item svg { flex-shrink: 0; opacity: 0.7; }
+    .nav-item i.ph { font-size: 16px; line-height: 1; opacity: 0.7; flex-shrink: 0; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; }
+    .nav-item.active i.ph { opacity: 1; }
+    .nav-item img.nav-mark { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; object-fit: contain; }
+    .nav-item.active img.nav-mark { opacity: 1; }
+
+    .nav-item.active svg { opacity: 1; }
+
+    #content { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+    #header { height: 52px; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.5);  flex-shrink: 0; gap: 10px; z-index: 10; }
+    #sidebar-toggle { width: 34px; height: 34px; border-radius: 8px; border: none; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.15s, background 0.15s; flex-shrink: 0; }
+    #sidebar-toggle:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+    #sidebar-toggle i.ph { font-size: 18px; line-height: 1; }
+    #header h1 { font-size: 15px; font-weight: 600; flex: 1; }
+    .header-right { display: flex; gap: 8px; align-items: center; }
+    .tb-btn { display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--muted); font-size: 12px; cursor: pointer; transition: background 0.15s, color 0.15s; font-family: inherit; white-space: nowrap; }
+    .tb-btn:hover { background: rgba(255,255,255,0.09); color: var(--text); }
+    #conn-count { font-size: 12px; color: var(--subtle); background: rgba(255,255,255,0.06); padding: 3px 10px; border-radius: 999px; }
+
+    #main-area { flex: 1; overflow: auto; padding: 16px; min-height: 0; display: grid; gap: 14px; align-content: start; grid-template-columns: repeat(12, minmax(0,1fr)); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; min-width: 0; grid-column: span 12; }
+    .card h2 { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .card h2 .sub { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--subtle); }
+    @media (min-width: 1100px) { #c-traffic { grid-column: span 7; } #c-ts { grid-column: span 5; } #c-conn { grid-column: span 7; } #c-listen { grid-column: span 5; } }
+
+    .ifaces { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .iface { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .iface-top { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+    .iface-name { font-weight: 600; font-size: 13px; }
+    .iface-ip { font: 11px ui-monospace, Menlo, monospace; color: var(--subtle); margin-left: auto; }
+    .rates { display: flex; gap: 18px; margin-bottom: 6px; }
+    .rate b { display: block; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .rate span { font-size: 11px; color: var(--subtle); }
+    .rate.dn b { color: #86efac; } .rate.up b { color: #93c5fd; }
+    .spark { width: 100%; height: 44px; display: block; }
+    .spark path { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+    .totals { font-size: 11px; color: var(--subtle); margin-top: 6px; }
+
+    .list { display: flex; flex-direction: column; }
+    .row { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid rgba(255,255,255,0.04); min-width: 0; }
+    .row:last-child { border-bottom: none; }
+    .row .main { flex: 1; min-width: 0; }
+    .row .t { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row .d { font: 11px ui-monospace, Menlo, monospace; color: var(--subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row .r { font: 12px ui-monospace, Menlo, monospace; color: var(--muted); flex-shrink: 0; text-align: right; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--subtle); flex-shrink: 0; }
+    .dot.on { background: var(--green); }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--surface3); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+    .scroll { max-height: 360px; overflow: auto; overscroll-behavior: contain; }
+    .empty { color: var(--subtle); padding: 14px 2px; font-size: 13px; }
+    .err { display: none; margin: 0 0 4px; padding: 10px 14px; border-radius: 10px; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; font-size: 13px; grid-column: 1 / -1; align-items: center; gap: 10px; }
+    .err.visible { display: flex; }
+    .err button { margin-left: auto; }
+    .skel-block { height: 70px; }
+    #status-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); padding: 4px 10px; border-radius: 999px; background: var(--surface3); border: 1px solid var(--border); white-space: nowrap; }
+    #status-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--subtle); }
+    #status-pill.live i { background: var(--green); } #status-pill.bad i { background: var(--red); }
+    @media (max-width: 640px) { #main-area { padding: 12px; gap: 12px; } .tb-btn .lbl { display: none; } .tb-btn { width: 38px; height: 38px; padding: 0; justify-content: center; } }
+
+    #nav-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 250; display: none; }
+    #nav-overlay.visible { display: block; }
+
+    @media (max-width: 900px) {
+      #nav-sidebar { position: fixed; left: 0; top: 0; height: 100dvh; transform: translateX(-100%); transition: transform 0.28s var(--ease); z-index: 300; width: 260px; min-width: 260px; }
+      #nav-sidebar.collapsed { width: 260px; min-width: 260px; border-right-color: var(--border); }
+      #nav-sidebar.mobile-open { transform: translateX(0); }
+    }
+    /* ── Skeleton shimmer: same-size glare placeholders while data loads ── */
+    @keyframes skel-sweep {
+      0% { background-position: -500px 0; }
+      100% { background-position: 500px 0; }
+    }
+    .skel {
+      border-radius: 6px;
+      background: linear-gradient(100deg, #191919 35%, #2c2c2c 50%, #191919 65%);
+      background-size: 1000px 100%;
+      animation: skel-sweep 1.5s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+  </style>
+
+<link rel="stylesheet" href="/shared-nav.css?v=2"><link rel="stylesheet" href="/shared-sidebar.css?v=7">
+<script defer src="/shared-sidebar.js?v=10"></script>
+</head>
+<body>
+<div id="aurora"></div>
+<div id="layout">
+  <nav id="nav-sidebar">
+    <div class="sidebar-logo">
+      <img src="/icon-512.png" alt="Maximus Core" style="height:28px;width:28px;border-radius:8px;object-fit:cover;display:block;flex-shrink:0;">
+      <span class="logo-text">Maximus Core</span>
+    </div>
+    <div class="nav-section-label">Main</div>
+
+    <a href="/chat" class="nav-item">
+      <i class="ph ph-chat" aria-hidden="true"></i>
+      AI Chat
+    </a>
+    <a href="/dashboard" class="nav-item">
+      <i class="ph ph-squares-four" aria-hidden="true"></i>
+      Dashboard
+    </a>
+    <a href="/cursor-agents" class="nav-item">
+      <img class="nav-mark" src="/lib/model-icons/cursor-app.svg" alt="" width="16" height="16" />
+      Max Agents
+    </a>
+    <a href="/network" class="nav-item active">
+      <i class="ph ph-network" aria-hidden="true"></i>
+      Network
+    </a>
+    <a href="/files" class="nav-item">
+      <i class="ph ph-folder-simple" aria-hidden="true"></i>
+      Files
+    </a>
+    <div class="nav-section-label">System</div>
+    <a href="/logs" class="nav-item">
+      <i class="ph ph-scroll" aria-hidden="true"></i>
+      Logs
+    </a>
+    <a href="/settings" class="nav-item">
+      <i class="ph ph-gear" aria-hidden="true"></i>
+      Settings
+    </a>
+  </nav>
+
+  <div id="content">
+    <div id="header">
+      <button id="sidebar-toggle" title="Toggle sidebar">
+        <i class="ph ph-list" aria-hidden="true"></i>
+      </button>
+      <h1>Network</h1>
+      <div class="header-right">
+        <span id="status-pill"><i></i><span id="status-label">Connecting…</span></span>
+        <button class="tb-btn" id="refresh-btn" title="Refresh now">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span class="lbl">Refresh</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="main-area">
+      <div class="err" id="err"><span id="err-text"></span><button class="tb-btn" id="err-btn">Try again</button></div>
+      <section class="card" id="c-traffic"><h2>Traffic <span class="sub" id="traffic-sub"></span></h2><div class="ifaces" id="ifaces"><div class="skel skel-block"></div></div></section>
+      <section class="card" id="c-ts"><h2>Tailscale <span class="sub" id="ts-sub"></span></h2><div class="list scroll" id="ts-list"><div class="skel skel-block"></div></div></section>
+      <section class="card" id="c-conn"><h2>Active connections <span class="sub" id="conn-sub"></span></h2><div class="list scroll" id="conn-list"><div class="skel skel-block"></div></div></section>
+      <section class="card" id="c-listen"><h2>Listening ports <span class="sub" id="listen-sub"></span></h2><div class="list scroll" id="listen-list"><div class="skel skel-block"></div></div></section>
+    </div>
+  </div>
+</div>
+
+<div id="nav-overlay"></div>
+
+<script>
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+const navSidebar = document.getElementById('nav-sidebar');
+const navOverlay = document.getElementById('nav-overlay');
+function isMobileNav() { return window.innerWidth <= 900; }
+function setNavCollapsed(collapsed) {
+  navSidebar.classList.toggle('collapsed', !!collapsed);
+  try { localStorage.setItem('maximus_nav_collapsed', collapsed ? '1' : '0'); } catch {}
+}
+function toggleNav() {
+  if (isMobileNav()) {
+    navSidebar.classList.toggle('mobile-open');
+    navOverlay.classList.toggle('visible');
+    return;
+  }
+  setNavCollapsed(!navSidebar.classList.contains('collapsed'));
+}
+document.getElementById('sidebar-toggle').addEventListener('click', toggleNav);
+document.querySelector('.sidebar-logo')?.addEventListener('click', () => {
+  if (!isMobileNav()) setNavCollapsed(true);
+});
+if (!isMobileNav()) {
+  try { if (localStorage.getItem('maximus_nav_collapsed') === '1') navSidebar.classList.add('collapsed'); } catch {}
+}
+navOverlay.addEventListener('click', () => {
+  navSidebar.classList.remove('mobile-open');
+  navOverlay.classList.remove('visible');
+});
+
+const $ = id => document.getElementById(id);
+const HIST = 40;
+const prev = {};            // name -> {rx, tx, t}
+const hist = {};            // name -> {rx:[], tx:[]}
+let timer = null, failures = 0;
+
+function bytes(n) { const u = ['B','KB','MB','GB','TB']; let i = 0; n = Number(n) || 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return n.toFixed(n >= 100 || i === 0 ? 0 : 1) + ' ' + u[i]; }
+const rate = n => bytes(n) + '/s';
+function spark(vals, color, max) {
+  const w = 100, h = 40; if (vals.length < 2) return '';
+  const pts = vals.map((v, i) => `${(i / (HIST - 1) * w).toFixed(1)},${(h - 2 - (v / max) * (h - 4)).toFixed(1)}`);
+  return `<path d="M${pts.join(' L')}" stroke="${color}"/>`;
+}
+function renderIfaces(list, now) {
+  const el = $('ifaces');
+  const keep = list.filter(i => i.rx + i.tx > 0 || i.ip);
+  if (!keep.length) { el.innerHTML = '<div class="empty">No active interfaces</div>'; return; }
+  el.innerHTML = keep.map(i => {
+    const p = prev[i.name]; let dn = 0, up = 0;
+    if (p && now > p.t) { dn = Math.max(0, (i.rx - p.rx) / ((now - p.t) / 1000)); up = Math.max(0, (i.tx - p.tx) / ((now - p.t) / 1000)); }
+    prev[i.name] = { rx: i.rx, tx: i.tx, t: now };
+    const h = hist[i.name] || (hist[i.name] = { rx: [], tx: [] });
+    h.rx.push(dn); h.tx.push(up); if (h.rx.length > HIST) { h.rx.shift(); h.tx.shift(); }
+    const max = Math.max(1024, ...h.rx, ...h.tx);
+    return `<div class="iface"><div class="iface-top"><span class="iface-name">${esc(i.name)}</span><span class="iface-ip">${esc(i.ip || '')}</span></div>
+      <div class="rates"><div class="rate dn"><b>${rate(dn)}</b><span data-word="Download speed">Download</span></div><div class="rate up"><b>${rate(up)}</b><span data-word="Upload speed">Upload</span></div></div>
+      <svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none">${spark(h.rx, '#86efac', max)}${spark(h.tx, '#93c5fd', max)}</svg>
+      <div class="totals">Total ↓ ${bytes(i.rx)} · ↑ ${bytes(i.tx)}</div></div>`;
+  }).join('');
+}
+function renderTs(ts) {
+  if (!ts) { $('ts-sub').textContent = ''; $('ts-list').innerHTML = '<div class="empty">Tailscale is not running</div>'; return; }
+  const all = [{ ...ts.self, self: true }, ...ts.peers];
+  $('ts-sub').textContent = `${all.filter(p => p.online).length} / ${all.length} online`;
+  $('ts-list').innerHTML = all.map(p => `<div class="row"><span class="dot ${p.online ? 'on' : ''}"></span><div class="main"><div class="t">${esc(p.name)}${p.self ? ' <span class="tag">this server</span>' : ''}${p.exit ? ' <span class="tag">exit node</span>' : ''}</div><div class="d">${esc(p.ip)}${p.os ? ' · ' + esc(p.os) : ''}</div></div></div>`).join('');
+}
+function renderConns(conns) {
+  $('conn-sub').textContent = conns.length + ' active';
+  if (!conns.length) { $('conn-list').innerHTML = '<div class="empty">No established connections</div>'; return; }
+  const loc = ip => /^(127\.|::1|192\.168\.|10\.|100\.)/.test(ip);
+  const rows = conns.slice().sort((a, b) => loc(a.remoteIP) - loc(b.remoteIP)).slice(0, 200);
+  $('conn-list').innerHTML = rows.map(c => `<div class="row"><div class="main"><div class="t">${esc(c.remoteIP)}<span style="color:var(--subtle)">:${esc(c.remotePort)}</span></div><div class="d">${c.proc ? esc(c.proc) + ' · ' : ''}local port ${esc(c.localPort)}</div></div></div>`).join('');
+}
+function renderListen(list) {
+  $('listen-sub').textContent = list.length + ' ports';
+  if (!list.length) { $('listen-list').innerHTML = '<div class="empty">Nothing listening</div>'; return; }
+  const seen = new Set();
+  const rows = list.filter(l => { const k = l.port + l.proc; if (seen.has(k)) return false; seen.add(k); return true; });
+  $('listen-list').innerHTML = rows.map(l => {
+    const pub = l.addr === '0.0.0.0' || l.addr === '*' || l.addr === '::';
+    return `<div class="row"><div class="main"><div class="t">${esc(l.proc || 'unknown')}</div><div class="d">${esc(l.addr)}</div></div><span class="tag">${pub ? 'all interfaces' : 'this computer'}</span><span class="r">${l.port}</span></div>`;
+  }).join('');
+}
+
+function setStatus(kind, text) { $('status-pill').className = kind; $('status-label').textContent = text; }
+function showErr(msg) { $('err-text').textContent = msg; $('err').classList.add('visible'); }
+
+async function load() {
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 10000);
+  try {
+    const r = await fetch('/api/network/overview', { credentials: 'same-origin', cache: 'no-store', signal: ctl.signal });
+    if (r.status === 401) { showErr('Your session expired. Sign in again to see the network.'); $('err-btn').textContent = 'Sign in'; $('err-btn').onclick = () => { location.href = '/login'; }; setStatus('bad', 'Signed out'); return; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    failures = 0; $('err').classList.remove('visible');
+    renderIfaces(d.interfaces || [], d.now); renderTs(d.tailscale); renderConns(d.connections || []); renderListen(d.listening || []);
+    setStatus('live', 'Live');
+  } catch (e) {
+    failures++;
+    setStatus('bad', 'Offline');
+    if (failures >= 2) { showErr(e.name === 'AbortError' ? 'The server took too long to answer.' : 'Could not reach the server.'); $('err-btn').textContent = 'Try again'; $('err-btn').onclick = load; }
+  } finally { clearTimeout(to); }
+}
+function start() { stop(); load(); timer = setInterval(load, 3000); }
+function stop() { if (timer) { clearInterval(timer); timer = null; } }
+$('refresh-btn').addEventListener('click', load);
+document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
+start();
+</script>
+</body>
+</html>

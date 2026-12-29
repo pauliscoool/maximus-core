@@ -1,0 +1,43 @@
+{
+  "id": "/cursor-agents",
+  "name": "Max Agents",
+  "short_name": "Max Agents",
+  "description": "Talk to Max Agents from your phone — send, stop, and get a ping when a run finishes.",
+  "start_url": "/cursor-agents.html?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "any",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["productivity", "developer"],
+  "icons": [
+    {
+      "src": "/cursor-agents-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/cursor-agents-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/cursor-agents-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/cursor-agents-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "prefer_related_applications": false
+}

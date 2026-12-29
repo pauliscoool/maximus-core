@@ -1,0 +1,77 @@
+{
+  "name": "maximus-core",
+  "version": "1.3.111",
+  "description": "Maximus Core — Windows Client Setup (a Maximus Dev product)",
+  "main": "main.js",
+  "author": "Maximus Dev",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "pack:win": "electron-builder --win nsis --x64 --publish never"
+  },
+  "build": {
+    "appId": "dev.maximus.core",
+    "productName": "Maximus Core",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "first-run.html",
+      "toolbar.html",
+      "manage-systems.html",
+      "systems-menu.html",
+      "assets/**/*",
+      "config.example.json",
+      "VERSION.txt"
+    ],
+    "extraResources": [
+      {
+        "from": "config.example.json",
+        "to": "config.example.json"
+      },
+      {
+        "from": "VERSION.txt",
+        "to": "VERSION.txt"
+      },
+      {
+        "from": "packaging/Install-MaximusDevDashboard.ps1",
+        "to": "Install-MaximusDevDashboard.ps1"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "Maximus-Client-Setup-${version}.${ext}",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Maximus Core",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Maximus-Client-Setup-${version}.${ext}",
+      "runAfterFinish": true
+    },
+    "asar": true
+  },
+  "devDependencies": {
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "dependencies": {
+    "extract-zip": "^2.0.1"
+  }
+}

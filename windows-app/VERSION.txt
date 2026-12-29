@@ -1,0 +1,6 @@
+Maximus Core CLIENT — v1.3.111
+============================
+
+Maximus Core for Windows (a Maximus Dev product)
+- Switch between your systems from the top bar
+- Rebuild date: 2026-09-04

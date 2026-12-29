@@ -1,0 +1,84 @@
+{
+  "version": 2,
+  "activeProjectId": "a0ab4b896aac4419",
+  "projects": [
+    {
+      "project": {
+        "id": "a0ab4b896aac4419",
+        "name": "Maximus Dev",
+        "url": "https://maximus.dev",
+        "hostname": "maximus.dev",
+        "faviconUrl": "/api/boost/favicon?url=https%3A%2F%2Fmaximus.dev",
+        "productDescription": "Maximus Dev is a split-screen AI workspace where developers type what they want and watch a live preview build beside the chat. Multi-model routing, team rooms, desktop remote control, and a home-server dashboard in one product.",
+        "brandVoice": "Direct, technical, founder-honest. No fluff. Speak to solo builders and small teams who want leverage without agency bloat. Prefer concrete product claims over buzzwords.",
+        "strategy": "",
+        "competitors": [],
+        "onboarded": false,
+        "createdAt": "2026-09-04T03:14:48.172Z",
+        "lastOpenedAt": "2026-09-04T03:14:48.172Z",
+        "onboardedAt": null
+      },
+      "terminal": [],
+      "feed": [],
+      "analytics": {
+        "seo": {
+          "score": null,
+          "issues": [],
+          "keywords": [],
+          "audited": false
+        },
+        "geo": {
+          "score": null,
+          "platforms": [],
+          "recommendations": [],
+          "note": "GEO visibility is checked during onboarding research.",
+          "probedAt": null
+        },
+        "technical": {
+          "lcp": null,
+          "cls": null,
+          "inp": null,
+          "ttfbMs": null,
+          "pageKb": null,
+          "https": null,
+          "notes": [
+            "Lab metrics not measured yet — real audit data appears after research runs."
+          ]
+        },
+        "traffic": {
+          "connected": false,
+          "note": "Connect Google Analytics 4 + Search Console when ready"
+        },
+        "digest": {
+          "score": null,
+          "headline": "",
+          "wins": [],
+          "next": [],
+          "updatedAt": null
+        }
+      },
+      "chat": [],
+      "outreach": {
+        "autoSend": false,
+        "account": null,
+        "queue": [],
+        "log": []
+      },
+      "schedule": {
+        "enabled": false,
+        "hourUtc": 14,
+        "lastRunAt": null,
+        "nextRunAt": null
+      },
+      "calendar": [],
+      "writingInstructions": {
+        "reddit": "Helpful community member. Answer first. Mention the product only if natural. No hype.",
+        "x": "Short builder posts. No engagement bait.",
+        "linkedin": "Founder voice. Specific stories, no corporate speak.",
+        "articles": "Practical depth for people comparing tools in this category.",
+        "prioritySubreddits": [],
+        "searchKeywords": []
+      }
+    }
+  ]
+}

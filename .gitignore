@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Secrets / runtime state
+.env
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+tokens.json
+*.log
+
+# Build outputs
+dist/
+.payload/
+.install-stage/
+.release-stage/
+.cache/
+desktop-updates/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Local runtime data
+scripts/release-scrub.local
+
+# Written by the installer: keeps AI agents away from the updater
+.claude/
+.cursor/
+opencode.json
+guard-backup/
+
+# Update now button: downloads, status and log
+.update/
+
+# Installer
+runtime/
+setup-code.txt
+server.pid
+.env.tmp
+settings.json
+metrics-history.json
+.thumbcache/
+maximus-license.json*

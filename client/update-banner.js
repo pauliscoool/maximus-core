@@ -1,6 +1,7 @@
 // The one "Update available" banner, on every page (loaded by shared-sidebar.js). No close button on purpose: it stays
 // until the update is in. Two cases: GitHub has a newer Maximus Core (install it, wait through the restart, reload), or
 // this page is older than the files on this computer, for example updated from another device (load the new files).
+// The Updates page says it all at the top (update-panel.js), so there it only passes the news on.
 (function () {
   if (window.top !== window || window.__maximusUpdateBanner) return;
   window.__maximusUpdateBanner = true;
@@ -9,6 +10,8 @@
   let polling = false;
   let loaded; // build of the client files this page was opened with
   let stale = false;
+  const onUpdates = /^\/updates(\.html)?\/?$/.test(location.pathname);
+  const tell = (detail) => document.dispatchEvent(new CustomEvent('maximus-update-state', { detail }));
   const el = (id) => bar.shadowRoot.getElementById(id);
 
   function build() {
@@ -43,6 +46,7 @@
   }
 
   function show({ title, sub, percent = null, button = null }) {
+    if (onUpdates) { tell({ title, sub, percent, button }); return; }
     build();
     el('title').textContent = title;
     el('sub').textContent = sub;
@@ -140,9 +144,10 @@
     }
     if (document.documentElement.dataset.lacks) return; // new versions are for the owner to install
     try {
-      const { behindBy } = await json('/api/app-updates');
+      const status = await json('/api/app-updates'), { behindBy } = status;
       const install = await json('/api/app-updates/install');
       if (install.state === 'running') { follow(); return; }
+      if (onUpdates && !(behindBy && install.state === 'failed')) { tell({ status }); return; }
       if (!behindBy) { if (bar) { bar.remove(); bar = null; } return; }
       if (install.state === 'failed') { failed(install.error); return; }
       show({ title: 'Update available', sub: `${behindBy} newer change${behindBy === 1 ? ' is' : 's are'} ready. It takes a minute or two and keeps your data.`, button: 'Update now' });

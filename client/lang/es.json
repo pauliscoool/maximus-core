@@ -1348,7 +1348,7 @@
 "This conversation": "Esta conversación",
 "This copy": "Esta copia",
 "This copy doesn't know which version it is. Download it again from GitHub.": "Esta copia no sabe qué versión es. Descárgala de nuevo desde GitHub.",
-"This copy has changes of its own, so it can't be compared with GitHub.": "Esta copia tiene cambios propios, así que no se puede comparar con GitHub.",
+"GitHub doesn't know the version of this copy. Run the install line from the README once: it brings this copy up to date and keeps your account, settings and data.": "GitHub no conoce la versión de esta copia. Ejecuta una vez la línea de instalación del README: pone esta copia al día y conserva tu cuenta, tus ajustes y tus datos.",
 "This copy has commits of its own, so it can't update by itself. Merge the main branch by hand.": "Esta copia tiene sus propios commits, así que no puede actualizarse sola. Fusiona la rama principal a mano.",
 "This dashboard already has an owner. Sign in instead.": "Este panel ya tiene propietario. Inicia sesión.",
 "This desktop app will show Windows toasts while it is open or in the tray.": "Esta app de escritorio mostrará avisos de Windows mientras esté abierta o en la bandeja.",

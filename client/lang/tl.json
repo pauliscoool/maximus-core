@@ -1233,7 +1233,7 @@
 "This conversation": "Ang usapang ito",
 "This copy": "Ang kopyang ito",
 "This copy doesn't know which version it is. Download it again from GitHub.": "Hindi alam ng kopyang ito ang bersyon niya. I-download ulit mula sa GitHub.",
-"This copy has changes of its own, so it can't be compared with GitHub.": "May sariling pagbabago ang kopyang ito, kaya hindi ito maikumpara sa GitHub.",
+"GitHub doesn't know the version of this copy. Run the install line from the README once: it brings this copy up to date and keeps your account, settings and data.": "Hindi kilala ng GitHub ang bersyon ng kopyang ito. Patakbuhin nang isang beses ang install line mula sa README: ina-update nito ang kopyang ito at pinapanatili ang iyong account, settings at data.",
 "This copy has commits of its own, so it can't update by itself. Merge the main branch by hand.": "May sariling commit ang kopyang ito, kaya hindi ito makapag-update nang kusa. Mano-manong i-merge ang main branch.",
 "This dashboard already has an owner. Sign in instead.": "May may-ari na ang dashboard na ito. Mag-sign in na lang.",
 "This desktop app will show Windows toasts while it is open or in the tray.": "Magpapakita ng Windows toast ang desktop app na ito habang bukas o nasa tray.",

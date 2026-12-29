@@ -1383,7 +1383,7 @@
 "This conversation": "Этот чат",
 "This copy": "Эта копия",
 "This copy doesn't know which version it is. Download it again from GitHub.": "Версия этой копии неизвестна. Скачайте её заново с GitHub.",
-"This copy has changes of its own, so it can't be compared with GitHub.": "В этой копии есть свои изменения, поэтому её нельзя сравнить с GitHub.",
+"GitHub doesn't know the version of this copy. Run the install line from the README once: it brings this copy up to date and keeps your account, settings and data.": "GitHub не знает версию этой копии. Один раз выполните строку установки из README: она обновит эту копию и сохранит ваш аккаунт, настройки и данные.",
 "This copy has commits of its own, so it can't update by itself. Merge the main branch by hand.": "В этой копии есть свои коммиты, поэтому она не может обновиться сама. Слейте основную ветку вручную.",
 "This dashboard already has an owner. Sign in instead.": "У этой панели уже есть владелец. Просто войдите.",
 "This desktop app will show Windows toasts while it is open or in the tray.": "Приложение будет показывать уведомления Windows, пока оно открыто или свёрнуто в трей.",

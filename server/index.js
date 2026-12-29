@@ -582,13 +582,13 @@ const staticOpts = {
       res.setHeader('Cache-Control', 'no-cache');
       return;
     }
-    // JS/CSS: allow brief browser cache; SW does stale-while-revalidate / network-first
-    if (p.endsWith('.js') || p.endsWith('.css')) {
+    // JS/CSS/images: allow brief browser cache, so a changed logo shows up; SW does stale-while-revalidate / network-first
+    if (/\.(js|css|png|jpg|jpeg|gif|webp|svg|ico)$/i.test(p)) {
       res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
       return;
     }
-    // Fonts / images / icons: long cache
-    if (/\.(png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|eot)$/i.test(p)) {
+    // Fonts: long cache
+    if (/\.(woff2?|ttf|eot)$/i.test(p)) {
       res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
     }
   }

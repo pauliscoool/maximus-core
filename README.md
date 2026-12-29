@@ -19,8 +19,14 @@ You need a computer with internet. Everything else is installed for you. It take
 3. Wait for the progress bar. Your browser opens by itself.
 4. Type your name, email and a password. You are in.
 
-No PowerShell? [Download the ZIP](https://github.com/pauliscoool/maximus-core/archive/refs/heads/main.zip), right-click it,
-choose **Extract All**, and double-click **Install.cmd**.
+**Or with the ZIP file:**
+
+1. [Download the ZIP](https://github.com/pauliscoool/maximus-core/archive/refs/heads/main.zip).
+2. **Extract it first:** open your **Downloads** folder, right-click `maximus-core-main.zip`, choose **Extract All**, then
+   **Extract**. Setup does not work from inside the ZIP.
+3. Move the extracted folder to where you want to keep it. Maximus Core runs from there.
+4. Open the folder until you see **Install.cmd**, and double-click it.
+5. Wait for the progress bar, then type your name, email and a password. You are in.
 
 ### Linux and macOS
 
@@ -33,6 +39,10 @@ choose **Extract All**, and double-click **Install.cmd**.
 
 3. On Linux it may ask for your computer's password to install a few standard tools.
 4. Open the link it prints, type your name, email and a password. You are in.
+
+**Or with the ZIP file:** [download it](https://github.com/pauliscoool/maximus-core/archive/refs/heads/main.zip), **extract it**
+(double-click it on a Mac, right-click and **Extract** on Linux), and move the folder to where you want to keep it. Then type
+`bash ` in the Terminal, drag **install.sh** from the folder into the window and press **Enter**.
 
 Tested on Ubuntu, Linux Mint, Debian, Fedora, Arch, openSUSE and Alpine (on Alpine, run `apk add bash curl` first).
 

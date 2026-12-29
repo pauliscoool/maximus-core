@@ -81,7 +81,7 @@ function mayOpen(me, url) {
       coder('max-agents','Cursor','cursor-agents','cursor-app'),coder('opencode','OpenCode','opencode','opencode'),
     ]],
     ['files','Files','images',[link('files','Files','/files','folder-simple'),link('file-analytics','File Analytics','/files-dashboard','chart-bar')]],
-    ['system','Server','hard-drives',[link('network','Network','/network','network'),{id:'tailscale',name:'Tailscale',url:'/tailscale',logo:'/icons/brands/tailscale.svg'},link('logs','Logs','/logs','scroll'),link('updates','Updates','/updates','arrows-clockwise')]],
+    ['system','Server','hard-drives',[link('network','Network','/network','network'),{id:'tailscale',name:'Tailscale',url:'/tailscale',logo:'/icons/brands/tailscale.svg?v=2'},link('logs','Logs','/logs','scroll'),link('updates','Updates','/updates','arrows-clockwise')]],
     ['custom','Custom Apps','puzzle-piece',[]],
   ].map(([id,name,icon,entries]) => ({id,name,icon,entries:entries.map(entry => typeof entry==='string'?apps.get(entry):entry).filter(Boolean).filter(entry => mayOpen(me,entry.url))})).filter(group => group.entries.length || group.id==='custom');
   // User-added apps (shared across every dashboard page via localStorage)

@@ -15,5 +15,5 @@ docker run --rm --cpus 4 --memory 3g -v "$PWD":/src -v maximus-stats-cache:/usr/
   done
   cp Cargo.lock /src/ && mkdir -p /src/out && cp -r out/. /src/out/ && chown -R "$OWNER" /src/Cargo.lock /src/out
 '
-mkdir -p ../bin && cp -r out/. ../bin/ && find out -delete
+mkdir -p ../bin && cp -rf out/. ../bin/ && find out -delete
 ls -l ../bin/*/

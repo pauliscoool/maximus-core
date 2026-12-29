@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <title>Optimize — Maximus Core</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="optimize.css" />
+  <link rel="stylesheet" href="transitions.css" />
+  <link rel="stylesheet" href="/icons/regular/style.css">
+  <link rel="stylesheet" href="/shared-nav.css">
+</head>
+<body>
+  <div id="settings-app">
+    <header>
+      <h1>Optimize</h1>
+      <button type="button" id="again" class="op-small" disabled><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Check again</button>
+    </header>
+
+    <main class="op">
+      <div class="op-col">
+      <section id="check">
+        <h2><i class="ph ph-gauge" aria-hidden="true"></i>How this computer is doing</h2>
+        <p class="op-verdict" role="status">Checking…</p>
+        <ul class="op-list"></ul>
+      </section>
+
+      <section id="clean">
+        <h2><i class="ph ph-broom" aria-hidden="true"></i>Clean up</h2>
+        <p class="op-say">Only files that programs make again by themselves. Your documents, photos, passwords and sign-ins are never touched.</p>
+        <ul class="op-list"></ul>
+        <div class="op-do">
+          <button type="button" id="go" class="op-main" disabled>Looking for files…</button>
+          <span class="op-say" id="done" role="status"></span>
+        </div>
+      </section>
+
+      <section id="speed">
+        <h2><i class="ph ph-rocket-launch" aria-hidden="true"></i>Speed test</h2>
+        <p class="op-say">Takes about 5 seconds. Run it before and after a change to see if it helped.</p>
+        <dl class="op-speed"></dl>
+        <div class="op-do"><button type="button" id="test" class="op-small">Run the speed test</button><span class="op-say" id="tested" role="status"></span></div>
+      </section>
+      </div>
+      <div class="op-col">
+      <section id="schedule">
+        <h2><i class="ph ph-timer" aria-hidden="true"></i>Clean by itself</h2>
+        <p class="op-say">Cleans what is ticked in Clean up. If the computer is off at that time, it cleans soon after it is on again.</p>
+        <div class="op-seg" role="group" aria-label="Clean by itself">
+          <button type="button" value="off">Off</button><button type="button" value="day">Every day</button><button type="button" value="week">Every week</button><button type="button" value="month">Every month</button>
+        </div>
+        <div class="op-when">
+          <label id="day-box">Day <select id="day"></select></label>
+          <label id="hour-box">Time <select id="hour"></select></label>
+        </div>
+        <p class="op-say" id="next"></p>
+        <h3>Last cleanings</h3>
+        <ul class="op-runs"></ul>
+      </section>
+
+      <section id="programs">
+        <h2><i class="ph ph-memory" aria-hidden="true"></i>What uses the most memory</h2>
+        <p class="op-say">Closing a program you don't need helps more than any cleaner.</p>
+        <ul class="op-bars"></ul>
+      </section>
+
+      <section id="startup">
+        <h2><i class="ph ph-power" aria-hidden="true"></i>Starts with the computer</h2>
+        <p class="op-say">Fewer programs here means a faster start and more free memory. Switching one off does not remove it.</p>
+        <ul class="op-list"></ul>
+      </section>
+      </div>
+    </main>
+  </div>
+  <script src="optimize.js"></script>
+  <script src="transitions.js"></script>
+  <link rel="stylesheet" href="/shared-sidebar.css">
+  <script defer src="/shared-sidebar.js"></script>
+</body>
+</html>

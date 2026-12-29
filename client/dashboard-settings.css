@@ -62,6 +62,8 @@ section h2 .ph { font-size: 17px; opacity: .8; }
 
 /* Favorites, terminal, left side panel */
 .ds-favorites { padding: 14px 20px; }
+#cleaning .ds-say:nth-of-type(2) { padding-top: 0; }
+#cleaning .secondary-btn { margin-top: 14px; text-decoration: none; }
 .ds-tab-dashboard .secondary-btn { align-self: flex-start; margin: auto 20px 20px; }
 .ds-term { flex: 1; min-height: 150px; max-height: 210px; margin: 14px 20px 0; padding: 14px; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: #000; color: #e6e6e6; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.4; transition: font-size .15s; }
 .ds-term i { color: #4ade80; font-style: normal; }

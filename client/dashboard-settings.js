@@ -36,7 +36,11 @@
     <section data-tab="dashboard" id="panel"><h2><i class="ph ph-sidebar-simple" aria-hidden="true"></i>Left side panel</h2>
       <p class="ds-say">Try it: press the logo to close the panel. The three lines open it again.</p>
       <div class="ds-mini"><div class="ds-mini-side"><button type="button" title="Close left side panel" aria-label="Close left side panel"><i class="ph ph-app-window" aria-hidden="true"></i><u></u></button><u></u><u></u><u></u></div>
-        <div class="ds-mini-page"><button type="button" title="Open left side panel" aria-label="Open left side panel"><i class="ph ph-list" aria-hidden="true"></i></button><div><u></u><u></u><u></u><u></u></div></div></div></section>`);
+        <div class="ds-mini-page"><button type="button" title="Open left side panel" aria-label="Open left side panel"><i class="ph ph-list" aria-hidden="true"></i></button><div><u></u><u></u><u></u><u></u></div></div></div></section>
+    <section data-tab="system" id="cleaning" hidden><h2><i class="ph ph-broom" aria-hidden="true"></i>Clean by itself</h2>
+      <p class="ds-say">Removes leftovers that programs do not need, never your own files.</p>
+      <div class="ds-speeds" role="group" aria-label="Clean by itself"></div>
+      <p class="ds-say ds-clean-now"></p><a class="secondary-btn" href="/optimize">Choose what and when</a></section>`);
   const $ = (sel) => main.querySelector(sel);
 
   /** Moves the pill of a row of buttons behind the chosen one. */
@@ -87,6 +91,24 @@
   addEventListener('hashchange', () => fromAddress(true));
   new ResizeObserver(() => show(tab, false)).observe(tabs[0]); // window, fonts, language
   fromAddress(false);
+
+  // ── Clean by itself: the schedule of the Optimize page ──
+  const CLEAN = [['off', 'Off', 'Only when you press the button.'], ['day', 'Every day', 'For a computer with a small disk.'], ['week', 'Every week', 'Right for most computers.'], ['month', 'Every month', 'For a computer with plenty of room.']];
+  async function cleaning(body) {
+    const res = await fetch('/api/optimize' + (body ? '/schedule' : ''), body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+    const s = res?.ok ? await res.json() : null;
+    if (body) showToast(s ? 'Saved' : 'Failed to save', !s);
+    if (!s?.canClean) return;
+    $('#cleaning').hidden = false;
+    for (const b of document.querySelectorAll('#cleaning button')) b.setAttribute('aria-pressed', String(b.value === s.every));
+    $('.ds-clean-now').textContent = s.next ? `Next time: ${new Date(s.next).toLocaleString(window.MaximusLanguage?.current, { dateStyle: 'medium', timeStyle: 'short' })}` : '';
+  }
+  $('#cleaning .ds-speeds').append(...CLEAN.map(([every, name, say]) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'ds-speed', value: every, innerHTML: `<i class="ph ph-check" aria-hidden="true"></i><span><b>${name}</b><small>${say}</small></span>` });
+    b.addEventListener('click', () => cleaning({ every }));
+    return b;
+  }));
+  cleaning();
 
   // ── What the dashboard shows ──
   let choices = null, timer = 0, stats = null, samples = [];

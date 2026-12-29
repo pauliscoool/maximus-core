@@ -41,5 +41,6 @@ server.pid
 .env.tmp
 settings.json
 metrics-history.json
+optimize.json*
 .thumbcache/
 maximus-license.json*

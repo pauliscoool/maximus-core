@@ -1,7 +1,7 @@
 // Dashboard pages without ".html" in the address: /terminal serves client/terminal.html, and a browser opening the old
 // /terminal.html is redirected. Only page loads redirect (Accept: text/html); health checks and scripts still get the file.
 const SAME_NAME = [
-  'dashboard', 'network', 'files', 'files-dashboard', 'logs', 'settings', 'updates', 'opencode',
+  'dashboard', 'network', 'optimize', 'files', 'files-dashboard', 'logs', 'settings', 'updates', 'opencode',
   'cursor-agents', 'terminal', 'install-android', 'install-cursor-agents',
 ];
 const FILE_OF = new Map([

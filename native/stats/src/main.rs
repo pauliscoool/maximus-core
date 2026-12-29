@@ -5,13 +5,20 @@
 //!   apps net   the same with internet traffic per program (Linux)
 //!   apps gpu   the same with graphics card use per program (NVIDIA)
 //! It does nothing between questions, and ends when stdin closes so it never outlives the dashboard.
+//! Slow work is a run of its own, so the live numbers never wait for it:
+//!   maximus-stats clean [group…]         what could be cleaned; with groups, cleans those
+//!   maximus-stats startup [on|off id]    programs that start with the computer
+//!   maximus-stats speed <folder>         a short speed test
 #[cfg(target_os = "linux")]
 #[path = "linux.rs"]
 mod system;
 #[cfg(not(target_os = "linux"))]
 #[path = "other.rs"]
 mod system;
+mod clean;
 mod gpu;
+mod speed;
+mod startup;
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -127,6 +134,18 @@ fn apps_json(procs: Vec<Proc>, seconds: f64) -> String {
 }
 
 fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        [] => answer_questions(),
+        ["clean", ..] => println!("{}", clean::json(&args[1..])),
+        ["startup"] => println!("{}", startup::json()),
+        ["startup", way @ ("on" | "off"), id] => println!("{}", startup::switch(id, way == "on")),
+        ["speed", dir] => println!("{}", speed::json(std::path::Path::new(dir))),
+        _ => println!("{{\"error\":\"unknown question\"}}"),
+    }
+}
+
+fn answer_questions() {
     let mut sys = system::System::new();
     let card = gpu::Watcher::start();
     let mut out = std::io::stdout();

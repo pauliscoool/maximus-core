@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const { parse } = createRequire(process.env.ACORN_FROM || import.meta.url)('acorn');
 const app = path.resolve(import.meta.dirname, '..');
 const SKIP = /^(lib|icons|fonts|lang)[\\/]|^(sw|themes|i18n|install-cursor-agents)\.(js|html)$/;
-const SERVER = ['ai-connections', 'ai-tools', 'app-install', 'app-updates', 'chat-api', 'claude', 'files', 'login', 'private-access', 'setup', 'index', 'terminals'];
+const SERVER = ['ai-connections', 'ai-tools', 'app-install', 'app-updates', 'chat-api', 'claude', 'files', 'login', 'optimize', 'private-access', 'setup', 'index', 'terminals'];
 
 const found = new Map(); // text → first place it is used
 // Built from data, so the source has no such text: Docker's own words and a menu name.

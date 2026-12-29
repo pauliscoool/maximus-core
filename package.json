@@ -1,6 +1,6 @@
 {
   "name": "maximus-core",
-  "version": "1.12.5",
+  "version": "1.12.6",
   "license": "AGPL-3.0-only",
   "description": "Maximus Core — self-hosted AI dashboard (a Maximus Dev product)",
   "main": "server/index.js",

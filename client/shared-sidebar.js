@@ -747,10 +747,32 @@ function mayOpen(me, url) {
   toggle.style.setProperty('--nav-gap',(parseFloat(getComputedStyle(toggle.parentElement).columnGap)||0)+'px');
   const sync=()=>{const open=isOpen();toggle.setAttribute('aria-expanded',String(open));sidebar.inert=!open;};
   new MutationObserver(sync).observe(sidebar,{attributes:true,attributeFilter:['class']});sync();window.addEventListener('resize',sync);
+  // Resting the mouse on the button for 1.5 seconds opens the panel until the mouse leaves it. A press on the logo, which lies where the button was, keeps it open.
+  let wait=0,peek=false,calm=false,before=null,saved=[],since=0;
+  const endPeek=()=>{
+    if(!peek)return;peek=false;
+    if(document.activeElement===field)return; // searching: keep it
+    if(isOpen())toggle.click();before?.focus?.({preventScroll:true});
+    for(const [key,was] of saved)try{was===null?localStorage.removeItem(key):localStorage.setItem(key,was);}catch{} // a look is not a choice
+  };
+  toggle.addEventListener('pointerenter',e=>{
+    clearTimeout(wait);if(e.pointerType!=='mouse'||calm||isOpen())return;
+    wait=setTimeout(()=>{if(isOpen())return;before=document.activeElement;
+      try{saved=['maximus_nav_collapsed','maximus_nav_state_v2'].map(key=>[key,localStorage.getItem(key)]);}catch{}
+      toggle.click();peek=true;since=performance.now();},1500);
+  });
+  toggle.addEventListener('pointerleave',()=>{clearTimeout(wait);calm=false;});
+  toggle.addEventListener('click',()=>clearTimeout(wait));
+  sidebar.addEventListener('pointerleave',endPeek);window.addEventListener('pagehide',endPeek);
+  // A mouse that left while the panel was still sliding in never counted as being on it.
+  document.addEventListener('pointermove',e=>{if(peek&&performance.now()-since>600&&!sidebar.contains(e.target))endPeek();});
   if(brand){
     brand.removeAttribute('href');brand.setAttribute('role','button');brand.tabIndex=0;brand.title='Close left side panel';brand.setAttribute('aria-label','Close left side panel');
     // Before the page's own handlers, so every page does the same and keeps its own memory of open or closed.
-    const shut=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopImmediatePropagation();toggle.click();};
+    const shut=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopImmediatePropagation();
+      if(peek){peek=false;return;}
+      toggle.click();calm=true;setTimeout(()=>{calm=toggle.matches(':hover');},1000); // the button comes back under a mouse that did not move
+    };
     brand.addEventListener('click',shut,true);brand.addEventListener('keydown',shut,true);
   }
 })();

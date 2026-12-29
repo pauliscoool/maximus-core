@@ -7,7 +7,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import { appRoot, dataDir } from './platform.js';
 
-const CODE = ['server/private-access.js', 'server/app-updates.js', 'server/app-install.js', 'scripts/apply-update.mjs', 'client/update-banner.js', 'server/agent-guard.js', 'client/updates.html', 'build-commit.txt'];
+const CODE = ['server/private-access.js', 'server/app-updates.js', 'server/app-install.js', 'scripts/apply-update.mjs', 'client/update-banner.js', 'server/agent-guard.js', 'client/updates.html', 'client/update-panel.js', 'build-commit.txt'];
 const GUARDED = [...CODE, '.claude/settings.local.json', '.cursor/cli.json', 'opencode.json'];
 const guardedFiles = (root = appRoot(), data = dataDir()) => [...GUARDED.map((f) => path.join(root, f)), path.join(data, 'update-settings.json')];
 

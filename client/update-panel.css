@@ -1,0 +1,45 @@
+/* The updates widget (update-panel.js), on the settings and the Updates page. */
+.up-panel h3 { font-size: 14px; font-weight: 600; }
+.up-hint { color: var(--text-muted); font-size: 12.5px; line-height: 1.45; }
+.up-now { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+.up-mark { flex: none; color: var(--text-muted); font-size: 34px; }
+.up-mark.is-good { color: #22c55e; } .up-mark.is-new { color: #f5b83d; } .up-mark.is-bad { color: #f87171; }
+.up-mark.is-busy { animation: up-turn 1s linear infinite; }
+@keyframes up-turn { to { transform: rotate(1turn); } }
+.up-say { flex: 1; min-width: 0; }
+.up-say b { display: block; font-size: 16px; font-weight: 650; line-height: 1.35; }
+.up-say span { color: var(--text-muted); font-size: 13px; }
+.up-do { display: flex; gap: 10px; }
+.up-btn { min-height: 40px; padding: 0 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; transition: opacity .2s, border-color .2s; }
+.up-btn:hover { border-color: var(--text-subtle); }
+.up-btn:disabled { opacity: .45; cursor: default; }
+.up-go { border-color: #f5b83d; background: #f5b83d; color: #17181b; }
+.up-news { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.up-news[hidden] { display: none; }
+.up-news ul { list-style: none; }
+.up-news li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 10px 0; }
+.up-news li + li { border-top: 1px solid var(--border); }
+.up-news a { color: var(--text); font-size: 14px; }
+.up-every { padding: 16px 20px 20px; }
+.up-every .up-hint { margin: 3px 0 14px; }
+.up-hours { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.up-hours button { min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--text-muted); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: border-color .25s, background .25s, color .25s, transform .15s; }
+.up-hours button:hover { color: var(--text); background: var(--surface2); }
+.up-hours button:active { transform: scale(.97); }
+.up-hours button[aria-pressed=true] { border-color: var(--text); background: var(--surface2); color: var(--text); }
+.up-panel button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.up-day { display: flex; align-items: flex-end; gap: 4px; height: 26px; margin: 18px 0 16px; }
+.up-day i { flex: 1; height: 6px; border-radius: 3px; background: var(--surface3); transition: height .35s cubic-bezier(.32, .72, 0, 1), background .35s; }
+.up-day .on { height: 100%; background: #22c55e; }
+.up-facts { display: flex; flex-wrap: wrap; gap: 8px 36px; }
+.up-facts small { display: block; color: var(--text-muted); font-size: 12px; }
+.up-facts b { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) {
+  .up-now { flex-wrap: wrap; padding: 16px; }
+  .up-do { flex: 1 0 100%; }
+  .up-do .up-btn { flex: 1; }
+  .up-news, .up-every { padding-inline: 16px; }
+  .up-hours { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .up-mark.is-busy { animation: none; } .up-panel * { transition: none !important; } }
+@media (min-width: 901px) { .ds-tab-system > #updates { column-span: all; } }

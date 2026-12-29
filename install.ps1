@@ -87,7 +87,11 @@ if (-not (Test-Node)) {
 }
 
 Step 3 'Installing packages (the longest step)'
-cmd /c "npm ci --omit=dev --no-audit --no-fund >> `"$log`" 2>&1"
+node scripts\install-packages.mjs
+if ($LASTEXITCODE -ne 0) {
+  Write-Host '   Trying once more, without the progress line'
+  cmd /c "npm ci --omit=dev --no-audit --no-fund >> `"$log`" 2>&1"
+}
 if ($LASTEXITCODE -ne 0) { Get-Content $log -Tail 20; Stop-Setup 'npm could not install the packages.' }
 
 Step 4 'Writing your settings'

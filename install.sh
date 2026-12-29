@@ -127,7 +127,7 @@ fi
 NODE="$(command -v node)"
 
 step "Installing packages (the longest step)"
-spin npm ci --omit=dev --no-audit --no-fund
+node scripts/install-packages.mjs || { tail -n 20 "$LOG" >&2; die "npm could not install the packages"; }
 # node-pty ships its macOS helper without the execute bit; without this no terminal opens on a Mac.
 chmod +x node_modules/node-pty/prebuilds/darwin-*/spawn-helper
 

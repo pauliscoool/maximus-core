@@ -1489,19 +1489,21 @@
 
     /* ── Quick Command Bar (Ctrl+K) ── */
     #cmd-overlay {
-      position: fixed; inset: 0; z-index: 700; background: rgba(0,0,0,0.65);
-      backdrop-filter: blur(8px); display: none; align-items: flex-start; justify-content: center;
-      padding-top: 12vh;
+      position: fixed; inset: 0; z-index: 700; background: rgba(0,0,0,0.75);
+      display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh;
+      /* No blur here: drawing it used up the time of the animation. */
+      opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.18s var(--ease), visibility 0s 0.18s;
     }
-    #cmd-overlay.open { display: flex; }
+    #cmd-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.18s var(--ease), visibility 0s; }
     #cmd-box {
       width: 560px; max-width: calc(100vw - 32px);
       background: rgba(18, 18, 18, 0.97); border: 1px solid rgba(255,255,255,0.1);
       border-radius: 16px; overflow: hidden;
       box-shadow: 0 32px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.04) inset;
-      animation: cmdDrop 0.22s var(--ease) forwards;
+      transform: translateY(-12px) scale(0.97); transition: transform 0.22s var(--ease);
     }
-    @keyframes cmdDrop { from { opacity:0; transform: translateY(-12px) scale(0.97); } to { opacity:1; transform: none; } }
+    #cmd-overlay.open #cmd-box { transform: none; }
+    @media (prefers-reduced-motion: reduce) { #cmd-box { transform: none; } }
     #cmd-input-wrap { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
     #cmd-input-wrap svg { color: var(--muted); flex-shrink: 0; }
     #cmd-input-wrap .ph { color: var(--muted); flex-shrink: 0; font-size: 16px; line-height: 1; }
@@ -1626,9 +1628,8 @@
     .hist-range-menu button[aria-selected="true"] { color: var(--text); }
     .hist-range-menu button[aria-selected="true"] .ph { opacity: 1; }
     @media (prefers-reduced-motion: reduce) { .hist-range-menu, .hist-range-caret { transition-duration: 0.01ms !important; } }
-    .hist-live { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.06em; }
-    .hist-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: block; }
-    .hist-live.stale i { background: var(--yellow); }
+    .hist-live { font-size: 10px; font-weight: 600; color: var(--green); text-transform: uppercase; letter-spacing: 0.06em; }
+    .hist-live.stale { color: var(--yellow); }
     #history-toggles { display: flex; gap: 4px; flex-wrap: wrap; padding: 3px; border-radius: 9px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
     .hist-btn {
       padding: 4px 11px; border-radius: 6px; border: none;
@@ -2076,7 +2077,7 @@
                     <button type="button" role="option" data-min="10" aria-selected="false"><span>Last 10 minutes</span><i class="ph ph-check" aria-hidden="true"></i></button>
                   </div>
                 </div>
-                <span class="hist-live" id="hist-live" title="Recorded by the server every 5 seconds, even when this page is closed"><i></i>Recorded by server</span>
+                <span class="hist-live" id="hist-live" title="Recorded by the server every 5 seconds, even when this page is closed">Recorded by server</span>
               </div>
               <div id="history-toggles">
                 <button class="hist-btn active" data-key="cpu">CPU</button>
@@ -2600,8 +2601,6 @@ function isMobileNav() {
 }
 function setNavCollapsed(collapsed) {
   navSidebar.classList.toggle('collapsed', !!collapsed);
-  if (!collapsed) { navTempOpen = false; }
-  else { navPinnedOpen = false; navTempOpen = false; }
   try { localStorage.setItem(NAV_STATE_KEY, JSON.stringify({ open: !collapsed, ts: Date.now() })); } catch {}
 }
 function toggleNav() {
@@ -2610,24 +2609,11 @@ function toggleNav() {
     else openMobileNav();
     return;
   }
-  cancelNavHover();
-  if (navSidebar.classList.contains('collapsed')) {
-    navPinnedOpen = true; navTempOpen = false;
-    setNavCollapsed(false);
-  } else {
-    setNavCollapsed(true);
-  }
+  setNavCollapsed(!navSidebar.classList.contains('collapsed'));
 }
-// ── Sidebar auto-hide: closed by default; hamburger hover (2s) peeks,
-// mouse-leave closes the peek; click pins it open. Open state is only
-// remembered until the user changes it (survives refresh).
+// Closed by default; open or closed is remembered until the user changes it.
+// Resting the mouse on the button opens it too: shared-sidebar.js.
 const NAV_STATE_KEY = 'maximus_nav_state_v2';
-let navPinnedOpen = false;
-let navTempOpen = false;
-let navHoverTimer = null;
-function cancelNavHover() {
-  if (navHoverTimer) { clearTimeout(navHoverTimer); navHoverTimer = null; }
-}
 function readNavState() {
   try {
     const s = JSON.parse(localStorage.getItem(NAV_STATE_KEY) || 'null');
@@ -2636,24 +2622,6 @@ function readNavState() {
   return false;
 }
 document.getElementById('sidebar-toggle').addEventListener('click', toggleNav);
-const sidebarToggleBtn = document.getElementById('sidebar-toggle');
-sidebarToggleBtn.addEventListener('mouseenter', () => {
-  if (isMobileNav() || navPinnedOpen || !navSidebar.classList.contains('collapsed')) return;
-  cancelNavHover();
-  navHoverTimer = setTimeout(() => {
-    navHoverTimer = null;
-    if (!navPinnedOpen && navSidebar.classList.contains('collapsed')) {
-      navTempOpen = true;
-      navSidebar.classList.remove('collapsed');
-    }
-  }, 2000);
-});
-sidebarToggleBtn.addEventListener('mouseleave', cancelNavHover);
-navSidebar.addEventListener('mouseleave', () => {
-  if (isMobileNav() || navPinnedOpen || !navTempOpen) return;
-  navTempOpen = false;
-  setNavCollapsed(true);
-});
 const sidebarLogo = document.getElementById('sidebar-logo');
 if (sidebarLogo) {
   sidebarLogo.addEventListener('click', () => {
@@ -2669,7 +2637,6 @@ if (sidebarLogo) {
 if (!isMobileNav()) {
   try {
     if (readNavState()) {
-      navPinnedOpen = true;
       navSidebar.classList.remove('collapsed');
     } else {
       // Default: always closed (legacy key ignored on purpose).
@@ -4609,7 +4576,7 @@ async function loadMetrics() {
   if (metricsInflight) return metricsInflight;
   metricsInflight = (async () => {
   try {
-    const m = await dashFetch('/api/metrics');
+    const m = await dashFetch('/api/metrics', { timeout: 6000 });
 
     document.getElementById('info-hostname').textContent = m.hostname || '—';
     document.getElementById('info-uptime').textContent = fmtUptime(m.uptime);
@@ -4631,8 +4598,11 @@ async function loadMetrics() {
     syncHistory();
   } catch(e) {
     metricsFailStreak++;
-    metricsPollMs = Math.min(60000, 15000 * Math.pow(2, Math.min(metricsFailStreak - 1, 2)));
-    if (metricsFailStreak >= 3) {
+    // Ask again soon: 1, 2, 4, 8, then every 15 seconds. One missed answer is not worth showing.
+    metricsPollMs = Math.min(15000, 1000 * 2 ** (metricsFailStreak - 1));
+    scheduleMetricsPoll();
+    if (metricsFailStreak < 2) return;
+    if (metricsFailStreak >= 5) {
       setStatusBadge('error', 'Error');
     } else {
       setStatusBadge('reconnecting', 'Reconnecting');
@@ -4865,7 +4835,9 @@ document.addEventListener('visibilitychange', () => {
     }
   }
 });
+window.addEventListener('online', () => loadMetrics());
 window.addEventListener('focus', () => {
+  if (metricsFailStreak) loadMetrics();
   checkAndReconnectTerminals('focus');
   // Desktop sticky focus only — on phone this opens the OS keyboard unprompted
   if (fsActive && !isSoftKeyboardDevice()) focusActive({ sticky: true });

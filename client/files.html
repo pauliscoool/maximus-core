@@ -1610,35 +1610,13 @@ function toggleNav() {
   }
   setNavCollapsed(!navSidebar.classList.contains('collapsed'));
 }
-document.getElementById('sidebar-toggle').addEventListener('click', () => {
-  cancelSidebarHoverOpen();
-  toggleNav();
-});
+document.getElementById('sidebar-toggle').addEventListener('click', toggleNav);
 document.querySelector('.sidebar-logo')?.addEventListener('click', () => {
   if (!isMobileNav()) setNavCollapsed(true);
 });
-// Files always starts collapsed so the folder is the focus. Burger click or a 1s hover opens it.
+// Files always starts collapsed so the folder is the focus. Burger click or resting the mouse on it (shared-sidebar.js) opens it.
 if (!isMobileNav()) navSidebar.classList.add('collapsed');
 
-const sidebarToggle = document.getElementById('sidebar-toggle');
-let sidebarHoverTimer = null;
-function cancelSidebarHoverOpen() {
-  if (sidebarHoverTimer) {
-    clearTimeout(sidebarHoverTimer);
-    sidebarHoverTimer = null;
-  }
-}
-function armSidebarHoverOpen(e) {
-  if (e.pointerType === 'touch' || isMobileNav()) return;
-  cancelSidebarHoverOpen();
-  sidebarHoverTimer = setTimeout(() => {
-    sidebarHoverTimer = null;
-    if (isMobileNav() || !navSidebar.classList.contains('collapsed')) return;
-    setNavCollapsed(false);
-  }, 1000);
-}
-sidebarToggle.addEventListener('pointerenter', armSidebarHoverOpen);
-sidebarToggle.addEventListener('pointerleave', cancelSidebarHoverOpen);
 navOverlay.addEventListener('click', () => { navSidebar.classList.remove('mobile-open'); navOverlay.classList.remove('visible'); });
 
 // ── File icons (Lucide, recolored per category via CSS mask) ──────────────────

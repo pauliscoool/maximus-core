@@ -16,7 +16,7 @@
     box.classList.add('up-panel');
     box.innerHTML = `
       <div class="up-now"><i class="ph up-mark" aria-hidden="true"></i>
-        <div class="up-say"><b role="status">Loading…</b><span></span></div>
+        <div class="up-say"><b role="status">Loading…</b><span></span><progress max="100" aria-label="Update progress" hidden></progress></div>
         <div class="up-do"><button type="button" class="up-btn up-go" hidden>Update now</button><button type="button" class="up-btn up-check" disabled>Check for updates</button></div></div>
       <div class="up-news" hidden><h3>What's new</h3><ul></ul><a href="/updates" hidden>See everything</a></div>
       <div class="up-every"><h3>Look for updates by itself</h3><p class="up-hint">It only looks. Nothing is installed until you press Update now.</p>
@@ -25,6 +25,7 @@
         <div class="up-facts"><span><small>Last look</small><b data-own class="up-last">—</b></span><span><small>Next look</small><b data-own class="up-next">—</b></span><span><small>In a day</small><b class="up-times">—</b></span></div></div>`;
     const $ = (sel) => box.querySelector(sel);
     let shown = null;
+    let note = null; // what update-banner.js has to say, on the Updates page: progress, a failure, newer files
 
     function render(s) {
       shown = s;
@@ -33,7 +34,11 @@
       $('.up-mark').className = `ph ph-${state[0]} up-mark ${state[1]}`;
       $('.up-say b').textContent = state[2];
       $('.up-say span').textContent = s.commit ? `Version ${s.commit}` : '';
+      $('.up-say progress').hidden = true;
+      $('.up-do').hidden = false;
+      $('.up-go').textContent = 'Update now';
       $('.up-go').hidden = !s.behindBy;
+      $('.up-check').hidden = Boolean(s.behindBy); // one button: Update now takes its place
       $('.up-last').textContent = s.checkedAt ? time(s.checkedAt) : '—';
       $('.up-next').textContent = s.nextCheckAt ? time(Math.max(Date.now(), s.nextCheckAt)) : '—';
       const times = 24 / s.hours;
@@ -58,7 +63,25 @@
       }
       for (const b of $('.up-hours').children) b.setAttribute('aria-pressed', String(Number(b.value) === s.hours));
       [...$('.up-day').children].forEach((tick, hour) => tick.classList.toggle('on', hour % s.hours === 0));
+      if (note) showNote();
     }
+
+    function showNote() {
+      const { title, sub, percent, button } = note, busy = percent !== null;
+      $('.up-mark').className = `ph ${busy ? 'ph-arrows-clockwise is-busy' : 'ph-arrow-circle-down is-new'} up-mark`;
+      $('.up-say b').textContent = title;
+      $('.up-say span').textContent = sub;
+      $('.up-say progress').hidden = !busy;
+      if (busy) $('.up-say progress').value = percent;
+      $('.up-do').hidden = !button;
+      $('.up-go').hidden = false;
+      $('.up-check').hidden = true;
+      if (button) $('.up-go').textContent = button;
+    }
+    document.addEventListener('maximus-update-state', ({ detail }) => {
+      note = detail.status ? null : detail;
+      if (note) showNote(); else render(detail.status);
+    });
 
     async function choose(hours) {
       const before = shown;

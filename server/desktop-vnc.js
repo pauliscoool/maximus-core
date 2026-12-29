@@ -35,7 +35,7 @@ const isFree = (port) => new Promise((ok) => {
 
 export const installed = async (home) => (MAC ? answers(5900) : Boolean(own(home)) && fs.existsSync(PROGRAM));
 /** TightVNC that somebody set up here before is theirs: it is not touched. */
-export const taken = (home) => WINDOWS && !own(home) && fs.existsSync(PROGRAM);
+export const taken = (home) => WINDOWS && !own(home) && fs.existsSync(path.dirname(PROGRAM));
 
 /** Runs the Windows installer. Windows asks the person at the computer first. */
 const msi = (args) => new Promise((ok) => {
@@ -81,10 +81,22 @@ export async function start(home) {
 
 export async function remove(home) {
   if (!WINDOWS || !own(home) || !fs.existsSync(PROGRAM)) return;
+  // TightVNC leaves its own settings in the registry (HKLM\SOFTWARE\TightVNC). Without the program they do nothing, and a new install replaces them.
   const code = await msi(`/x "${setup(home)}" /qn /norestart`);
   if (code === 91) throw plain('Windows was not given permission, so it is still installed. Press Remove again and choose Yes on the screen of the computer.');
   if (code && code !== 3010) throw plain('Windows could not remove it. Restart the computer, then try again.');
 }
+
+/** The clipboard of this computer. VNC turns every letter outside Western Europe into "?", so such text goes this way. */
+export const clipboard = (text) => new Promise((ok, no) => {
+  const writes = typeof text === 'string';
+  const [program, ...args] = MAC ? [writes ? 'pbcopy' : 'pbpaste'] : ['powershell', '-NoProfile', '-Command', writes
+    // it tries again for a while: TightVNC looks at the clipboard at the same moment, and then Windows refuses
+    ? 'Add-Type -AssemblyName System.Windows.Forms; [Console]::InputEncoding = New-Object Text.UTF8Encoding $false; $text = [Console]::In.ReadToEnd(); for ($i = 0; ; $i++) { try { [Windows.Forms.Clipboard]::SetDataObject($text, $true, 1, 0); break } catch { if ($i -gt 60) { throw }; Start-Sleep -Milliseconds 25 } }'
+    : '[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false; [Console]::Out.Write((Get-Clipboard -Raw))'];
+  const child = execFile(program, args, { windowsHide: true, timeout: 10_000, maxBuffer: 5e6, env: { ...process.env, LC_CTYPE: 'UTF-8' } }, (err, out) => (err ? no(err) : ok({ text: writes ? text : out.replace(/\r\n/g, '\n') })));
+  child.stdin.on('error', () => {}).end(writes ? text : '');
+});
 
 const sockets = new WebSocketServer({ noServer: true, perMessageDeflate: false });
 /** Joins a checked live connection to the VNC server. */

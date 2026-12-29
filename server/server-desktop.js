@@ -435,6 +435,7 @@ export function attachServerDesktop(app) {
     if ((await state()).step.startsWith('install') && (!installing || installing.message)) install(); // goes on by itself; the page asks how far it is
   }));
   app.post('/api/server-desktop/start', answer(start));
+  if (!LINUX) app.post('/api/server-desktop/clipboard', answer(({ text }) => vnc.clipboard(text)));
   app.post('/api/server-desktop/stop', answer(stop));
   app.post('/api/server-desktop/done', answer(() => { save({ ready: true }); }));
   app.post('/api/server-desktop/size', answer(setSize));

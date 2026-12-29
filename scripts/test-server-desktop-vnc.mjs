@@ -82,9 +82,11 @@ async function check(platform) {
   db.close();
 
   // Stand-ins: they write down what they were asked, and end with the number in `code`.
-  const asked = path.join(dir, 'asked.jsonl'), code = path.join(dir, 'code');
-  for (const name of ['powershell', 'open']) fs.writeFileSync(path.join(tools, name), `#!${process.execPath}
-const fs = require('fs'), args = process.env.SD_ARGS;
+  const asked = path.join(dir, 'asked.jsonl'), code = path.join(dir, 'code'), clipboard = path.join(dir, 'clipboard');
+  for (const name of ['powershell', 'open', 'pbcopy', 'pbpaste']) fs.writeFileSync(path.join(tools, name), `#!${process.execPath}
+const fs = require('fs'), args = process.env.SD_ARGS, said = '${name}' + process.argv.join(' ');
+if (/SetDataObject|^pbcopy/.test(said)) { fs.writeFileSync('${clipboard}', fs.readFileSync(0)); process.exit(0); }
+if (/Get-Clipboard|^pbpaste/.test(said)) { process.stdout.write(fs.readFileSync('${clipboard}')); process.exit(0); }
 if ('${name}' === 'powershell' && !args) process.exit(0);
 const end = fs.existsSync('${code}') ? Number(fs.readFileSync('${code}', 'utf8')) : 0;
 fs.appendFileSync('${asked}', JSON.stringify(args || process.argv.slice(2).join(' ')) + '\\n');
@@ -114,6 +116,7 @@ crypto.createHash = (...a) => { const h = createHash(...a), { update } = h; h.up
     const API = `${base}/api/server-desktop`, wrong = [];
     assert.equal((await context.request.get(API)).status(), 401);
     assert.notEqual((await context.request.get(`${API}/novnc/core/rfb.js`)).status(), 200, 'nothing without signing in');
+    assert.equal((await context.request.post(`${API}/clipboard`, { data: {} })).status(), 401);
     await context.request.post(`${base}/auth/login`, { data: { email: 'owner@example.com', password: 'owner-password' } });
     const state = async () => (await context.request.get(API)).json();
     const page = await context.newPage();
@@ -182,6 +185,13 @@ crypto.createHash = (...a) => { const h = createHash(...a), { update } = h; h.up
     await until('typing', () => heard('key').map(([k]) => String.fromCharCode(k)).join('') === 'hi');
     screen.copy('from there');
     await until('copying', async () => await page.evaluate(() => navigator.clipboard.readText()) === 'from there');
+    await page.evaluate(() => navigator.clipboard.writeText('Привет 👍')); // letters VNC does not know
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    await until('pasting Russian', () => fs.existsSync(clipboard) && fs.readFileSync(clipboard, 'utf8') === 'Привет 👍');
+    fs.writeFileSync(clipboard, 'Щука');
+    screen.copy('????');
+    await until('copying Russian', async () => await page.evaluate(() => navigator.clipboard.readText()) === 'Щука');
+    assert.ok(!heard('paste').some(([t]) => t.includes('?')));
     await page.locator('#gear').click();
     await shot(page, 'settings');
     assert.equal(await page.getByRole('switch', { name: 'Sound' }).count() + await page.getByRole('switch', { name: 'Stop when nobody' }).count(), 0, 'only what works here');

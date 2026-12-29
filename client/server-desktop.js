@@ -87,7 +87,13 @@
         onState('busy');
         setTimeout(() => { if (mine === turn) connect(); }, 1000 * tries);
       });
-      on('clipboard', ({ text: copied }) => { if (now.settings.clipboard) { clip = copied; navigator.clipboard?.writeText(copied).catch(() => {}); } });
+      on('clipboard', async ({ text: copied }) => {
+        if (!now.settings.clipboard) return;
+        if (copied.includes('?')) copied = (await ask('/clipboard', {}).catch(() => null))?.text || copied; // "?" can stand for a letter VNC does not know
+        if (copied === clip) return;
+        clip = copied;
+        navigator.clipboard?.writeText(copied).catch(() => {});
+      });
     }
     function signIn(types, wrong = '') {
       close();
@@ -110,7 +116,10 @@
     async function hand() {
       if (!rfb || !now.settings.clipboard || now.settings.lookOnly) return;
       const mine = await navigator.clipboard?.readText().catch(() => '');
-      if (mine && mine !== clip) { clip = mine; rfb?.clipboardPasteFrom(mine); }
+      if (!mine || mine === clip) return;
+      clip = mine;
+      if (/[^\0-\xff]/.test(mine) && await ask('/clipboard', { text: mine }).catch(() => null)) return;
+      rfb?.clipboardPasteFrom(mine);
     }
     for (const at of ['focusin', 'pointerdown']) box.addEventListener(at, hand, true);
     window.addEventListener('focus', hand);
@@ -428,9 +437,10 @@
     away.onclick = async () => {
       if (!confirm('Remove Server Desktop from this computer? You can set it up again later.')) return;
       away.disabled = true;
+      if (isLinux()) live.end(); // on Windows the picture stays: the permission question can be answered in it
+      try { await ask('/remove', {}); } catch (err) { alert(err.message); await ask().catch(() => {}); }
       live.end();
       live = login = null;
-      try { await ask('/remove', {}); } catch (err) { alert(err.message); await ask().catch(() => {}); }
       gear(false);
       if (document.body.classList.contains('sd-full')) full(false);
       drawn = '';

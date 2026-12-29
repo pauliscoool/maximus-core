@@ -17,7 +17,7 @@ import { rateLimit } from 'express-rate-limit';
 import compression from 'compression';
 import { talkItOut, talkItOutAudio, compactChat, askOnce } from './claude.js';
 import { attachChatRoutes } from './chat-api.js';
-import { createConversation, listConversations, getConversation, renameConversation, deleteConversation, getMessages, getFullMessages, getProject, saveProject, inspectConversations } from './chatdb.js';
+import { createConversation, listConversations, getConversation, renameConversation, deleteConversation, getMessages, getFullMessages, getProject, saveProject, inspectConversations, ownsChat } from './chatdb.js';
 import { getAuthUrl, saveTokens, isAuthorized, createTask, fetchRecentEmails, fetchTodayEvents, fetchOpenTasks } from './google.js';
 import { fetchDailyVerse } from './bible.js';
 import { assembleBriefing } from './briefing.js';
@@ -43,8 +43,9 @@ import { attachUpdateRoutes } from './app-updates.js';
 import { attachPrivateAccess, createPrivateServer, listenPrivately } from './private-access.js';
 import { assistantAllowed, licenseStatusPayload, writeLicense, clearLicense, readLicense } from './license.js';
 import { attachCursorChatApi } from './cursor-chat-api.js';
+import { attachUsers, can, chatOwner, describe, guard, mayEnter, memberFilter, memberPath, memberRoots, memberSees, signIn, socketAllowed, userById } from './users.js';
 const require = createRequire(import.meta.url);
-const archiver = require('archiver');
+const { ZipArchive } = require('archiver'); // v8 exports classes, not a function
 const execRaw = promisify(execCb);
 const execFileRaw = promisify(execFile);
 
@@ -180,16 +181,17 @@ const sessionMiddleware = session({
   },
 });
 app.use(sessionMiddleware);
+app.use(guard); // who this is and what they may do (users.js)
 
 // Signed-out visitors get the sign-in (or first-run) page, never an empty dashboard.
-const OPEN_PAGES = new Set(['/setup.html', '/login.html', '/offline.html', '/install-android.html']);
+const OPEN_PAGES = new Set(['/setup.html', '/login.html', '/offline.html', '/install-android.html', '/join.html']);
 app.use((req, res, next) => {
   const isPage = req.method === 'GET' && /(\/|\.html)$/i.test(req.path);
   return isPage && !OPEN_PAGES.has(req.path) ? requireAuth(req, res, next) : next();
 });
 
 // Everything under /api needs a sign-in, except what has to work before one.
-const OPEN_API = /^\/api\/(auth\/(bootstrap|status)|ready|language|updates\/latest|client-version|desktop-updates\/[a-z-]+)$/;
+const OPEN_API = /^\/api\/(auth\/(bootstrap|status)|ready|join|language|updates\/latest|client-version|desktop-updates\/[a-z-]+)$/;
 app.use(['/api', '/auth/google'], (req, res, next) => (
   OPEN_API.test(req.originalUrl.split('?')[0]) ? next() : requireAuth(req, res, next)
 ));
@@ -213,7 +215,7 @@ function requireAuth(req, res, next) {
 attachLanguage(app, { requireAuth, userCount, clientDir: path.join(__dirname, '..', 'client') });
 const themedStatic = attachThemes(app, { requireAuth, clientDir: path.join(__dirname, '..', 'client') });
 
-// ── Login routes (one owner account, created at /setup) ─────────────────────────
+// ── Login routes (the owner is created at /setup, others join with a link: users.js) ─────────────────────────
 function userCount() {
   try { return Number(userStmts.countAll.get()?.c || 0); } catch { return 0; }
 }
@@ -266,6 +268,7 @@ attachSetupRoutes(app, {
   clientDir: path.join(__dirname, '..', 'client'),
 });
 
+attachUsers(app, { requireAuth });
 attachPrivateAccess(app, PORT);
 attachUpdateRoutes(app); // sign-in required: everything under /api is guarded above
 
@@ -274,18 +277,18 @@ app.get('/setup-security', requireAuth, (req, res) => {
 });
 
 app.post('/auth/login', loginLimiter, async (req, res) => {
-  const { email, password } = req.body;
+  const { email } = req.body, password = String(req.body?.password || '');
   const normalized = String(email || '').trim().toLowerCase();
   // Case-insensitive email match (SQLite default LIKE is CI for ASCII)
   const user = userStmts.findByEmail.get(normalized)
     || db.prepare('SELECT * FROM users WHERE lower(trim(email)) = ?').get(normalized);
   const nextRaw = String(req.body?.next || req.query?.next || '').trim();
   const nextPath = nextRaw.startsWith('/') && !nextRaw.startsWith('//') ? nextRaw : '/dashboard.html';
-  if (!user) return res.redirect('/login?error=1');
-  const validPass = await bcrypt.compare(password || '', user.passwordHash);
+  if (!user?.passwordHash) return res.redirect('/login?error=1');
+  const validPass = await bcrypt.compare(password, user.passwordHash);
   if (!validPass) return res.redirect('/login?error=1');
-  req.session.userId = user.id;
-  req.session.authenticated = true;
+  if (!mayEnter(userById(user.id))) return res.redirect('/login?error=off');
+  await signIn(req, user.id);
   userStmts.logAction.run(user.id, 'login', req.ip);
   return res.redirect(nextPath);
 });
@@ -480,6 +483,7 @@ app.get('/api/me', (req, res) => {
     firstName: user.firstName,
     lastName: user.lastName,
     email: user.email,
+    ...describe(req.user),
     license: licenseStatusPayload(),
   });
 });
@@ -526,7 +530,7 @@ app.get('/api/ready', (req, res) => {
   };
   if (authed) {
     try { payload.terminals = getTerminalSessions().length; } catch { payload.terminals = 0; }
-    try { payload.conversations = listConversations().length; } catch { payload.conversations = 0; }
+    try { payload.conversations = listConversations(chatOwner(req.user)).length; } catch { payload.conversations = 0; }
   } else {
     payload.terminals = null;
     payload.conversations = null;
@@ -567,13 +571,6 @@ app.get('/api/updates/latest', (req, res) => {
     setupUrl: null,
     notes: 'Configure MAXIMUS_UPDATES_URL to your website updates manifest.',
   });
-});
-
-app.patch('/api/me', async (req, res) => {
-  const { firstName, lastName } = req.body;
-  if (!firstName?.trim()) return res.status(400).json({ error: 'First name required' });
-  userStmts.updateName.run(firstName.trim(), (lastName || '').trim() || null, req.session.userId);
-  res.json({ ok: true });
 });
 
 // ── Static files — always public, no-cache for HTML/JS/CSS ───────────────────
@@ -864,28 +861,30 @@ app.use(['/api/files/mkdir', '/api/files/rename', '/api/files/copy',
           '/api/files/write'], requireAuth);
 
 // ── Conversation management ───────────────────────────────────────────────────
+// Everybody has their own chats: somebody else's looks like it does not exist.
+const ownChat = (key, options) => (req, res, next) => (ownsChat(req.params[key], chatOwner(req.user), options) ? next() : res.status(404).json({ error: 'Not found' }));
 app.get('/api/conversations', (req, res) => {
-  res.json(listConversations());
+  res.json(listConversations(chatOwner(req.user)));
 });
 
 app.post('/api/conversations', (req, res) => {
-  const id = createConversation(req.body.title || 'New chat');
+  const id = createConversation(req.body.title || 'New chat', chatOwner(req.user));
   res.json({ id });
 });
 
-app.get('/api/conversations/:id', (req, res) => {
+app.get('/api/conversations/:id', ownChat('id'), (req, res) => {
   const conv = getConversation(req.params.id);
   if (!conv) return res.status(404).json({ error: 'Not found' });
   res.json({ ...conv, messages: getFullMessages(req.params.id) });
 });
 
-app.patch('/api/conversations/:id', (req, res) => {
+app.patch('/api/conversations/:id', ownChat('id'), (req, res) => {
   if (!getConversation(req.params.id)) return res.status(404).json({ error: 'Not found' });
   if (req.body.title) renameConversation(req.params.id, req.body.title);
   res.json({ ok: true });
 });
 
-app.delete('/api/conversations/:id', (req, res) => {
+app.delete('/api/conversations/:id', ownChat('id'), (req, res) => {
   deleteConversation(req.params.id);
   res.json({ ok: true });
 });
@@ -972,7 +971,7 @@ app.post('/api/agy/chat', async (req, res) => {
 
 attachChatRoutes(app, requireAuth);
 
-app.get('/api/project/:conversationId', requireAuth, (req, res) => {
+app.get('/api/project/:conversationId', requireAuth, ownChat('conversationId', { make: true }), (req, res) => {
   try {
     const data = getProject(req.params.conversationId);
     res.json(data);
@@ -981,7 +980,7 @@ app.get('/api/project/:conversationId', requireAuth, (req, res) => {
   }
 });
 
-app.post('/api/project/:conversationId', requireAuth, express.json({ limit: '5mb' }), (req, res) => {
+app.post('/api/project/:conversationId', requireAuth, ownChat('conversationId', { make: true }), express.json({ limit: '5mb' }), (req, res) => {
   try {
     const { preview_html } = req.body;
     if (typeof preview_html !== 'string') return res.status(400).json({ error: 'preview_html required' });
@@ -992,7 +991,7 @@ app.post('/api/project/:conversationId', requireAuth, express.json({ limit: '5mb
   }
 });
 
-app.post('/api/compact/:conversationId', async (req, res) => {
+app.post('/api/compact/:conversationId', ownChat('conversationId'), async (req, res) => {
   const { conversationId } = req.params;
   if (!conversationId) return res.status(400).json({ error: 'conversationId required' });
   try {
@@ -1022,6 +1021,10 @@ app.get('/api/settings', (req, res) => {
   const settings = loadSettings();
   const { openaiApiKey, bibleApiKey, googleClientSecret, ...safe } = settings;
   safe.hasApiKey = !!(process.env.OPENAI_API_KEY || openaiApiKey);
+  if (!req.user.owner) { // how things look, without the owner's instructions and services
+    const { aiModel, language, dashboard, assistantName, assistantAvatar, greetingMessage, fontSize, bubbleRadius, memoryEnabled, webSearchEnabled } = safe;
+    return res.json({ aiModel, language, dashboard, assistantName, assistantAvatar, greetingMessage, fontSize, bubbleRadius, memoryEnabled, webSearchEnabled, userName: req.user.firstName });
+  }
   res.json(safe);
 });
 
@@ -1251,7 +1254,8 @@ attachCursorChatApi(app, {
       for (const row of rows) {
         let data = {};
         try { data = JSON.parse(row.data || '{}'); } catch { continue; }
-        if (!data.agentDoneNotify) continue;
+        const person = userById(row.userId);
+        if (!data.agentDoneNotify || !mayEnter(person) || !can(person, 'terminal')) continue;
         sendPushToUser(`dash:${row.userId}`, {
           title: isError ? 'Agent stopped with an error' : 'Agent finished',
           body: preview || title || 'Agent finished',
@@ -1316,7 +1320,9 @@ app.post('/api/docker/:id/:action', async (req, res) => {
 
 const ALLOWED_ROOTS = defaultAllowedRoots();
 
-function safePath(p, { write = false } = {}) {
+/** `whole`: the action takes everything in the folder. Members get their own, stricter check. */
+function safePath(req, p, { write = false, whole = false } = {}) {
+  if (!req.user.owner) p = memberPath(req.user, p, { write, whole });
   const resolved = path.resolve(p || userHome());
   const normRoots = ALLOWED_ROOTS.map((r) => path.resolve(r));
   if (!normRoots.some(r => resolved === r || resolved.startsWith(r + path.sep) || resolved.startsWith(r + '/'))) {
@@ -1339,7 +1345,7 @@ function invalidateFilesMeta(p) {
 
 app.get('/api/files', async (req, res) => {
   try {
-    const dir = safePath(req.query.path);
+    const dir = safePath(req, req.query.path);
     const offset = Math.max(0, parseInt(req.query.offset, 10) || 0);
     const paginate = req.query.limit != null && String(req.query.limit) !== '';
     const limit = paginate ? Math.min(400, Math.max(1, parseInt(req.query.limit, 10) || 80)) : null;
@@ -1354,6 +1360,8 @@ app.get('/api/files', async (req, res) => {
       isDir: e.isDirectory(),
       isSymlink: e.isSymbolicLink(),
     }));
+    const shown = memberFilter(req.user, dir);
+    list = list.filter((e) => shown(e.path, e.isSymlink));
 
     const nameSort = (a, b) => {
       if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
@@ -1374,10 +1382,10 @@ app.get('/api/files', async (req, res) => {
       let withStat;
       const hit = filesMetaCache.get(dir);
       if (hit && Date.now() - hit.at < FILES_META_TTL_MS) {
-        withStat = hit.items.slice();
+        withStat = hit.items.filter((e) => shown(e.path, e.isSymlink));
       } else {
         withStat = (await Promise.all(list.map(attachStat))).filter(Boolean);
-        filesMetaCache.set(dir, { at: Date.now(), items: withStat });
+        if (req.user.owner) filesMetaCache.set(dir, { at: Date.now(), items: withStat }); // a member's list can be shorter
       }
       withStat.sort((a, b) => {
         if (sort === 'mtime') {
@@ -1420,7 +1428,7 @@ app.get('/api/files', async (req, res) => {
 const FOLDER_PREVIEW_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'avif', 'heic', 'tiff']);
 app.get('/api/files/folder-preview', async (req, res) => {
   try {
-    const dir = safePath(req.query.path);
+    const dir = safePath(req, req.query.path);
     const entries = await readdir(dir, { withFileTypes: true });
     const images = [];
     for (const e of entries) {
@@ -1446,7 +1454,7 @@ app.get('/api/files/folder-preview', async (req, res) => {
 
 app.post('/api/files/mkdir', async (req, res) => {
   try {
-    const p = safePath(req.body.path, { write: true });
+    const p = safePath(req, req.body.path, { write: true });
     await mkdir(p, { recursive: true });
     invalidateFilesMeta(p);
     res.json({ ok: true });
@@ -1457,8 +1465,8 @@ app.post('/api/files/mkdir', async (req, res) => {
 
 app.post('/api/files/rename', async (req, res) => {
   try {
-    const from = safePath(req.body.from, { write: true });
-    const to   = safePath(req.body.to, { write: true });
+    const from = safePath(req, req.body.from, { write: true, whole: true });
+    const to   = safePath(req, req.body.to, { write: true });
     await rename(from, to);
     invalidateFilesMeta(from);
     invalidateFilesMeta(to);
@@ -1470,8 +1478,8 @@ app.post('/api/files/rename', async (req, res) => {
 
 app.post('/api/files/copy', async (req, res) => {
   try {
-    const from = safePath(req.body.from);
-    const to   = safePath(req.body.to, { write: true });
+    const from = safePath(req, req.body.from, { whole: true });
+    const to   = safePath(req, req.body.to, { write: true });
     const s = await stat(from);
     if (s.isDirectory()) {
       await execFileRaw('cp', ['-r', '--', from, to]);
@@ -1487,8 +1495,8 @@ app.post('/api/files/copy', async (req, res) => {
 
 app.post('/api/files/move', async (req, res) => {
   try {
-    const from = safePath(req.body.from, { write: true });
-    const to   = safePath(req.body.to, { write: true });
+    const from = safePath(req, req.body.from, { write: true, whole: true });
+    const to   = safePath(req, req.body.to, { write: true });
     await rename(from, to);
     invalidateFilesMeta(from);
     invalidateFilesMeta(to);
@@ -1496,8 +1504,8 @@ app.post('/api/files/move', async (req, res) => {
   } catch (err) {
     // cross-device: fallback to cp + rm
     try {
-      const from2 = safePath(req.body.from);
-      const to2   = safePath(req.body.to, { write: true });
+      const from2 = safePath(req, req.body.from, { write: true, whole: true });
+      const to2   = safePath(req, req.body.to, { write: true });
       await execFileRaw('mv', ['--', from2, to2]);
       invalidateFilesMeta(from2);
       invalidateFilesMeta(to2);
@@ -1510,7 +1518,7 @@ app.post('/api/files/move', async (req, res) => {
 
 app.post('/api/files/delete', async (req, res) => {
   try {
-    const p = safePath(req.body.path, { write: true });
+    const p = safePath(req, req.body.path, { write: true, whole: true });
     const s = await stat(p);
     if (s.isDirectory()) await rm(p, { recursive: true, force: true });
     else await unlink(p);
@@ -1523,14 +1531,15 @@ app.post('/api/files/delete', async (req, res) => {
 
 app.get('/api/files/download', async (req, res) => {
   try {
-    const p = safePath(req.query.path);
+    const p = safePath(req, req.query.path);
     const s = await stat(p);
     if (s.isDirectory()) {
       res.setHeader('Content-Disposition', `attachment; filename="${path.basename(p)}.zip"`);
       res.setHeader('Content-Type', 'application/zip');
-      const archive = archiver('zip', { zlib: { level: 6 } });
+      const archive = new ZipArchive({ zlib: { level: 6 } });
+      archive.on('error', (err) => { console.error('Folder download:', err.message); res.destroy(); });
       archive.pipe(res);
-      archive.directory(p, path.basename(p));
+      archive.directory(p, path.basename(p), req.user.owner ? undefined : (e) => (memberSees(req.user, path.join(p, e.name)) ? e : false));
       await archive.finalize();
     } else {
       res.setHeader('Content-Disposition', `attachment; filename="${path.basename(p)}"`);
@@ -1546,7 +1555,7 @@ app.get('/api/files/download', async (req, res) => {
 const uploadFiles = multer({ storage: multer.memoryStorage(), limits: { fileSize: 500 * 1024 * 1024 } });
 app.post('/api/files/upload', uploadFiles.array('files'), async (req, res) => {
   try {
-    const dir = safePath(req.body.path, { write: true });
+    const dir = safePath(req, req.body.path, { write: true });
     if (!req.files?.length) return res.status(400).json({ error: 'no files' });
     let relPaths = [];
     try { relPaths = JSON.parse(req.body.relPaths || '[]'); } catch {}
@@ -1557,7 +1566,7 @@ app.post('/api/files/upload', uploadFiles.array('files'), async (req, res) => {
       const relRaw = relPaths[i] || f.originalname;
       const rel = relRaw.replace(/\\/g, '/').replace(/^\/+/, '');
       const dest = path.join(dir, rel);
-      safePath(dest);
+      safePath(req, dest, { write: true });
       await fs.promises.mkdir(path.dirname(dest), { recursive: true });
       return writeFile(dest, f.buffer);
     }));
@@ -1586,7 +1595,7 @@ const extOf = p => path.extname(p).slice(1).toLowerCase();
 
 app.get('/api/files/thumb', async (req, res) => {
   try {
-    const p = safePath(req.query.path);
+    const p = safePath(req, req.query.path);
     const ext = extOf(p);
     if (!VIDEO_EXT.has(ext) && !IMAGE_EXT.has(ext)) return res.status(400).json({ error: 'not previewable' });
     const s = await stat(p);
@@ -1623,10 +1632,12 @@ app.get('/api/files/thumb', async (req, res) => {
 
 app.get('/api/files/raw', async (req, res) => {
   try {
-    const p = safePath(req.query.path);
+    const p = safePath(req, req.query.path);
     const s = await stat(p);
     if (s.isDirectory()) return res.status(400).json({ error: 'is directory' });
     const type = MIME[extOf(p)] || 'application/octet-stream';
+    // Opened as a page, a drawing (svg) could run its own scripts as whoever opens it.
+    res.set({ 'Content-Security-Policy': "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'", 'X-Content-Type-Options': 'nosniff' });
     res.setHeader('Content-Type', type);
     res.setHeader('Accept-Ranges', 'bytes');
     const range = req.headers.range;
@@ -1653,7 +1664,7 @@ app.get('/api/files/raw', async (req, res) => {
 
 app.post('/api/files/write', async (req, res) => {
   try {
-    const p = safePath(req.body.path, { write: true });
+    const p = safePath(req, req.body.path, { write: true });
     const s = await stat(p);
     if (s.isDirectory()) return res.status(400).json({ error: 'is directory' });
     await writeFile(p, req.body.content ?? '', 'utf8');
@@ -1666,7 +1677,7 @@ app.post('/api/files/write', async (req, res) => {
 const TRANSCODE_HEIGHTS = { 480: 480, 720: 720, 1080: 1080 };
 app.get('/api/files/transcode', async (req, res) => {
   try {
-    const p = safePath(req.query.path);
+    const p = safePath(req, req.query.path);
     const s = await stat(p);
     if (s.isDirectory()) return res.status(400).json({ error: 'is directory' });
     const h = TRANSCODE_HEIGHTS[req.query.q];
@@ -1704,7 +1715,7 @@ app.get('/api/files/transcode', async (req, res) => {
 
 app.get('/api/files/probe', async (req, res) => {
   try {
-    const p = safePath(req.query.path);
+    const p = safePath(req, req.query.path);
     const { stdout } = await execFileRaw('ffprobe', ['-v', 'quiet', '-print_format', 'json', '-show_format', '-show_streams', p], { timeout: 10000 });
     const info = JSON.parse(stdout);
     const v = (info.streams || []).find(st => st.codec_type === 'video');
@@ -1740,17 +1751,19 @@ async function diskUsage(mp) {
 // ── Fast file analytics scan (single find call, returns flat file list) ───────
 app.get('/api/files/scan', async (req, res) => {
   try {
-    const root = safePath(req.query.path || userHome());
-    const depth = Math.min(parseInt(req.query.depth || '2', 10), 4);
+    const root = safePath(req, req.query.path);
+    const depth = Math.min(parseInt(req.query.depth, 10) || 2, 4);
     // find: print type, size, mtime (epoch), full path — skip node_modules, .git, .cache, proc-like dirs
-    const cmd = `find ${JSON.stringify(root)} -maxdepth ${depth} \\( -name 'node_modules' -o -name '.git' -o -name '.cache' -o -name '__pycache__' -o -name '.npm' -o -name '.nvm' \\) -prune -o -printf '%y\\t%s\\t%.10T@\\t%p\\n' 2>/dev/null`;
-    const { stdout } = await execRaw(cmd, { timeout: 15000, maxBuffer: 50 * 1024 * 1024 });
+    const skip = ['node_modules', '.git', '.cache', '__pycache__', '.npm', '.nvm'].flatMap((n, i) => [...(i ? ['-o'] : []), '-name', n]);
+    const { stdout } = await execFileRaw('find', [root, '-maxdepth', String(depth), '(', ...skip, ')', '-prune', '-o', '-printf', '%y\\t%s\\t%.10T@\\t%p\\n'],
+      { timeout: 15000, maxBuffer: 50 * 1024 * 1024 }).catch((err) => ({ stdout: err.stdout || '' })); // folders it may not open are left out
+    const shown = memberFilter(req.user, root);
     const items = [];
     for (const line of stdout.split('\n')) {
       if (!line) continue;
       const [type, sizeStr, mtimeStr, ...pathParts] = line.split('\t');
       const filePath = pathParts.join('\t');
-      if (!filePath || filePath === root) continue;
+      if (!filePath || filePath === root || !shown(filePath, type === 'l')) continue;
       items.push({
         path: filePath,
         name: path.basename(filePath),
@@ -1795,6 +1808,13 @@ app.get('/api/drives', async (req, res) => {
       system: true,
     });
 
+    if (!req.user.owner) { // the folders shared with this person, or the drives they can open
+      const places = Array.isArray(req.user.access.folders)
+        ? memberRoots(req.user).map((p, i) => ({ label: path.basename(p) || p, path: p, fstype: '', size: null, system: i === 0, shared: true }))
+        : drives;
+      drives.splice(0, drives.length, ...places.filter((d) => memberSees(req.user, d.path)));
+    }
+
     // Attach live disk usage for each drive.
     await Promise.all(drives.map(async d => {
       d.usage = await diskUsage(d.path);
@@ -1809,7 +1829,7 @@ app.get('/api/drives', async (req, res) => {
 // ── AI file search (the connected AI reads the query, then we search) ─────────
 app.post('/api/files/ai-search', async (req, res) => {
   try {
-    const root = safePath(req.body.root || req.body.path, { write: true });
+    const root = safePath(req, req.body.root || req.body.path);
     const query = (req.body.query || '').trim();
     if (!query) return res.json({ items: [], interpretation: null });
 
@@ -1856,6 +1876,7 @@ Infer sensible values. If the user just typed a plain word, put it in "name". Ou
     ).catch(e => ({ stdout: '' }));
 
     const items = [];
+    const shown = memberFilter(req.user, root);
     for (const line of stdout.split('\n')) {
       if (!line) continue;
       const tab1 = line.indexOf('\t');
@@ -1867,6 +1888,7 @@ Infer sensible values. If the user just typed a plain word, put it in "name". Ou
       const base = full.slice(full.lastIndexOf('/') + 1);
       const ext = base.includes('.') ? base.slice(base.lastIndexOf('.') + 1).toLowerCase() : '';
 
+      if (!shown(full, false)) continue;
       if (exts.size && !exts.has(ext)) continue;
       if (nameNeedle && !base.toLowerCase().includes(nameNeedle)) continue;
       if (minBytes && size < minBytes) continue;
@@ -2007,7 +2029,7 @@ server.keepAliveTimeout = 120_000;
 server.headersTimeout = 125_000;
 if (typeof server.requestTimeout === 'number') server.requestTimeout = 0;
 if (typeof server.timeout === 'number') server.timeout = 0;
-attachTerminalServer(server, sessionMiddleware);
+attachTerminalServer(server, sessionMiddleware, socketAllowed);
 listenPrivately(PORT, () => {
   listening = true;
   bootPhase = 'listening';

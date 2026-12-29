@@ -132,10 +132,11 @@ async function readAnswer(stream, emit) {
 }
 
 // ── What the model is told ───────────────────────────────────────────────────
-function instructions(prefix, { tools, web }) {
+function instructions(prefix, { tools, web, user = 0, name }) {
   const parts = [get('systemPrompt'), `Today is ${new Date().toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' })}.`];
+  if (name) parts.push(`You are talking with ${name}, a guest on this dashboard and not its owner. This replaces any other name or facts about the user above.`);
   if (language() !== 'en') parts.push(`Answer in ${LANGUAGES[language()]}, unless the user writes in another language.`);
-  const known = get('memoryEnabled') === false ? [] : listMemories();
+  const known = get('memoryEnabled') === false ? [] : listMemories(user);
   if (known.length) parts.push(`What you remember about the user:\n${known.map((m) => `${m.id}. ${m.text}`).join('\n').slice(0, 8000)}`);
   if (tools) {
     parts.push(`You have tools. Use them when they help and don't announce it.${web ? ' Search the web for anything that may have changed since you were trained, and link the pages you used as [title](address).' : ''} `
@@ -215,7 +216,7 @@ const ROUNDS = 12;
  * Answers one message and saves both. `emit` gets what happens on the way: text, thinking, step (a tool), context.
  * `ask(tool, detail, why)` asks the owner and resolves to true or false.
  */
-export async function streamChat(conversationId, message, { prefix, files = [], effort = 'high', web = true, useTools = true, emit = () => {}, ask = async () => false, signal } = {}) {
+export async function streamChat(conversationId, message, { prefix, files = [], effort = 'high', web = true, useTools = true, emit = () => {}, ask = async () => false, signal, user = 0, name = '', commands = true } = {}) {
   appendMessage(conversationId, 'user', message, files.length ? { files } : undefined);
   autoTitle(conversationId, message);
 
@@ -225,7 +226,7 @@ export async function streamChat(conversationId, message, { prefix, files = [], 
   const maxTokens = Math.min(Number(get('maxTokens')) || 8192, Math.floor(size / 3));
   const saved = getThread(conversationId);
   const thread = [...saved.slice(0, saved[0]?.role === 'system' ? 1 : 0), ...saved.filter((m) => m.role !== 'system').slice(-(Number(get('historyLimit')) || 40))].map(forModel);
-  const ctx = { conversationId, ask, signal, outside: files.length > 0, seen: new Set(), limit: Math.min(16_000, Math.floor(size * 0.6)) };
+  const ctx = { conversationId, user, commands, ask, signal, outside: files.length > 0, seen: new Set(), limit: Math.min(16_000, Math.floor(size * 0.6)) };
   for (const m of saved) {
     const links = m.role === 'user' ? linksIn(m.content) : (m.extra?.steps || []).flatMap((s) => (s.links || []).map((l) => l.url));
     links.forEach((u) => { try { ctx.seen.add(new URL(u).href.split('#')[0]); } catch {} });
@@ -240,9 +241,9 @@ export async function streamChat(conversationId, message, { prefix, files = [], 
     emit(event);
   };
 
-  const tools = useTools ? toolsFor({ webSearch: web, hasLinks: ctx.seen.size > 0 }) : undefined;
+  const tools = useTools ? toolsFor({ webSearch: web, hasLinks: ctx.seen.size > 0, commands }) : undefined;
   const messages = () => {
-    const system = { role: 'system', content: instructions(prefix, { tools: useTools && !refusedBy(conn, model).has('tools'), web }) };
+    const system = { role: 'system', content: instructions(prefix, { tools: useTools && !refusedBy(conn, model).has('tools'), web, user, name }) };
     return [system, ...fitting(thread, size - maxTokens - estimateTokens([system]) - (tools ? 1000 : 200))];
   };
   let working = messages();

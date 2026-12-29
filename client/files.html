@@ -186,6 +186,7 @@
     #files-home { display: none; flex-direction: column; gap: 18px; margin-bottom: 8px; }
     #files-home.visible { display: flex; }
     .fh-section { display: flex; flex-direction: column; gap: 10px; }
+    .fh-section[hidden] { display: none; }
     .fh-title {
       font-size: 12px; font-weight: 650; color: var(--text); letter-spacing: -0.01em;
       display: flex; align-items: center; gap: 8px;
@@ -1532,7 +1533,9 @@ function updateHomePanel() {
     bindHomeTileEvents(el);
   };
   const quick = document.getElementById('fh-quick');
-  setTiles(quick, QUICK_ACCESS_DEFS.map(d => ({
+  const shared = drivesCache.filter(d => d.shared);
+  quick.parentElement.querySelector('.fh-sub').textContent = shared.length ? 'Folders shared with you' : 'Desktop, Downloads, Videos…';
+  setTiles(quick, shared.length ? shared.map(d => ({ path: d.path, name: d.label, icon: 'folder' })) : QUICK_ACCESS_DEFS.map(d => ({
     path: joinHome(d.folder),
     name: d.name,
     icon: d.icon,
@@ -1969,7 +1972,7 @@ function toggleDrivesMenu(anchor) {
         ? `${fmtGB(u.used)} of ${fmtGB(u.total)} used${pct!=null?` · ${pct}%`:''}`
         : (d.size ? `${d.size} total` : 'usage unavailable');
       return `<button class="dm-item" data-path="${d.path.replace(/"/g,'&quot;')}" title="${d.path}">
-        <div class="dm-head">${DRIVE_SVG}<span class="dm-label">${d.label}</span>${d.fstype?`<span class="dm-fs">${d.fstype}</span>`:''}</div>
+        <div class="dm-head">${DRIVE_SVG}<span class="dm-label">${String(d.label).replace(/[&<]/g, (c) => ({ '&': '&amp;', '<': '&lt;' }[c]))}</span>${d.fstype?`<span class="dm-fs">${d.fstype}</span>`:''}</div>
         ${bar}
         <div class="dm-usage">${usageLine}</div>
       </button>`;
@@ -4543,9 +4546,9 @@ async function loadDrives() {
     const box = document.getElementById('drives-list');
     if (!drives || !drives.length) { box.innerHTML = `<div style="padding:4px 14px;font-size:11px;color:var(--subtle)">No extra drives</div>`; return; }
     box.innerHTML = drives.map(d => `
-      <a href="#" class="nav-item" data-drive="${d.path.replace(/"/g,'&quot;')}" title="${d.path}${d.readonly?' (read-only)':''}">
+      <a href="#" class="nav-item" data-drive="${d.path.replace(/"/g,'&quot;')}" title="${d.path.replace(/"/g,'&quot;')}${d.readonly?' (read-only)':''}">
         ${DRIVE_SVG}
-        <span style="flex:1;overflow:hidden;text-overflow:ellipsis">${d.label}</span>
+        <span style="flex:1;overflow:hidden;text-overflow:ellipsis">${String(d.label).replace(/[&<]/g, (c) => ({ '&': '&amp;', '<': '&lt;' }[c]))}</span>
         ${d.readonly ? `<span style="font-size:9px;color:#f59e0b;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:3px;padding:1px 4px;flex-shrink:0">RO</span>` : ''}
         ${d.size ? `<span style="font-size:10px;color:var(--subtle)">${d.size}</span>` : ''}
       </a>`).join('');

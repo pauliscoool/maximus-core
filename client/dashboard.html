@@ -2170,7 +2170,7 @@
             </div>
           </div>
           <!-- Docker -->
-          <div>
+          <div id="docker-box">
             <div class="section-header">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="2" y="8" width="4" height="4"/><rect x="8" y="8" width="4" height="4"/><rect x="14" y="8" width="4" height="4"/><rect x="8" y="2" width="4" height="4"/><path d="M20 12h2v4a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-4"/></svg>
               <span class="section-title">Docker</span>
@@ -2605,6 +2605,8 @@
 <script src="/speech-dedupe.js?v=4"></script>
 <script src="/terminal-clipboard.js?v=1"></script>
 <script>
+// What the signed-in person may not use (whoIsHere() in shared-sidebar.js). Only for the look: the server checks everything.
+const lacks = (what) => (document.documentElement.dataset.lacks || '').split(' ').includes(what);
 // ── Toast system ──────────────────────────────────────────────────────────────
 const toastContainer = document.getElementById('toast-container');
 const shownAlerts = new Set();
@@ -4724,7 +4726,7 @@ setTimeout(() => { loadDocker(); }, 50);
 let lastDockerFingerprint = '';
 
 async function loadDocker({ force = false } = {}) {
-  if (updatesFrozen) return;
+  if (updatesFrozen || (lacks('server') && lacks('manage'))) return;
   try {
     const r = await fetch(force ? '/api/docker?force=1' : '/api/docker');
     if (!r.ok) return;
@@ -6334,6 +6336,7 @@ function isDefaultLabel(label) {
 }
 
 function mkTerm(termId, label, opts = {}) {
+  if (lacks('terminal')) return null;
   // Never open the same server session twice — stale cache used to duplicate tabs
   const existingLid = lidFromTermId(termId);
   if (existingLid != null) {
@@ -8801,6 +8804,7 @@ function setBootBanner(text, state) {
       window.location.href = '/login';
       return;
     }
+    if (res.status === 403) { setBootBanner('Ready', 'ready'); return; } // no Terminal for this person; __restoringTerminals stays on, so nothing asks again
     const sessions = await res.json();
     const liveSessions = Array.isArray(sessions)
       ? sessions.filter(s => s && s.id && s.alive !== false)
@@ -9080,6 +9084,7 @@ let cmdSelected  = 0;
 let filteredCmds = [];
 
 function openCmdBar() {
+  if (lacks('terminal')) return; // these commands run there
   cmdOverlay.classList.add('open');
   cmdInput.value = '';
   renderCmdResults('');
@@ -9689,7 +9694,7 @@ drawHistoryChart();
 let logLive = false;
 
 async function loadLogPreview() {
-  if (updatesFrozen || !sectionOnScreen.logs) return;
+  if (updatesFrozen || !sectionOnScreen.logs || lacks('server')) return;
   try {
     const r = await fetch('/api/logs/journal');
     const { lines } = await r.json();

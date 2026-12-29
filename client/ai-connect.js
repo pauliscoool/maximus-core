@@ -83,18 +83,20 @@
       text, el('button', { type: 'submit', className: 'line', textContent: 'Add' }), note);
     box.replaceChildren(el('h3', { textContent: 'Memory' }),
       el('p', { textContent: 'Facts the AI keeps for every chat. It adds them when you say "remember", and you can change them here. They stay on this computer and are sent only to the AI you chat with.' }),
-      el('label', { className: 'check' }, use, 'Use memory in chats'),
+      ...(document.documentElement.dataset.lacks ? [] : [el('label', { className: 'check' }, use, 'Use memory in chats')]),
       ...known.map((m) => el('div', { className: 'row' }, el('div', { className: 'grow', textContent: m.text }),
         el('button', { type: 'button', textContent: 'Forget', onclick: async () => { await api(`memory/${m.id}`, 'DELETE'); memory(box); } }))), form);
   }
 
   function open(where) {
+    const member = Boolean(document.documentElement.dataset.lacks); // somebody the owner added: only their own memories
+    const title = member ? 'What the AI remembers about you' : 'AI connections and memory';
     if (!win) {
       const section = Object.fromEntries(['models', 'local', 'add', 'search', 'memory'].map((k) => [k, el('section')]));
       const close = el('button', { type: 'button', className: 'close', textContent: '✕', onclick: () => win.close() });
       close.setAttribute('aria-label', 'Close');
-      win = el('dialog', { className: 'ai-window' }, el('header', {}, el('h2', { textContent: 'AI connections and memory' }), close), el('div', { className: 'body' }, ...Object.values(section)));
-      win.setAttribute('aria-label', 'AI connections and memory');
+      win = el('dialog', { className: 'ai-window' }, el('header', {}, el('h2', { textContent: title }), close), el('div', { className: 'body' }, ...(member ? [section.memory] : Object.values(section))));
+      win.setAttribute('aria-label', title);
       win.onclick = (e) => { if (e.target === win) win.close(); };
       win.section = section;
       document.body.append(win);
@@ -103,7 +105,7 @@
     if (!section.models.childNodes.length) section.models.append(el('p', { textContent: 'Looking for AI on this computer…' }));
     win.showModal();
     const failed = (box) => (err) => box.replaceChildren(el('p', { textContent: err.message }));
-    return Promise.all([models(section).catch(failed(section.models)), memory(section.memory).catch(failed(section.memory))])
+    return Promise.all([!member && models(section).catch(failed(section.models)), memory(section.memory).catch(failed(section.memory))])
       .then(() => { if (where === 'memory') section.memory.scrollIntoView({ block: 'start' }); });
   }
 

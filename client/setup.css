@@ -1,0 +1,35 @@
+/* The first screens: setting up (setup.html) and joining with a link (join.html). */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: #000; color: #fff; font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.card { width: 100%; max-width: 440px; background: #111; border: 1px solid #2a2a2a; border-radius: 18px; padding: 30px 28px; }
+.bars { display: flex; gap: 6px; margin-bottom: 26px; }
+.bars i { flex: 1; height: 4px; border-radius: 2px; background: #262626; transition: background-color .3s; }
+.bars i.on { background: #fff; }
+section { display: none; }
+section.on { display: block; animation: fade .3s ease; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+img.logo { width: 250px; max-width: 100%; height: auto; display: block; margin-bottom: 18px; }
+h1 { font-size: 1.35rem; letter-spacing: -.02em; margin-bottom: 8px; }
+p, li { color: #a3a3a3; font-size: .9rem; line-height: 1.55; }
+ul, ol { padding-left: 1.15rem; margin-top: 10px; }
+label { display: block; font-size: .78rem; color: #999; margin: 14px 0 5px; }
+input {
+  width: 100%; padding: 11px 13px; background: #0a0a0a; border: 1px solid #2d2d2d;
+  border-radius: 9px; color: #fff; font-size: .95rem;
+}
+input:focus { outline: none; border-color: #fff; }
+.hint { font-size: .75rem; color: #777; margin-top: 5px; }
+.row { display: flex; gap: 10px; margin-top: 24px; }
+button, a.button {
+  flex: 1; display: block; text-align: center; text-decoration: none; padding: 13px; border-radius: 9px;
+  font: 700 .95rem/1.2 inherit; font-family: inherit; cursor: pointer; border: 1px solid #fff; background: #fff; color: #000;
+}
+a.button.ghost { background: transparent; color: #fff; border-color: #2d2d2d; }
+button.ghost { flex: 0 0 96px; background: transparent; color: #fff; border-color: #2d2d2d; }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, a.button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.error { display: none; margin-top: 14px; padding: 9px 12px; border-radius: 8px; font-size: .82rem; background: #1a1010; border: 1px solid #552020; color: #ff8080; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

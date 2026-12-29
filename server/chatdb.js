@@ -48,6 +48,10 @@ db.exec(`
 `);
 // Attached files and pictures of a question, or the steps and thinking behind an answer (JSON).
 if (!db.pragma('table_info(messages)').some((c) => c.name === 'extra')) db.exec('ALTER TABLE messages ADD COLUMN extra TEXT');
+// Whose it is: 0 is the owner, other numbers are the people they added (users.js).
+for (const table of ['conversations', 'memories']) {
+  if (!db.pragma(`table_info(${table})`).some((c) => c.name === 'user_id')) db.exec(`ALTER TABLE ${table} ADD COLUMN user_id INTEGER NOT NULL DEFAULT 0`);
+}
 try { fs.chmodSync(path.join(dataDir(), 'chats.db'), 0o600); } catch {} // it holds API keys
 
 // Prune conversations older than 30 days on startup
@@ -55,15 +59,28 @@ const pruneAge = Date.now() - (30 * 24 * 60 * 60 * 1000);
 db.prepare('DELETE FROM conversations WHERE updated_at < ?').run(pruneAge);
 
 
-export function createConversation(title = 'New chat') {
+export function createConversation(title = 'New chat', user = 0) {
   const id = randomUUID();
   const now = Date.now();
-  db.prepare('INSERT INTO conversations (id, title, created_at, updated_at) VALUES (?,?,?,?)').run(id, title, now, now);
+  db.prepare('INSERT INTO conversations (id, title, created_at, updated_at, user_id) VALUES (?,?,?,?,?)').run(id, title, now, now, user);
   return id;
 }
 
-export function listConversations() {
-  return db.prepare('SELECT id, title, created_at, updated_at FROM conversations ORDER BY updated_at DESC LIMIT 100').all();
+export function listConversations(user = 0) {
+  return db.prepare('SELECT id, title, created_at, updated_at FROM conversations WHERE user_id=? ORDER BY updated_at DESC LIMIT 100').all(user);
+}
+
+/** True when this chat belongs to this person. A chat that does not exist yet becomes theirs with `make`. */
+export function ownsChat(id, user, { make = false } = {}) {
+  const row = db.prepare('SELECT user_id FROM conversations WHERE id=?').get(id);
+  if (!row && make) ensureConversation(id, user);
+  return row ? row.user_id === user : make;
+}
+
+export function forgetPerson(user) {
+  if (!user) return;
+  db.prepare('DELETE FROM conversations WHERE user_id=?').run(user);
+  db.prepare('DELETE FROM memories WHERE user_id=?').run(user);
 }
 
 export function getConversation(id) {
@@ -99,26 +116,26 @@ export function rewindTo(conversationId, text) {
 }
 
 /** Looks through past chats for all of these words. */
-export function searchMessages(query, except, limit = 8) {
+export function searchMessages(query, except, user = 0, limit = 8) {
   const words = String(query).split(/\s+/).filter(Boolean).slice(0, 8);
   if (!words.length) return [];
   const like = words.map((w) => `%${w.replace(/[\\%_]/g, '\\$&')}%`);
   return db.prepare(`SELECT c.title, m.role, m.content, m.created_at FROM messages m JOIN conversations c ON c.id = m.conversation_id
-    WHERE m.conversation_id != ? AND ${words.map(() => "m.content LIKE ? ESCAPE '\\'").join(' AND ')} ORDER BY m.id DESC LIMIT ?`).all(except || '', ...like, limit);
+    WHERE m.conversation_id != ? AND c.user_id = ? AND ${words.map(() => "m.content LIKE ? ESCAPE '\\'").join(' AND ')} ORDER BY m.id DESC LIMIT ?`).all(except || '', user, ...like, limit);
 }
 
-export const listMemories = () => db.prepare('SELECT id, text, created_at FROM memories ORDER BY id').all();
-export function addMemory(text) {
+export const listMemories = (user = 0) => db.prepare('SELECT id, text, created_at FROM memories WHERE user_id=? ORDER BY id').all(user);
+export function addMemory(text, user = 0) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 500);
   if (!clean) return null;
-  const known = listMemories();
+  const known = listMemories(user);
   const same = known.find((m) => m.text.toLowerCase() === clean.toLowerCase());
   if (same) return same;
   if (known.length >= 200) throw new Error('Memory is full (200 notes). Remove some first.');
-  return { id: Number(db.prepare('INSERT INTO memories (text, created_at) VALUES (?,?)').run(clean, Date.now()).lastInsertRowid), text: clean };
+  return { id: Number(db.prepare('INSERT INTO memories (text, created_at, user_id) VALUES (?,?,?)').run(clean, Date.now(), user).lastInsertRowid), text: clean };
 }
-export const deleteMemory = (id) => db.prepare('DELETE FROM memories WHERE id=?').run(Number(id)).changes > 0;
-export const clearMemories = () => db.prepare('DELETE FROM memories').run().changes;
+export const deleteMemory = (id, user = 0) => db.prepare('DELETE FROM memories WHERE id=? AND user_id=?').run(Number(id), user).changes > 0;
+export const clearMemories = (user = 0) => db.prepare('DELETE FROM memories WHERE user_id=?').run(user).changes;
 
 export const savedConnections = (kind) => db.prepare('SELECT * FROM ai_connections WHERE kind=? ORDER BY id').all(kind);
 export const addConnection = ({ kind, provider, name, base = '', key = '' }) =>
@@ -129,11 +146,11 @@ export function getMessages(conversationId) {
   return db.prepare('SELECT role, content FROM messages WHERE conversation_id=? ORDER BY id').all(conversationId);
 }
 
-export function ensureConversation(id) {
+export function ensureConversation(id, user = 0) {
   const existing = db.prepare('SELECT id FROM conversations WHERE id=?').get(id);
   if (!existing) {
     const now = Date.now();
-    db.prepare('INSERT INTO conversations (id, title, created_at, updated_at) VALUES (?,?,?,?)').run(id, 'New chat', now, now);
+    db.prepare('INSERT INTO conversations (id, title, created_at, updated_at, user_id) VALUES (?,?,?,?,?)').run(id, 'New chat', now, now, user);
   }
 }
 

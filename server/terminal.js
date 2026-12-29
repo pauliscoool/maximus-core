@@ -972,7 +972,7 @@ export function renameSession(termId, newLabel) {
 }
 
 
-export function attachTerminalServer(httpServer, sessionMiddleware) {
+export function attachTerminalServer(httpServer, sessionMiddleware, allowed) {
   const wss = new WebSocketServer({ noServer: true });
 
   // A phone that lost signal never says goodbye; drop it or its terminal stays covered on the dashboard.
@@ -1013,7 +1013,7 @@ export function attachTerminalServer(httpServer, sessionMiddleware) {
     };
     sessionMiddleware(req, res, () => {
       console.log(`[WS] Session data: authenticated=${req.session?.authenticated}, userId=${req.session?.userId}`);
-      if (!req.session?.authenticated && !req.session?.userId) {
+      if (!allowed(req, ws)) {
         console.warn(`[WS] Connection closed: 1008 Unauthorized`);
         ws.close(1008, 'Unauthorized');
         return;

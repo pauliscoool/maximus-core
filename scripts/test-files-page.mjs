@@ -19,9 +19,9 @@ try {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.clock.install();
-  await page.route('**/*', async r => {
+  const serve = async r => {
     const url = new URL(r.request().url()), p = url.pathname;
-    if (p === '/api/files') { listings++; return r.fulfill({ json: { path: DIR, items, total: items.length, complete: true } }); }
+    if (p === '/api/files') { listings++; return r.fulfill({ json: { path: url.searchParams.get('path') || DIR, items, total: items.length, complete: true } }); }
     if (p === '/api/drives') return r.fulfill({ json: { drives: [] } });
     if (p === '/api/files/mkdir') { items = [file(r.request().postDataJSON().path.split('/').pop(), true), ...items]; return r.fulfill({ json: { ok: true } }); }
     if (p === '/api/files/upload') { await new Promise(done => { releaseUpload = done; }); items = [...items, file('up.txt')]; return r.fulfill({ json: { ok: true } }); }
@@ -30,7 +30,8 @@ try {
     try {
       return r.fulfill({ body: await readFile(new URL(name, client)), contentType: name.endsWith('.js') ? 'text/javascript' : name.endsWith('.css') ? 'text/css' : name.endsWith('.html') ? 'text/html' : 'application/octet-stream' });
     } catch { return r.fulfill({ status: 404, body: '' }); }
-  });
+  };
+  await page.route('**/*', serve);
   await page.addInitScript(() => {
     window.fades = {};
     addEventListener('animationstart', e => { if (e.animationName === 'tileIn') { const k = e.target.dataset.path; window.fades[k] = (window.fades[k] || 0) + 1; } }, true);
@@ -96,6 +97,29 @@ try {
   const look = await page.locator('.file-item.selected').evaluate((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopColor, s.boxShadow]; });
   assert.ok(!/rgba|\/|transparent/.test(look[0]), `a picked file has a solid colour, not a see-through one: ${look[0]}`);
   assert.deepEqual(look.slice(1), ['rgb(59, 130, 246)', 'none']);
+
+  // A folder: one click selects it, two open it, in both views and by touch.
+  const shown = () => page.evaluate(() => decodeURIComponent(location.hash.slice(1)));
+  for (const [view, item] of [['#grid-view-btn', '.file-item'], ['#list-view-btn', '.list-row']]) {
+    await page.click(view); await settle();
+    const folder = page.locator(`${item}[data-path="${DIR}/sub"]`), name = folder.locator('.file-name, .col-name').first();
+    await name.click(); await settle();
+    assert.equal(await shown(), DIR, `${item}: one click stays here`);
+    assert.equal(await page.locator(`${item}.selected`).count(), 1);
+    assert.ok(await folder.evaluate((e) => e.classList.contains('selected')));
+    await name.dblclick(); await settle();
+    assert.equal(await shown(), `${DIR}/sub`, `${item}: a double click opens it`);
+    await page.evaluate((d) => navigate(d), DIR); await settle();
+  }
+  const phone = await (await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage();
+  await phone.route('**/*', serve);
+  await phone.goto(`http://dash.test/files#${encodeURIComponent(DIR)}`);
+  const spot = phone.locator(`[data-path="${DIR}/sub"]:is(.file-item, .list-row)`).first();
+  await spot.waitFor(); await phone.waitForTimeout(700);
+  await spot.tap(); await phone.waitForTimeout(700);
+  assert.equal(await phone.evaluate(() => decodeURIComponent(location.hash.slice(1))), DIR, 'one tap stays here');
+  await spot.tap(); await spot.tap(); await phone.waitForTimeout(700);
+  assert.equal(await phone.evaluate(() => decodeURIComponent(location.hash.slice(1))), `${DIR}/sub`, 'a double tap opens it');
 
   assert.deepEqual(errors, []);
   console.log('files page: ok');

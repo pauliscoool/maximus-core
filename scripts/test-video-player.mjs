@@ -1,71 +1,44 @@
-// The video player on the Files page, in a real headless browser against a throwaway server with its own
-// account, home folder and test videos. Needs ffmpeg. Screenshots: SHOTS=<folder>.
+// The video player's controls on the Files page, in a real headless browser. Needs ffmpeg.
+// Run: PLAYWRIGHT_FROM=/path/to/package.json node scripts/test-video-player.mjs   Screenshots: SHOTS=<folder>
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import net from 'node:net';
-import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, spawn } from 'node:child_process';
-import { createRequire } from 'node:module';
+import { videoTest } from './video-test.mjs';
 
-const app = path.resolve(import.meta.dirname, '..');
-const require = createRequire(path.join(app, 'package.json'));
-const bcrypt = require('bcrypt'), Database = require('better-sqlite3');
-const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM || import.meta.url)('playwright');
-
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'video-player-'));
-const home = path.join(dir, 'home'), data = path.join(dir, 'data');
-fs.mkdirSync(home); fs.mkdirSync(data);
-const make = (name, size, ...codec) => execFileSync('ffmpeg', ['-v', 'error', '-threads', '2', '-f', 'lavfi', '-i', `testsrc2=size=${size}:rate=15`,
-  '-f', 'lavfi', '-i', 'sine=frequency=300', '-t', '10', ...codec, path.join(home, name)]);
-make('clip.mp4', '1920x1080', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-g', '15', '-c:a', 'aac');
-make('short.webm', '640x360', '-c:v', 'libvpx', '-b:v', '200k', '-c:a', 'libopus');
-make('old.mkv', '640x360', '-c:v', 'mpeg2video', '-c:a', 'mp2'); // no browser draws this
-const db = new Database(path.join(data, 'users.db'));
-db.exec('CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, firstName TEXT NOT NULL, lastName TEXT, email TEXT UNIQUE NOT NULL COLLATE NOCASE, passwordHash TEXT NOT NULL, createdAt INTEGER NOT NULL DEFAULT (unixepoch()))');
-db.prepare('INSERT INTO users (firstName,email,passwordHash) VALUES (?,?,?)').run('Olive', 'o@example.com', bcrypt.hashSync('owner-password', 4));
-db.close();
-
-const port = await new Promise(ok => { const s = net.createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); });
-const server = spawn(process.execPath, ['server/index.js'], { cwd: app, stdio: 'ignore', env: { ...process.env, HOME: home, ASSISTANT_DATA_DIR: data, PORT: String(port), SESSION_COOKIE_SECURE: 'false', ALLOWED_ROOTS: home } });
-const base = `http://localhost:${port}`;
-let browser;
+const { home, base, context, page, files, errors, make, wait, video, open, loaded, shows, show, shot, end } = await videoTest();
+make('short.webm', '640x360', 10, '-c:v', 'libvpx', '-b:v', '200k', '-c:a', 'libopus');
+make('old.mkv', '640x360', 10, '-c:v', 'mpeg2video', '-c:a', 'mp2'); // no browser draws this
 try {
-  for (let i = 0; i < 100; i++) { if (await fetch(base + '/api/ready').then(r => r.ok, () => false)) break; await new Promise(r => setTimeout(r, 150)); }
-  browser = await chromium.launch({ channel: 'chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const context = await browser.newContext({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' });
-  await context.request.post(base + '/auth/login', { data: { email: 'o@example.com', password: 'owner-password' } });
-  const page = await context.newPage();
-  page.setDefaultTimeout(15000);
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  await page.goto(`${base}/files#${encodeURIComponent(home)}`);
-  await page.waitForSelector('.file-item');
+  await files();
 
-  const wait = ms => page.waitForTimeout(ms);
-  const video = () => page.evaluate(() => { const v = document.getElementById('player'); return { t: vcTime(), paused: v.paused, volume: v.volume, muted: v.muted, rate: v.playbackRate, height: v.videoHeight, src: v.src }; });
-  const open = async name => {
-    await page.evaluate(([p, n]) => { if (plState) closePlayer(); openPlayer(p, n, 'video'); }, [path.join(home, name), name]);
-    await page.waitForFunction(() => plState?.started && !plState.pending && !document.getElementById('vc-quality').hidden && document.getElementById('player').currentTime > 0);
-  };
-  const loaded = () => page.waitForFunction(() => !plState.pending && document.getElementById('player').readyState >= 2);
   // Waits for the fade instead of a fixed time: a busy computer is slower.
   const dim = async (to) => { await page.waitForFunction(v => Number(getComputedStyle(document.querySelector('#vc-dim')).opacity) === v, to).catch(() => {}); return page.$eval('#vc-dim', e => Number(getComputedStyle(e).opacity)); };
   const menuGone = () => page.waitForSelector('#vc-quality-menu', { state: 'hidden' });
-  const shot = async name => { if (process.env.SHOTS) { await page.locator('#player-stage').hover(); await wait(450); await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png') }); } };
-  const show = () => page.locator('#player-stage').hover();
   const drag = async (sel, toX) => {
     await show(); await wait(400);
     const b = await page.locator(sel).boundingBox();
     await page.mouse.move(b.x + b.width / 2, b.y + 3); // near the edge of the hit area, off the thin line
     await page.mouse.down(); await page.mouse.move(toX, b.y - 60, { steps: 4 }); await page.mouse.up();
   };
-  const choose = async q => { await show(); await page.click('#pl-quality'); await page.click(`#vc-quality-menu [data-q="${q}"]`); await loaded(); await wait(300); };
+  const choose = async (q, height) => { await show(); await page.click('#pl-quality'); await page.click(`#vc-quality-menu [data-q="${q}"]`); await shows(height); await wait(300); };
+  // What the speaker icon draws: [outer wave, inner wave, cross], 1 visible and 0 not.
+  const icon = async volume => {
+    await page.evaluate(v => vcSetVolume(v), volume);
+    const read = () => ['#vc-vol-wave1', '#vc-vol-wave2', '.vc-vol-x:last-of-type'].map(s => Number(getComputedStyle(document.querySelector(s)).opacity));
+    await page.waitForFunction(`(${read})().every(o => o === 0 || o === 1) && !document.getElementById('vc-vol-icon').getAnimations({ subtree: true }).length`);
+    return page.evaluate(read);
+  };
+  // The sliding speed highlight sits exactly under the chosen button.
+  const slid = async speed => {
+    const at = s => [new DOMMatrix(getComputedStyle(document.getElementById('vc-speed'), '::before').transform).m41, document.querySelector(`.vc-speed-btn[data-speed="${s}"]`).offsetLeft];
+    await page.waitForFunction(`(([x, left]) => Math.abs(x - left) < 0.5)((${at})('${speed}'))`, null, { timeout: 3000 }).catch(() => {});
+    const [x, left] = await page.evaluate(at, speed);
+    assert.ok(Math.abs(x - left) < 0.5, `highlight at ${x}, ${speed}x at ${left}`);
+  };
 
   // Dim on pause, clear on play: keyboard, click on the picture and the button.
   await open('clip.mp4');
   assert.equal(await dim(0), 0, 'playing is not dimmed');
-  await shot('desktop-playing');
+  await show(); await shot('desktop-playing');
   await page.keyboard.press('Space');
   assert.equal(await dim(0.5), 0.5, 'Space pauses and dims');
   await shot('desktop-paused');
@@ -87,7 +60,7 @@ try {
   };
   await inside();
   assert.deepEqual(await page.$$eval('#vc-quality-menu button', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-checked'))),
-    ['Auto:false', 'Native(1080p):true', '720p:false', '480p:false']);
+    ['Auto:true', 'Native(1080p):false', '720p:false', '480p:false', '360p:false']);
   await shot('desktop-menu');
   await page.keyboard.press('ArrowDown'); await page.keyboard.press('Escape'); await menuGone();
   assert.equal(await page.locator('#vc-quality-menu').isVisible(), false, 'Escape closes the menu');
@@ -109,23 +82,31 @@ try {
   await page.click('#vc-mute'); await page.click('#vc-mute');
   assert.equal((await video()).volume, 0.6);
 
+  // Waves go outer first and come back inner first; silence is a cross.
+  for (const [volume, drawn] of [[1, [1, 1, 0]], [0.5, [1, 1, 0]], [0.49, [0, 1, 0]], [0.1, [0, 1, 0]], [0, [0, 0, 1]], [0.6, [1, 1, 0]]]) assert.deepEqual(await icon(volume), drawn, `volume ${volume}`);
+
+  for (const [volume, name] of [[0.5, 'volume-50'], [0.2, 'volume-20']]) { await show(); await icon(volume); await shot(name); }
+  await icon(0.6);
+
   // Lower quality and back to native keeps position, paused state, speed and volume.
   await page.evaluate(() => vcSeekTo(5)); await wait(300);
-  await show(); await page.click('.vc-speed-btn[data-speed="1.5"]');
-  for (const [q, height] of [['720', 720], ['native', 1080]]) {
-    await choose(q);
+  await show(); await slid(1);
+  for (const speed of [0.5, 2, 1.5]) { await page.click(`.vc-speed-btn[data-speed="${speed}"]`); await slid(speed); }
+  for (const [q, height] of [['720', 720], ['480', 480], ['native', 1080]]) {
+    await choose(q, height);
     const v = await video();
     assert.ok(Math.abs(v.t - 5) < 0.3, `${q}: time ${v.t}`);
     assert.deepEqual([v.paused, v.volume, v.rate, v.height], [true, 0.6, 1.5, height], q);
     assert.equal(await dim(0.5), 0.5, `${q}: stays dimmed`);
   }
-  // A transcoded stream can still be sought; playing stays playing.
-  await choose('480');
+  // A converted stream can be sought; playing stays playing.
+  await choose('480', 480);
+  assert.ok(await page.evaluate(() => plState.playing === 'hls' && Boolean(plState.hls)), 'through the stream');
   await page.evaluate(() => vcSeekTo(7)); await loaded(); await wait(300);
-  assert.ok(Math.abs((await video()).t - 7) < 0.3, 'seek in a transcode');
+  assert.ok(Math.abs((await video()).t - 7) < 0.3, 'seek in the stream');
   await page.evaluate(() => vcSeekTo(2)); await loaded();
   await show(); await page.click('#vc-play'); await wait(600);
-  await choose('native'); await wait(700);
+  await choose('native', 1080); await wait(700);
   let v = await video();
   assert.ok(!v.paused && v.t > 2.5 && v.t < 8 && v.height === 1080 && v.src.includes('/raw?'), JSON.stringify(v));
   assert.equal(await dim(0), 0);
@@ -134,13 +115,13 @@ try {
   await drag('#vc-seek', 1); await wait(200);
   assert.equal((await video()).t, 0);
 
-  // Replaying a transcode that was started part-way begins at the start again.
-  await choose('720'); await page.evaluate(() => vcSeekTo(9)); await loaded();
+  // Replaying a stream that was entered part-way begins at the start again.
+  await choose('720', 720); await page.evaluate(() => vcSeekTo(9)); await loaded();
   await show(); await page.click('#vc-play'); await page.waitForFunction(() => document.getElementById('player').ended);
   assert.equal(await dim(0), 0, 'the last frame is not dimmed');
   await show(); await page.click('#vc-play'); await loaded(); await wait(800);
   assert.ok((await video()).t < 3, 'replay from the start');
-  await show(); await page.click('#vc-play'); await choose('native');
+  await show(); await page.click('#vc-play'); await choose('native', 1080);
 
   // Fullscreen takes the controls and menu with it.
   await show(); await page.click('#pl-fs'); await wait(500);
@@ -162,12 +143,11 @@ try {
   assert.equal((await video()).volume, 0.8);
 
   // A file the browser cannot play says so and plays a converted copy.
-  await open('old.mkv'); await loaded();
-  v = await video();
-  assert.ok(v.src.includes('/transcode?') && v.height === 360, JSON.stringify(v));
+  await open('old.mkv'); await shows(360);
+  assert.equal(await page.evaluate(() => plState.playing), 'hls');
   assert.match(await page.textContent('#vc-note'), /can’t play the original file\. Playing 360p instead/);
   await show(); await page.click('#pl-quality'); await page.click('#vc-quality-menu [data-q="native"]'); await wait(300);
-  assert.ok((await video()).src.includes('/transcode?'), 'stays on the playable one');
+  assert.equal(await page.evaluate(() => plState.playing), 'hls', 'stays on the playable one');
 
   // Broken storage must not break the player.
   await page.evaluate(() => localStorage.setItem('maximus-video-volume', '{oops'));
@@ -175,17 +155,18 @@ try {
   assert.equal((await video()).volume, 1);
 
   // Phone width.
-  await page.setViewportSize({ width: 390, height: 780 });
+  await page.evaluate(() => closePlayer()); await page.setViewportSize({ width: 390, height: 780 });
   await open('clip.mp4'); await page.evaluate(() => vcSeekTo(3)); await wait(500);
   await shot('phone-playing');
   await page.keyboard.press('Space'); await shot('phone-paused');
   await show(); await page.click('#pl-quality'); await wait(300);
   await inside(); await shot('phone-menu');
+  await page.keyboard.press('Escape'); await menuGone();
+  await show(); await page.click('.vc-speed-btn[data-speed="2"]'); await slid(2);
+  await page.setViewportSize({ width: 1000, height: 700 }); await slid(2);
 
   assert.deepEqual(errors, []);
   console.log('video player: ok');
 } finally {
-  await browser?.close();
-  server.kill();
-  fs.rmSync(dir, { recursive: true, force: true });
+  await end();
 }

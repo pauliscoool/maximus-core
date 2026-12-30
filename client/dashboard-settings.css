@@ -87,6 +87,16 @@ section h2 .ph { font-size: 17px; opacity: .8; }
 .ds-mini.shut .ds-mini-side { width: 0; padding-inline: 0; border: 0; }
 .ds-mini.shut .ds-mini-page > button { width: 30px; opacity: 1; transition: width .28s cubic-bezier(.22, 1, .36, 1), opacity .5s 2s; }
 
+/* Video */
+.ds-video { margin-top: 8px; }
+.ds-video .field { border-bottom: 1px solid var(--border); }
+.ds-video .field[hidden], .ds-helper-btn[hidden] { display: none; }
+.ds-video .ds-seg { margin-top: 2px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ds-video .ds-seg button { padding: 0 9px; }
+.ds-helper + .secondary-btn { align-self: flex-start; margin: 12px 20px 0; }
+.ds-helper { padding-bottom: 0; }
+#video { padding-bottom: 18px; }
+
 /* AI Chat: a small chat that looks like yours */
 .ds-chat { display: flex; flex-direction: column; gap: 12px; margin: 16px 20px 20px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); }
 .ds-chat-top { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 600; }
@@ -118,6 +128,9 @@ section h2 .ph { font-size: 17px; opacity: .8; }
   .ds-term { max-height: none; }
   .ds-favorites .fp-list { max-height: 230px; }
   .ds-row { justify-content: space-between; }
+  .ds-video { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+  .ds-video .toggle-field { grid-column: 1 / -1; }
+  .ds-video .ds-seg { align-self: flex-start; }
   .ds-seg { flex: 0 0 auto; }
   .ds-tab > section > h2 { padding: 18px 20px 0; border-bottom: 0; color: var(--text); font-size: 15px; letter-spacing: 0; text-transform: none; }
   .ds-tab > section > .ds-say { padding-top: 6px; }
@@ -129,5 +142,5 @@ section h2 .ph { font-size: 17px; opacity: .8; }
   #tour .secondary-btn { margin: 0; text-decoration: none; }
 }
 @media (max-width: 900px) { #panel { display: none; } }
-@media (max-width: 600px) { .ds-cards { padding: 12px; } .ds-row { padding-inline: 12px; } .ds-seg { overflow-x: auto; scrollbar-width: none; } .ds-seg button { padding: 0 9px; } }
+@media (max-width: 600px) { .ds-video .ds-seg button { padding: 0 4px; } .ds-cards { padding: 12px; } .ds-row { padding-inline: 12px; } .ds-seg { overflow-x: auto; scrollbar-width: none; } .ds-seg button { padding: 0 9px; } }
 @media (prefers-reduced-motion: reduce) { .ds-pill, .ds-tab *, .ds-tab *::before { transition: none !important; } }

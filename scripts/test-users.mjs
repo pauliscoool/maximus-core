@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
 import WebSocket from 'ws';
@@ -119,7 +119,7 @@ try {
   assert.equal((await looker.json('GET', '/api/files')).path, path.join(home, 'shared'), 'starts in the shared folder');
   assert.deepEqual((await looker.json('GET', '/api/drives')).drives.map((d) => d.path), [path.join(home, 'shared')]);
   for (const p of ['other/c.txt', 'shared/../other/c.txt', 'shared/.env', 'shared/link', 'shared/other-link/c.txt', '.ssh/id', 'dashboard-data/users.db', 'shared-not/x']) {
-    for (const route of ['raw', 'download', 'thumb', 'transcode']) assert.equal(await status(looker, 'GET', `/api/files/${route}?q=480&path=${at(p)}`), 403, `${route} ${p}`);
+    for (const route of ['raw', 'download', 'thumb', 'probe']) assert.equal(await status(looker, 'GET', `/api/files/${route}?path=${at(p)}`), 403, `${route} ${p}`);
   }
   assert.equal(await (await looker.get(`/api/files/raw?path=${at('shared/a.txt')}`)).text(), 'text of shared/a.txt');
   assert.match((await looker.get(`/api/files/raw?path=${at('shared/pic.svg')}`)).headers.get('content-security-policy'), /^sandbox/, 'a drawing can not run scripts');
@@ -134,7 +134,26 @@ try {
   await looker.json('GET', `/api/files/scan?path=${at('shared/$(touch pwned)')}`);
   assert.ok(!fs.existsSync(path.join(app, 'pwned')), 'a folder name is never run as a command');
 
+  for (const p of ['other/c.txt', 'shared/link', '.ssh/id']) assert.equal(await status(looker, 'POST', '/api/video/session', { path: path.join(home, p) }), 403, `video of ${p}`);
+
   const helper = await join('Hal', { files: 'change' });
+
+  // ── Video pieces: only your own session, and only while you may still see the file. Needs ffmpeg. ──
+  if (spawnSync('ffmpeg', ['-version'], { windowsHide: true }).status === 0) {
+    for (const f of ['shared/v.mp4', 'other/v.mp4']) assert.equal(spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=320x240:rate=10', '-t', '2', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-threads', '2', path.join(home, f)], { windowsHide: true }).status, 0);
+    const open = async (b, f) => {
+      const { id, levels } = await b.json('POST', '/api/video/session', { path: path.join(home, f) });
+      return [id, `/api/video/${id}/master.m3u8`, `/api/video/${id}/${levels[0].h}/index.m3u8`, `/api/video/${id}/${levels[0].h}/0.ts`];
+    };
+    const [sid, ...own] = await open(looker, 'shared/v.mp4'), [, ...theirs] = await open(olive, 'other/v.mp4');
+    for (const url of own) assert.equal(await status(looker, 'GET', url), 200, url);
+    for (const url of [...own, ...theirs]) assert.equal(await status(helper, 'GET', url), 404, `somebody else's ${url}`);
+    for (const url of theirs) assert.equal(await status(looker, 'GET', url), 404, `the owner's ${url}`);
+    assert.equal(await status(helper, 'DELETE', `/api/video/${sid}`), 404);
+    assert.equal(await status(new Browser(), 'GET', own.at(-1)), 401);
+    await olive.json('PATCH', `/api/users/${looker.id}`, { access: { files: 'look', folders: [path.join(home, 'other')] } });
+    for (const url of own) assert.equal(await status(looker, 'GET', url), 403, `after the folder was taken away: ${url}`);
+  } else console.log('ffmpeg is not installed: video pieces were not tested');
   assert.deepEqual(await names(helper, ''), ['other', 'shared'], 'all files: still no dot folders and no dashboard data');
   const post = (route, body) => status(helper, 'POST', `/api/files/${route}`, Object.fromEntries(Object.entries(body).map(([k, v]) => [k, k === 'content' ? v : path.join(home, v)])));
   assert.equal(await post('write', { path: 'other/c.txt', content: 'changed' }), 200);

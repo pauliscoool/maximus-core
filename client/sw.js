@@ -24,6 +24,8 @@ const PRECACHE = [
   '/transitions.js',
   '/shared-sidebar.js',
   '/shared-sidebar.css',
+  '/search.js',
+  '/search.css',
   '/shared-nav.css',
   '/bottom-bar.js',
   '/bottom-bar.css',

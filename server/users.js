@@ -73,6 +73,8 @@ const RULES = [ // [methods, path, what it needs: '' is every member, a list is 
   ['POST', /^\/api\/compact\/[^/]+$/, 'chat'],
   ['GET', /^\/api\/(drives|files(\/(folder-preview|download|thumb|raw|transcode|probe|scan))?)$/, 'files'],
   ['POST', /^\/api\/files\/ai-search$/, 'files'],
+  ['GET', /^\/api\/search\/chats$/, 'chat'],
+  ['GET', /^\/api\/search\/files$/, 'files'],
   ['POST', /^\/api\/files\/(mkdir|rename|copy|move|delete|upload|write)$/, 'files-change'],
   ['GET POST PUT PATCH DELETE', /^\/api\/(terminals|cursor-chats)(\/.*)?$/, 'terminal'],
   ['GET POST', /^\/api\/agentone\/(launch|seed)$/, 'terminal'],

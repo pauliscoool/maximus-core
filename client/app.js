@@ -1784,6 +1784,8 @@ async function init() {
 
   renderSidebar();
   await loadCurrentConvo();
+  const ask = new URLSearchParams(location.search).get('ask');
+  if (ask) { history.replaceState(null, '', '/chat' + location.hash); inputEl.value = ask; inputEl.dispatchEvent(new Event('input')); inputEl.focus(); }
 
   // Empty chat only: greeting + optional existing briefing (never re-append on every open)
   if (!messagesEl.children.length) {

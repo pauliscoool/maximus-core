@@ -5057,10 +5057,13 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
 (async function() {
-  let startPath = '';
+  let startPath = '', openAtStart = '';
   try {
-    const h = decodeURIComponent(location.hash.slice(1));
-    if (h && h.startsWith('/')) startPath = h;
+    const h = decodeURIComponent(location.hash.slice(1)), from = new URLSearchParams(location.search);
+    openAtStart = from.get('open') || '';
+    if (openAtStart) startPath = openAtStart.replace(/[\\/][^\\/]*$/, '') || '/';
+    else if (from.get('path')) startPath = from.get('path');
+    else if (h && h.startsWith('/')) startPath = h;
     else {
       const saved = localStorage.getItem('files_last_path');
       if (saved && saved.startsWith('/')) startPath = saved;
@@ -5068,7 +5071,9 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
   } catch {}
   try { PageCache?.evictStale?.(PageCache.DEFAULT_IDLE_MS, 'files-'); } catch {}
   if (!startPath) { await drivesReady; startPath = homeRoot; }
-  navigate(startPath);
+  if (location.search) history.replaceState(null, '', '/files'); // a refresh stays where the person went after that
+  await navigate(startPath);
+  if (openAtStart) openItem(openAtStart, openAtStart.split(/[\\/]/).pop());
 })();
 
 </script>

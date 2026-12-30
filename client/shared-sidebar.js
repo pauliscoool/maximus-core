@@ -16,6 +16,7 @@ function whoIsHere() {
       if (known && known.id !== now.id) { // somebody else used this browser before
         indexedDB.deleteDatabase('maximus-page-cache');
         localStorage.removeItem('files_last_path');
+        localStorage.removeItem('maximus_search_recent');
       }
       localStorage.setItem(KEY, JSON.stringify(now));
       const last = Number(sessionStorage.getItem('me_reload')) || 0;
@@ -759,6 +760,11 @@ function mayOpen(me, url) {
   // The same name plate on every page.
   if(brand)brand.classList.add('shared-brand');if(brand&&!brand.querySelector('.shared-wordmark')){const mark=el('img','shared-wordmark');mark.width=978;mark.height=277;mark.src='/logo.svg';mark.alt='Maximus Core';brand.replaceChildren(mark);}
   if(brand)brand.after(search);else sidebar.prepend(search);
+  // Ctrl+K opens a bigger search in the middle of the screen (search.js). Not where the keys belong to the screen itself.
+  if(!['/terminal','/server-desktop'].includes(location.pathname)){
+    window.MaximusNav={find:matches,favorites:()=>readPins().map(id=>catalog.get(id)),group:entry=>groupName(entry),allowed:url=>mayOpen(me,url)};
+    document.head.append(Object.assign(document.createElement('script'),{src:'/search.js'}));
+  }
   // Who is signed in, at the bottom. Pressing it unfolds their own small menu.
   const account=el('div','shared-account'),accountMenu=el('div','shared-account-menu'),accountItems=el('div'),accountButton=el('button','shared-account-me');
   accountButton.type='button';accountMenu.id='shared-account-menu';accountMenu.inert=true;accountButton.setAttribute('aria-controls',accountMenu.id);accountButton.setAttribute('aria-expanded','false');

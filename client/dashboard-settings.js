@@ -70,9 +70,15 @@
   }
   /** #updates opens the tab that section is on, #chat opens a tab. */
   function fromAddress(animate) {
-    const id = location.hash.slice(1), section = id && main.querySelector(`.ds-tab > section[id="${CSS.escape(id)}"]`);
+    const id = location.hash.slice(1), at = id && main.querySelector(`.ds-tab > section [id="${CSS.escape(id)}"], .ds-tab > section[id="${CSS.escape(id)}"]`), section = at && at.closest('.ds-tab > section');
     show(section ? section.dataset.tab || 'chat' : boxes[id] ? id : 'dashboard', animate);
-    if (section) section.scrollIntoView();
+    if (!at) return;
+    if (section === at) section.scrollIntoView();
+    else {
+      const field = at.closest('.field') || at;
+      field.scrollIntoView({ block: 'center' });
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) field.animate([{ backgroundColor: 'rgba(128,128,128,.3)' }, { backgroundColor: 'transparent' }], { duration: 1400 });
+    }
   }
   $('.ds-tabs').addEventListener('click', (e) => {
     const b = e.target.closest('button');

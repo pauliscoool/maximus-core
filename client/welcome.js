@@ -202,7 +202,7 @@
     },
     {
       at: () => ($('#cmd-overlay').classList.contains('open') ? $('#cmd-box') : $('#cmd-bar-btn')), sidebar: () => !phone(),
-      title: 'Search and quick commands', text: phone() ? 'One tap runs common jobs, like checking disk space.' : `Press <kbd>${mod}</kbd> <kbd>K</kbd> anywhere on this page. Pick a job, or type your own command.`,
+      title: 'Search everything', text: phone() ? 'One tap finds pages, settings, files, chats and quick commands.' : `Press <kbd>${mod}</kbd> <kbd>K</kbd> on almost any page to find pages, settings, files, chats and quick commands.`,
       demo: async (hand) => { await hand.press($('#cmd-bar-btn')); await hand.type($('#cmd-input'), 'disk'); },
       after: closeSearch,
     },

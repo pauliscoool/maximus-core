@@ -185,8 +185,7 @@
     body.term-fs-open #ai-bubble,
     body.term-fs-open #ai-panel,
     body.term-fs-open #nav-sidebar,
-    body.term-fs-open #nav-overlay,
-    body.term-fs-open #cmd-overlay {
+    body.term-fs-open #nav-overlay {
       visibility: hidden !important;
       pointer-events: none !important;
     }
@@ -1487,51 +1486,6 @@
     .toast-close { background: none; border: none; color: inherit; opacity: 0.6; cursor: pointer; font-size: 14px; padding: 0; flex-shrink: 0; }
     .toast-close:hover { opacity: 1; }
 
-    /* ── Quick Command Bar (Ctrl+K) ── */
-    #cmd-overlay {
-      position: fixed; inset: 0; z-index: 700; background: rgba(0,0,0,0.75);
-      display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh;
-      /* No blur here: drawing it used up the time of the animation. */
-      opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.18s var(--ease), visibility 0s 0.18s;
-    }
-    #cmd-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.18s var(--ease), visibility 0s; }
-    #cmd-box {
-      width: 560px; max-width: calc(100vw - 32px);
-      background: rgba(18, 18, 18, 0.97); border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 16px; overflow: hidden;
-      box-shadow: 0 32px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.04) inset;
-      transform: translateY(-12px) scale(0.97); transition: transform 0.22s var(--ease);
-    }
-    #cmd-overlay.open #cmd-box { transform: none; }
-    @media (prefers-reduced-motion: reduce) { #cmd-box { transform: none; } }
-    #cmd-input-wrap { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
-    #cmd-input-wrap svg { color: var(--muted); flex-shrink: 0; }
-    #cmd-input-wrap .ph { color: var(--muted); flex-shrink: 0; font-size: 16px; line-height: 1; }
-    #cmd-input {
-      flex: 1; background: none; border: none; outline: none; color: var(--text);
-      font-size: 15px; font-family: inherit; caret-color: var(--accent);
-    }
-    #cmd-input::placeholder { color: var(--subtle); }
-    #cmd-results { max-height: 360px; overflow-y: auto; padding: 6px; }
-    #cmd-results::-webkit-scrollbar { width: 4px; }
-    #cmd-results::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
-    .cmd-group-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--subtle); padding: 8px 10px 4px; }
-    .cmd-item {
-      display: flex; align-items: center; gap: 10px; padding: 9px 10px;
-      border-radius: 8px; cursor: pointer; transition: background 0.12s;
-    }
-    .cmd-item:hover, .cmd-item.selected { background: rgba(229,229,229,0.14); }
-    .cmd-item-icon { width: 28px; height: 28px; border-radius: 7px; background: rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .cmd-item-icon .ph { font-size: 15px; color: var(--muted); line-height: 1; }
-    .cmd-item-text { flex: 1; }
-    .cmd-item-name { font-size: 13px; font-weight: 500; color: var(--text); }
-    .cmd-item-desc { font-size: 11px; color: var(--muted); }
-    .cmd-item-shortcut { font-size: 11px; color: var(--subtle); white-space: nowrap; background: rgba(255,255,255,0.07); padding: 2px 6px; border-radius: 4px; }
-    #cmd-footer { display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--border); }
-    .cmd-hint { font-size: 11px; color: var(--subtle); display: flex; align-items: center; gap: 4px; }
-    .cmd-hint kbd { background: rgba(255,255,255,0.07); border-radius: 4px; padding: 1px 5px; font-family: inherit; font-size: 10px; }
-
-
     /* ── System banner (replaces info chips) ── */
     #system-banner {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -2536,20 +2490,6 @@
 </div>
 
 <!-- ── Quick command bar ── -->
-<div id="cmd-overlay">
-  <div id="cmd-box">
-    <div id="cmd-input-wrap">
-      <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
-      <input id="cmd-input" placeholder="Search commands or type a terminal command…" autocomplete="off" spellcheck="false" />
-    </div>
-    <div id="cmd-results"></div>
-    <div id="cmd-footer">
-      <span class="cmd-hint"><kbd>↑↓</kbd> Navigate</span>
-      <span class="cmd-hint"><kbd>Enter</kbd> Run in terminal</span>
-      <span class="cmd-hint"><kbd>Esc</kbd> Close</span>
-    </div>
-  </div>
-</div>
 
 <div id="nav-overlay"></div>
 
@@ -6632,10 +6572,6 @@ function initTermHeavy(lid) {
       openTermSearch(lid); return false;
     }
 
-    if (mod && (e.key === 'k' || e.key === 'K' || e.code === 'KeyK')) {
-      openCmdBar(); return false;
-    }
-
     if (e.shiftKey && !mod && (e.key === 'Insert' || e.code === 'Insert')) {
       readClipboardText().then(text => {
         if (!text) return;
@@ -9005,66 +8941,18 @@ const COMMANDS = [
   { group: 'Maximus', icon: 'chats-circle', name: 'Check my conversations', desc: 'Review chat health and quality', action: 'check-conversations' },
 ];
 
-const cmdOverlay = document.getElementById('cmd-overlay');
-const cmdInput   = document.getElementById('cmd-input');
-const cmdResults = document.getElementById('cmd-results');
-let cmdSelected  = 0;
-let filteredCmds = [];
-
-function openCmdBar() {
-  if (lacks('terminal')) return; // these commands run there
-  cmdOverlay.classList.add('open');
-  cmdInput.value = '';
-  renderCmdResults('');
-  cmdInput.focus();
-}
-function closeCmdBar() {
-  cmdOverlay.classList.remove('open');
-  focusActive();
-}
-
-function renderCmdResults(query) {
-  const q = query.toLowerCase().trim();
-  filteredCmds = q
-    ? COMMANDS.filter(c => c.name.toLowerCase().includes(q) || window.MaximusLanguage?.translate?.(c.name).toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.group.toLowerCase().includes(q))
-    : COMMANDS;
-
-  cmdSelected = 0;
-  const groups = {};
-  filteredCmds.forEach(c => { (groups[c.group] = groups[c.group] || []).push(c); });
-
-  let html = '';
-  let idx = 0;
-  Object.entries(groups).forEach(([group, cmds]) => {
-    html += `<div class="cmd-group-label">${group}</div>`;
-    cmds.forEach(c => {
-      html += `<div class="cmd-item${idx === 0 ? ' selected' : ''}" data-idx="${idx}">
-        <div class="cmd-item-icon"><i class="ph ph-${c.icon}" aria-hidden="true"></i></div>
-        <div class="cmd-item-text"><div class="cmd-item-name">${c.name}</div><div class="cmd-item-desc">${c.desc}</div></div>
-      </div>`;
-      idx++;
-    });
-  });
-
-  if (!filteredCmds.length && q) {
-    html = `<div class="cmd-item selected" data-idx="0"><div class="cmd-item-icon"><i class="ph ph-terminal-window" aria-hidden="true"></i></div><div class="cmd-item-text"><div class="cmd-item-name">Run: ${q}</div><div class="cmd-item-desc">Send custom command to terminal</div></div></div>`;
-    filteredCmds = [{ name: q, cmd: q }];
-  }
-
-  cmdResults.innerHTML = html;
-  cmdResults.querySelectorAll('.cmd-item').forEach(el => {
-    el.addEventListener('mouseenter', () => { cmdSelected = +el.dataset.idx; highlightCmd(); });
-    el.addEventListener('click', () => runCmd(+el.dataset.idx));
-  });
-}
-
-function highlightCmd() {
-  cmdResults.querySelectorAll('.cmd-item').forEach((el, i) => {
-    el.classList.toggle('selected', i === cmdSelected);
-  });
-  const sel = cmdResults.querySelector('.cmd-item.selected');
-  if (sel) sel.scrollIntoView({ block: 'nearest' });
-}
+// They are found in the search popup (search.js), under the pages and settings.
+(window.searchSources ||= []).push((query, words) => {
+  if (lacks('terminal')) return []; // these commands run there
+  const has = (c) => { const text = `${c.name} ${window.MaximusLanguage?.translate?.(c.name) || ''} ${c.desc} ${c.group}`.toLowerCase(); return words.every((w) => text.includes(w)); };
+  const row = (c) => ({ key: `cmd:${c.name}`, name: c.name, desc: c.desc, icon: c.icon, run: () => runCmd(c) });
+  const own = query.trim();
+  return [['Quick commands', COMMANDS.filter(has).map(row)],
+    // Never chosen by itself: a word meant for the search must not run.
+    ['Terminal', own ? [{ key: 'run', name: own, desc: 'Run in terminal', icon: 'terminal-window', own: true, quiet: true, run: () => runCmd({ cmd: own }) }] : []]];
+});
+function openCmdBar() { window.MaximusSearch?.open(); }
+function closeCmdBar() { window.MaximusSearch?.close(); }
 
 async function showServerStatus() {
   try {
@@ -9080,10 +8968,8 @@ async function showServerStatus() {
   }
 }
 
-function runCmd(idx) {
-  const c = filteredCmds[idx];
-  if (!c) return;
-  closeCmdBar();
+function runCmd(c) {
+  focusActive();
   if (c.action === 'server-status') {
     showServerStatus();
     return;
@@ -9100,15 +8986,6 @@ function runCmd(idx) {
   }
 }
 
-cmdInput.addEventListener('input', () => renderCmdResults(cmdInput.value));
-cmdInput.addEventListener('keydown', e => {
-  if (e.key === 'ArrowDown') { e.preventDefault(); cmdSelected = Math.min(cmdSelected + 1, filteredCmds.length - 1); highlightCmd(); }
-  if (e.key === 'ArrowUp')   { e.preventDefault(); cmdSelected = Math.max(cmdSelected - 1, 0); highlightCmd(); }
-  if (e.key === 'Enter')     { e.preventDefault(); runCmd(cmdSelected); }
-  if (e.key === 'Escape')    { closeCmdBar(); }
-});
-
-cmdOverlay.addEventListener('click', e => { if (e.target === cmdOverlay) closeCmdBar(); });
 document.getElementById('cmd-bar-btn').addEventListener('click', openCmdBar);
 
 // Installed mobile app only — desktop Electron already has toolbar refresh
@@ -9143,22 +9020,6 @@ document.getElementById('cmd-bar-btn').addEventListener('click', openCmdBar);
     location.reload();
   });
 })();
-
-function openCmdBarWithQuery(query) {
-  openCmdBar();
-  cmdInput.value = query;
-  renderCmdResults(query);
-}
-
-document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K' || e.code === 'KeyK')) {
-    // Don't steal Ctrl+K while typing in the command bar itself
-    if (cmdOverlay?.classList.contains('open') && document.activeElement === cmdInput) return;
-    e.preventDefault();
-    e.stopPropagation();
-    openCmdBar();
-  }
-}, true);
 
 // ── AI bubble & panel ─────────────────────────────────────────────────────────
 const aiBubble = document.getElementById('ai-bubble');

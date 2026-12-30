@@ -124,6 +124,20 @@ export function searchMessages(query, except, user = 0, limit = 8) {
     WHERE m.conversation_id != ? AND c.user_id = ? AND ${words.map(() => "m.content LIKE ? ESCAPE '\\'").join(' AND ')} ORDER BY m.id DESC LIMIT ?`).all(except || '', user, ...like, limit);
 }
 
+/** Chats of this person with all of these words in the name or in one message, with a piece of that message. */
+export function searchChats(words, user = 0, limit = 8) {
+  if (!words.length) return [];
+  const like = words.map((w) => `%${w.replace(/[\\%_]/g, '\\$&')}%`);
+  const every = (column) => words.map(() => `${column} LIKE ? ESCAPE '\\'`).join(' AND ');
+  return db.prepare(`SELECT * FROM (SELECT c.id, c.title, c.updated_at, ${every('c.title')} AS named,
+    (SELECT m.content FROM messages m WHERE m.conversation_id = c.id AND m.role != 'system' AND ${every('m.content')} ORDER BY m.id DESC LIMIT 1) AS hit
+    FROM conversations c WHERE c.user_id = ?) WHERE named OR hit IS NOT NULL ORDER BY named DESC, updated_at DESC LIMIT ?`).all(...like, ...like, user, limit)
+    .map(({ id, title, hit }) => {
+      const text = (hit || '').replace(/\s+/g, ' '), at = Math.max(0, text.toLowerCase().indexOf(words[0]) - 30);
+      return { id, title, text: (at ? '…' : '') + text.slice(at, at + 110) };
+    });
+}
+
 export const listMemories = (user = 0) => db.prepare('SELECT id, text, created_at FROM memories WHERE user_id=? ORDER BY id').all(user);
 export function addMemory(text, user = 0) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 500);

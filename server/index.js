@@ -36,6 +36,7 @@ import { createRequire } from 'module';
 import { IS_WINDOWS, defaultAllowedRoots, userHome, dataDir, isProtectedPath } from './platform.js';
 import { attachSystemStats } from './system-stats.js';
 import { attachOptimize } from './optimize.js';
+import { attachSearch } from './search.js';
 import { attachStartup } from './startup.js';
 import { attachLogRoutes } from './log-sources.js';
 import { attachNetworkOverview } from './network-overview.js';
@@ -1184,6 +1185,7 @@ cron.schedule(briefingTime, async () => {
 attachSystemStats(app);
 attachOptimize(app);
 attachStartup(app);
+attachSearch(app, { safePath, chatsOf: chatOwner, filter: memberFilter });
 
 // ── Terminal session management ───────────────────────────────────────────────
 app.get('/api/terminals', (req, res) => {

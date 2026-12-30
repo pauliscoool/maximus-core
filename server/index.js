@@ -23,6 +23,7 @@ import { fetchDailyVerse } from './bible.js';
 import { assembleBriefing } from './briefing.js';
 import { load as loadSettings, save as saveSettings, DEFAULTS as settingsDefaults } from './settings.js';
 import { attachThemes } from './theme-css.js';
+import { driveLetters, scanFolder, statfsUsage } from './file-scan.js';
 import { attachLanguage } from './language.js';
 import { attachTerminalServer, getTerminalSessions, deleteSession, getTerminalStates, renameSession, getTerminalUiState, saveTerminalUiState, setTerminalDoneNotifier } from './terminal.js';
 import { getAgySession } from './agy.js';
@@ -1741,6 +1742,7 @@ app.get('/api/files/probe', async (req, res) => {
 // ── Drives: list mounted volumes under /media (NTFS/ext data drives) ───────────
 async function diskUsage(mp) {
   // Returns { used, total, avail, percent } in bytes (percent 0-100), or null on failure.
+  if (process.platform !== 'linux') return statfsUsage(mp);
   try {
     const { stdout } = await execFileRaw('df', ['-B1', '--output=size,used,avail,pcent', mp], { timeout: 5000 });
     const lines = stdout.trim().split('\n');
@@ -1749,38 +1751,27 @@ async function diskUsage(mp) {
     const used = Number(cols[1]);
     const avail = Number(cols[2]);
     const percent = Number(String(cols[3]).replace('%', ''));
-    if (!Number.isFinite(total)) return null;
+    if (!Number.isFinite(total)) return statfsUsage(mp);
     return { total, used, avail, percent };
-  } catch { return null; }
+  } catch { return statfsUsage(mp); }
 }
 
-// ── Fast file analytics scan (single find call, returns flat file list) ───────
+// ── File analytics scan: a flat list of what is in a folder (file-scan.js) ────
 app.get('/api/files/scan', async (req, res) => {
   try {
     const root = safePath(req, req.query.path);
     const depth = Math.min(parseInt(req.query.depth, 10) || 2, 4);
-    // find: print type, size, mtime (epoch), full path — skip node_modules, .git, .cache, proc-like dirs
-    const skip = ['node_modules', '.git', '.cache', '__pycache__', '.npm', '.nvm'].flatMap((n, i) => [...(i ? ['-o'] : []), '-name', n]);
-    const { stdout } = await execFileRaw('find', [root, '-maxdepth', String(depth), '(', ...skip, ')', '-prune', '-o', '-printf', '%y\\t%s\\t%.10T@\\t%p\\n'],
-      { timeout: 15000, maxBuffer: 50 * 1024 * 1024 }).catch((err) => ({ stdout: err.stdout || '' })); // folders it may not open are left out
+    const { entries, cut } = await scanFolder(root, depth);
     const shown = memberFilter(req.user, root);
     const items = [];
-    for (const line of stdout.split('\n')) {
-      if (!line) continue;
-      const [type, sizeStr, mtimeStr, ...pathParts] = line.split('\t');
-      const filePath = pathParts.join('\t');
+    for (const { path: filePath, type, size, mtime } of entries) {
       if (!filePath || filePath === root || !shown(filePath, type === 'l')) continue;
-      items.push({
-        path: filePath,
-        name: path.basename(filePath),
-        isDir: type === 'd',
-        size: parseInt(sizeStr, 10) || 0,
-        mtime: Math.round(parseFloat(mtimeStr) * 1000),
-      });
+      items.push({ path: filePath, name: path.basename(filePath), isDir: type === 'd', size, mtime });
     }
-    res.json({ root, items });
+    res.json({ root, items, cut });
   } catch (err) {
-    res.status(err.message === 'Access denied' ? 403 : 500).json({ error: err.message });
+    const status = { ENOENT: 404, ENOTDIR: 404, EACCES: 403, EPERM: 403 }[err.code] || (err.message === 'Access denied' ? 403 : 500);
+    res.status(status).json({ error: err.message });
   }
 });
 
@@ -1813,6 +1804,11 @@ app.get('/api/drives', async (req, res) => {
       size: null,
       system: true,
     });
+    // Listed only where the folder rules let the dashboard open them (ALLOWED_ROOTS), so every entry works.
+    const opens = (p) => { try { safePath(req, p); return true; } catch { return false; } };
+    if (IS_WINDOWS) {
+      for (const p of await driveLetters()) if (opens(p)) drives.push({ label: p.slice(0, 2), path: p, fstype: '', size: null });
+    }
 
     if (!req.user.owner) { // the folders shared with this person, or the drives they can open
       const places = Array.isArray(req.user.access.folders)
@@ -1823,6 +1819,7 @@ app.get('/api/drives', async (req, res) => {
 
     // Attach live disk usage for each drive.
     await Promise.all(drives.map(async d => {
+      if (!opens(d.path)) d.blocked = true; // e.g. /mnt: mounted, but not a folder the dashboard may open
       d.usage = await diskUsage(d.path);
     }));
 

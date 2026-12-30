@@ -19,6 +19,7 @@
     ['Favorites', 'left panel star pages', 'menu'],
     ['Terminal text', 'font size', 'terminal'],
     ['Left side panel', 'sidebar menu', 'panel'],
+    ['Video', 'player quality auto data saver resolution 1080p 720p ffmpeg', 'video'],
     ['Language', 'english spanish filipino russian ukrainian español русский', 'language'],
     ['Colors and theme', 'appearance dark bright light look', 'theme-picker'],
     ['Tour', 'help show me around', 'tour'],

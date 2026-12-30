@@ -118,7 +118,9 @@ try {
   await spot.waitFor(); await phone.waitForTimeout(700);
   await spot.tap(); await phone.waitForTimeout(700);
   assert.equal(await phone.evaluate(() => decodeURIComponent(location.hash.slice(1))), DIR, 'one tap stays here');
-  await spot.tap(); await spot.tap(); await phone.waitForTimeout(700);
+  const box = await spot.boundingBox(), at = [box.x + box.width / 2, box.y + box.height / 2];
+  // Not spot.tap() twice: its own checks can take longer than a double tap may (about 0.35 s) on a busy computer.
+  await Promise.all([phone.touchscreen.tap(...at), phone.touchscreen.tap(...at)]); await phone.waitForTimeout(700);
   assert.equal(await phone.evaluate(() => decodeURIComponent(location.hash.slice(1))), `${DIR}/sub`, 'a double tap opens it');
 
   assert.deepEqual(errors, []);

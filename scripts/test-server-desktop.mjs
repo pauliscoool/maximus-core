@@ -224,6 +224,25 @@ try {
   await shot(page, 'guide');
   await page.getByRole('button', { name: 'This is my desktop' }).click();
   await live(page);
+
+  // The word and the delay beside it: green, yellow or red.
+  const meter = async (says, level, number) => { await page.waitForFunction(([s, l, n]) => { const w = document.getElementById('live'), d = document.getElementById('delay'); return w.textContent === s && w.dataset.level === l && new RegExp(n).test(d.hidden ? 'hidden' : d.textContent); }, [says, level, number], { timeout: 15_000 }); return page.locator('#live').evaluate((e) => getComputedStyle(e).color); };
+  assert.equal(await meter('Live', 'good', '^\\d+ ms$'), 'rgb(34, 197, 94)');
+  assert.ok(await page.evaluate(() => document.getElementById('delay').getBoundingClientRect().right <= document.getElementById('live').getBoundingClientRect().left), 'the delay is on the left');
+  await shot(page, 'live');
+  const poor = (connection) => page.evaluate((c) => { document.querySelector('#stage iframe').contentWindow.stream_client.connection = c; }, connection);
+  await poor('poor');
+  assert.equal(await meter('Slow', 'weak', 'ms$'), 'rgb(234, 179, 8)', 'the program says the connection is poor');
+  await poor('ok');
+  let late = 500;
+  await page.route('**/api/ready', async (r) => { if (late === null) return r.abort(); await sleep(late); await r.continue(); });
+  assert.equal(await meter('Very slow', 'bad', '^[5-9]\\d\\d ms$'), 'rgb(239, 68, 68)');
+  await shot(page, 'very-slow');
+  late = null;
+  await meter('Very slow', 'bad', '^–$');
+  await page.unroute('**/api/ready');
+  await meter('Live', 'good', 'ms$');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#stage iframe').contentDocument.head.lastChild.sheet.cssRules[0] && document.querySelector('#stage iframe').contentDocument.getElementById('videoStream')).imageRendering), 'auto', 'no jagged text');
   const clicked = async (p, x, y) => { await p.locator('#stage .sd-say').waitFor({ state: 'hidden' }); const n = notes().length; await p.mouse.click(x, y); await until('a click', () => notes().length > n); return last('click').click.split(' ').map(Number); };
   const near = ([a, b], [c, d]) => assert.ok(Math.abs(a - c) <= 4 && Math.abs(b - d) <= 4, `the mouse is at ${a},${b} and not at ${c},${d}`);
   const middle = async () => { const b = await page.locator('#stage').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };

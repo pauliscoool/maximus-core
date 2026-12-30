@@ -93,6 +93,9 @@ try {
   await page.click('#grid-view-btn'); await settle();
   assert.equal(await slid(), 0);
   assert.equal(await page.locator('.file-item.selected').count(), 1, 'selection follows the view');
+  const look = await page.locator('.file-item.selected').evaluate((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopColor, s.boxShadow]; });
+  assert.ok(!/rgba|\/|transparent/.test(look[0]), `a picked file has a solid colour, not a see-through one: ${look[0]}`);
+  assert.deepEqual(look.slice(1), ['rgb(59, 130, 246)', 'none']);
 
   assert.deepEqual(errors, []);
   console.log('files page: ok');

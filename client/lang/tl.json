@@ -1998,5 +1998,8 @@
 "Screen Sharing is switched off on the Mac.": "Nakasara ang Screen Sharing sa Mac.",
 "The desktop program does not answer. Restart the computer once.": "Hindi sumasagot ang desktop program. I-restart nang isang beses ang computer.",
 "Windows was not given permission, so it is still installed. Press Remove again and choose Yes on the screen of the computer.": "Hindi nabigyan ng pahintulot ang Windows, kaya naka-install pa rin ito. Pindutin ulit ang Alisin at piliin ang Yes sa screen ng computer.",
-"Windows could not remove it. Restart the computer, then try again.": "Hindi ito naalis ng Windows. I-restart ang computer, saka subukan ulit."
+"Windows could not remove it. Restart the computer, then try again.": "Hindi ito naalis ng Windows. I-restart ang computer, saka subukan ulit.",
+"Slow": "Mabagal",
+"Very slow": "Napakabagal",
+"Delay between this device and that computer": "Antala sa pagitan ng device na ito at ng computer na iyon"
 }

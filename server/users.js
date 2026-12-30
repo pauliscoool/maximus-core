@@ -80,11 +80,13 @@ const RULES = [ // [methods, path, what it needs: '' is every member, a list is 
   ['GET', /^\/api\/docker(\/stats)?$/, ['server', 'manage']],
   ['POST', /^\/api\/docker\/[^/]+\/[^/]+$/, 'manage'],
   ['GET POST', /^\/api\/optimize(\/.*)?$/, 'manage'],
+  ['GET', /^\/api\/startup(\/icon)?$/, 'manage'],
+  ['POST', /^\/api\/startup\/(switch|order|remove|back)$/, 'manage'], // adding one runs a command, so that is the owner's
 ];
 const PAGES = {
   '/': 'chat', '/index.html': 'chat', '/files.html': 'files', '/files-dashboard.html': 'files',
   '/terminal.html': 'terminal', '/cursor-agents.html': 'terminal', '/opencode': 'terminal', '/opencode.html': 'terminal',
-  '/logs.html': 'server', '/network.html': 'server', '/optimize.html': 'manage',
+  '/logs.html': 'server', '/network.html': 'server', '/optimize.html': 'manage', '/startup.html': 'manage',
   '/settings.html': 'owner', '/updates.html': 'owner', '/tailscale.html': 'owner', '/server-desktop.html': 'owner', '/setup-security': 'owner', '/setup-security.html': 'owner',
 };
 

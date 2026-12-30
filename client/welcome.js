@@ -177,8 +177,8 @@
     },
     {
       at: () => group('favorites'), when: () => !phone(), sidebar: true,
-      title: 'Your favorites', text: 'The pages you open most. Minus puts one back in its own menu. Right-click any page to add it here, or a menu to pin it or move it up.',
-      demo: async (hand) => { if (!expanded('favorites')) await hand.press(group('favorites').querySelector('.shared-category-toggle')); await hand.point($('.fav-row .fav-minus')); await hand.point($('[data-category="favorites"] .shared-cat-add')); },
+      title: 'Your favorites', text: 'The pages you open most. The three dots on a page add it here, move it to another menu or take it out. Right-click a menu to pin it or move it up.',
+      demo: async (hand) => { if (!expanded('favorites')) await hand.press(group('favorites').querySelector('.shared-category-toggle')); await hand.point($('.fav-row .nav-more')); await hand.point($('[data-category="favorites"] .shared-cat-add')); },
     },
     {
       at: () => group('agents'), when: () => !phone(), sidebar: true,

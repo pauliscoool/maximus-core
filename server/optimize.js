@@ -34,7 +34,7 @@ function change(fn) {
 
 // ── The helper, one job at a time and behind everything else this computer does ──
 let line = Promise.resolve();
-function helper(...args) {
+export function helper(...args) {
   const next = line.then(() => new Promise((resolve, reject) => {
     const child = execFile(HELPER, args, { timeout: 20 * 60000, maxBuffer: 1e7, windowsHide: true }, (err, out) => {
       let answer = null;
@@ -105,6 +105,12 @@ export function markStartup(list, state, now) {
     p.back = p.on && state.off.includes(p.id);
   }
   return seen;
+}
+
+export async function switchStartup(id, on) {
+  const { startup } = await helper('startup', on ? 'on' : 'off', id);
+  markStartup(startup, change((s) => { s.off = s.off.filter((x) => x !== id).concat(on ? [] : id); }), Date.now());
+  return { startup };
 }
 
 /** What helps this computer, worst first. The page has the words. */
@@ -194,10 +200,7 @@ export function attachOptimize(app) {
   }));
   app.post('/api/optimize/startup', answer(async ({ id, on }) => {
     if (typeof id !== 'string' || typeof on !== 'boolean') throw new Refused('Unknown choice');
-    const { startup } = await helper('startup', on ? 'on' : 'off', id);
-    const state = change((s) => { s.off = s.off.filter((x) => x !== id).concat(on ? [] : id); });
-    markStartup(startup, state, Date.now());
-    return { startup };
+    return switchStartup(id, on);
   }));
   app.post('/api/optimize/speed', answer(async () => {
     const space = await fs.promises.statfs(dataDir());

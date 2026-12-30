@@ -28,7 +28,7 @@ function whoIsHere() {
 /** The page of a menu entry, for this person. Pages of other sites are theirs to open. */
 function mayOpen(me, url) {
   if (me.owner) return true;
-  const need = { '/chat': 'chat', '/files': 'files', '/files-dashboard': 'files', '/terminal': 'terminal', '/cursor-agents': 'terminal', '/logs': 'server', '/network': 'server', '/optimize': 'manage', '/settings': 'owner', '/updates': 'owner', '/tailscale': 'owner', '/server-desktop': 'owner' }[new URL(url, location.href).pathname];
+  const need = { '/chat': 'chat', '/files': 'files', '/files-dashboard': 'files', '/terminal': 'terminal', '/cursor-agents': 'terminal', '/logs': 'server', '/network': 'server', '/optimize': 'manage', '/startup': 'manage', '/settings': 'owner', '/updates': 'owner', '/tailscale': 'owner', '/server-desktop': 'owner' }[new URL(url, location.href).pathname];
   return !need || Boolean(me.access?.[need]);
 }
 (() => {
@@ -44,7 +44,7 @@ function mayOpen(me, url) {
     if (p === '/cursor-agents' || p === '/opencode' || p === '/opencode-chats') return;
   } catch {}
   let sidebar = document.getElementById('nav-sidebar') || document.getElementById('sidebar') ;
-  if (!sidebar && ['/optimize','/tailscale','/server-desktop','/settings','/updates','/terminal','/users'].includes(location.pathname)) {
+  if (!sidebar && ['/optimize','/startup','/tailscale','/server-desktop','/settings','/updates','/terminal','/users'].includes(location.pathname)) {
     sidebar=document.createElement('aside');sidebar.id='shared-workspace-sidebar';sidebar.className='shared-workspace-drawer';sidebar.setAttribute('role','dialog');sidebar.setAttribute('aria-modal','true');sidebar.setAttribute('aria-label','Workspace navigation');
     const brand=document.createElement('a');brand.className='brand';brand.href='/dashboard';brand.textContent='Maximus Core';sidebar.append(brand);document.body.append(sidebar);
     const docks=location.pathname!=='/terminal',docked=()=>docks&&innerWidth>900;
@@ -75,7 +75,7 @@ function mayOpen(me, url) {
   })));
   const coder = (id,name,product,logo) => ({id,name,url:'/cursor-agents?product='+product,logo:`/lib/model-icons/${logo}.svg`});
   const groups = [
-    ['workspace','Main','squares-four',[link('dashboard','Dashboard','/dashboard','squares-four'),link('chat','AI Chat','/chat','chat'),link('terminal','Terminal','/terminal','terminal-window'),link('optimize','Optimize','/optimize','rocket-launch'),link('users','Users','/users','users'),link('dashboard-settings','Dashboard Settings','/settings','gear')]],
+    ['workspace','Main','squares-four',[link('dashboard','Dashboard','/dashboard','squares-four'),link('chat','AI Chat','/chat','chat'),link('terminal','Terminal','/terminal','terminal-window'),link('optimize','Optimize','/optimize','rocket-launch'),link('startup','Startup Apps','/startup','power'),link('users','Users','/users','users'),link('dashboard-settings','Dashboard Settings','/settings','gear')]],
     ['agents','AI & Coding','robot',[
       coder('claude-code','Claude Code','claude-code','claude'),coder('codex','Codex','codex','codex'),
       coder('max-agents','Cursor','cursor-agents','cursor-app'),coder('opencode','OpenCode','opencode','opencode'),
@@ -128,7 +128,7 @@ function mayOpen(me, url) {
     const inner=document.createElement('div');inner.className='shared-category-inner';inner.append(...children);panel.append(inner);
     if(addable){const add=document.createElement('button');add.type='button';add.className='shared-cat-add';add.innerHTML='<i class="ph ph-plus" aria-hidden="true"></i><span>Add app</span>';add.onclick=()=>openAppModal({category:id});inner.append(add);}
     button.setAttribute('aria-controls',panel.id);button.append(mark,text,caret);section.append(button,panel);
-    categoryControls.set(id,{section,button,inner,name});button.onclick=()=>{if(suppressClick)return;clearTimeout(hoverTimer);save(id,button.getAttribute('aria-expanded')!=='true');};
+    categoryControls.set(id,{section,button,inner,name,icon});button.onclick=()=>{if(suppressClick)return;clearTimeout(hoverTimer);save(id,button.getAttribute('aria-expanded')!=='true');};
     // Hovering a closed category for 2s previews it open (not persisted)
     let hoverTimer=null;
     button.addEventListener('mouseenter',()=>{clearTimeout(hoverTimer);if(button.getAttribute('aria-expanded')==='true')return;hoverTimer=setTimeout(()=>{if(button.getAttribute('aria-expanded')!=='true')apply(id,true);},2000);});
@@ -151,7 +151,13 @@ function mayOpen(me, url) {
     if(!fresh)bindDrag(anchor);
     const icon=document.createElement(entry.logo?'img':'i');
     if(entry.logo){icon.src=entry.logo;icon.alt='';icon.className='nav-mark';}else{icon.className='ph ph-'+(entry.icon||'app-window');icon.setAttribute('aria-hidden','true');}
-    const text=document.createElement('span');text.textContent=entry.name;anchor.replaceChildren(icon,text);return anchor;
+    const text=document.createElement('span');text.textContent=entry.name;anchor.replaceChildren(icon,text);
+    if(catalog.has(entry.id)||entry.custom){ // its menu; the name of the link stays the name of the page
+      const more=el('button','nav-more','<i class="ph ph-dots-three" aria-hidden="true"></i>');more.type='button';more.title='Options';
+      more.setAttribute('aria-label',`Options for ${entry.name}`);more.setAttribute('aria-haspopup','menu');more.setAttribute('aria-expanded','false');
+      text.id=(fresh?'nav-fav-':'nav-')+entry.id;anchor.setAttribute('aria-labelledby',text.id);anchor.append(more);
+    }
+    return anchor;
   }
   const nav=document.createElement('div');nav.className='shared-navigation';nav.setAttribute('role','navigation');nav.setAttribute('aria-label','Workspace navigation');
   // ── Customization: add apps, edit them, and press-and-hold to drag between categories ──
@@ -202,7 +208,7 @@ function mayOpen(me, url) {
   function sortable(item, handle, peers, { start, done }) {
     handle.addEventListener('dragstart', e => e.preventDefault());
     handle.addEventListener('pointerdown', e => {
-      if (e.button !== 0 || e.pointerType === 'touch' || innerWidth <= 900 || drag || e.target.closest('.fav-minus')) return;
+      if (e.button !== 0 || e.pointerType === 'touch' || innerWidth <= 900 || drag || e.target.closest('.nav-more')) return;
       const y0 = e.clientY; let on = false, home = 0, dy = 0;
       const place = () => { item.style.transform = `translateY(${home + dy - item.offsetTop}px)`; };
       const move = ev => {
@@ -249,7 +255,7 @@ function mayOpen(me, url) {
   let resetBtn = null;
   function syncResetButton() {
     let has = false;
-    try { has = !!localStorage.getItem(LAYOUT_KEY); } catch {}
+    try { has = !!localStorage.getItem(LAYOUT_KEY) || readGone().length > 0; } catch {}
     if (resetBtn) resetBtn.hidden = !has;
   }
 
@@ -261,7 +267,7 @@ function mayOpen(me, url) {
     anchor.addEventListener('click', e => { if (suppressClick) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     anchor.addEventListener('dragstart', e => e.preventDefault());
     anchor.addEventListener('pointerdown', e => {
-      if (e.button !== 0 || drag || innerWidth <= 900) return;
+      if (e.button !== 0 || drag || innerWidth <= 900 || e.target.closest('.nav-more')) return;
       const startX = e.clientX, startY = e.clientY;
       let timer = null, active = false;
       anchor.classList.add('holding');
@@ -365,10 +371,29 @@ function mayOpen(me, url) {
   }
 
   // Right-click menu, for pages and for categories
-  let ctxMenu = null;
-  function closeCtx() { if (ctxMenu) { ctxMenu.remove(); ctxMenu = null; } }
-  document.addEventListener('pointerdown', e => { if (ctxMenu && !e.target.closest('.shared-ctx')) closeCtx(); }, true);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCtx(); });
+  let ctxMenu = null, ctxFrom = null; // ctxFrom: the three dots that opened it
+  function closeCtx() { if (ctxMenu) { ctxMenu.remove(); ctxMenu = null; ctxFrom?.setAttribute('aria-expanded', 'false'); ctxFrom = null; } }
+  document.addEventListener('pointerdown', e => { if (ctxMenu && !e.target.closest('.shared-ctx') && !ctxFrom?.contains(e.target)) closeCtx(); }, true);
+  document.addEventListener('keydown', e => {
+    if (!ctxMenu) return;
+    if (e.key === 'Escape') { const from = ctxFrom; closeCtx(); from?.focus(); }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const all = [...ctxMenu.querySelectorAll('button:not(:disabled)')], i = all.indexOf(document.activeElement);
+    e.preventDefault(); all[(i + (e.key === 'ArrowDown' ? 1 : i < 0 ? 0 : -1) + all.length) % all.length]?.focus();
+  });
+  function openCtx(items, x, y, from = null) {
+    closeCtx();
+    ctxMenu = el('div', 'shared-ctx'); ctxMenu.setAttribute('role', 'menu');
+    ctxMenu.append(...items.map(([icon, text, run, cls]) => {
+      const b = el('button', cls || '', `<i class="ph ph-${icon}" aria-hidden="true"></i>`), word = el('span'); word.textContent = text;
+      b.type = 'button'; b.setAttribute('role', 'menuitem'); b.disabled = !run; b.append(word); b.onclick = () => { closeCtx(); run(); }; return b;
+    }));
+    document.body.append(ctxMenu);
+    ctxMenu.style.left = Math.max(8, Math.min(x, innerWidth - ctxMenu.offsetWidth - 8)) + 'px';
+    ctxMenu.style.top = Math.max(8, Math.min(y, innerHeight - ctxMenu.offsetHeight - 8)) + 'px';
+    ctxFrom = from; from?.setAttribute('aria-expanded', 'true');
+    ctxMenu.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+  }
 
   // ── Add / edit app modal ──
   const ICONS = ['globe-simple','house','cloud','folder-simple','database','desktop','terminal-window','code','game-controller','film-strip','music-notes','camera','chart-line-up','envelope-simple','chat-circle','calendar-blank','notebook','shield-check','lock-simple','gear','wrench','rocket-launch','lightning','cpu','wifi-high','bookmark-simple','star','heart','shopping-cart','newspaper','robot','lightbulb'];
@@ -480,17 +505,21 @@ function mayOpen(me, url) {
   }
   const listed = id => nav.querySelector(`a.nav-item[data-shared-app="${CSS.escape(id)}"]`);
   const homeOf = id => categoryControls.get(listed(id)?.closest('.shared-nav-category')?.dataset.category);
-  const pagesIn = c => [...c.inner.querySelectorAll(':scope > a.nav-item[data-shared-app]')];
+  // Pages taken out of the panel. Search still finds them, and "Choose favorites" and "Reset sidebar layout" bring them back.
+  const GONE_KEY = 'maximus_nav_removed_v1', BASICS = ['dashboard', 'chat', 'terminal', 'files', 'server-desktop', 'dashboard-settings', 'updates', 'users', 'tailscale'];
+  const readGone = () => { const v = readJson(GONE_KEY, []); return Array.isArray(v) ? v.filter(id => catalog.has(id) && !BASICS.includes(id)) : []; };
+  const pagesIn = c => { const gone = readGone(); return [...c.inner.querySelectorAll(':scope > a.nav-item[data-shared-app]')].filter(a => !gone.includes(a.dataset.sharedApp)); };
   // Every category keeps at least one page. Custom Apps may run empty: it still offers "Add app".
   const isLast = id => { const c = homeOf(id); return !!c && c.section.dataset.category !== 'custom' && pagesIn(c).filter(a => !a.hidden).length < 2; };
   /** Hides pinned pages in their categories, and gives a category its last page back if all of them were pinned. */
   function syncPins() {
-    const pins = readPins();
+    const gone = readGone(), pins = readPins().filter(id => !gone.includes(id));
     for (const [id, c] of categoryControls) {
       if (id === 'favorites' || id.startsWith('local')) continue;
-      const pages = pagesIn(c);
-      if (id !== 'custom' && pages.length && pages.every(a => pins.includes(a.dataset.sharedApp))) pins.splice(pins.indexOf(pages[pages.length - 1].dataset.sharedApp), 1);
-      for (const a of pages) a.hidden = pins.includes(a.dataset.sharedApp);
+      const pages = pagesIn(c), all = [...c.inner.querySelectorAll(':scope > a.nav-item[data-shared-app]')], fewer = pages.length < all.length;
+      if (id !== 'custom' && !fewer && pages.length && pages.every(a => pins.includes(a.dataset.sharedApp))) pins.splice(pins.indexOf(pages[pages.length - 1].dataset.sharedApp), 1);
+      for (const a of all) a.hidden = !pages.includes(a) || pins.includes(a.dataset.sharedApp);
+      c.section.hidden = id !== 'custom' && fewer && all.every(a => a.hidden); // everything in it was taken out
     }
     writeJson(PIN_KEY, pins);
   }
@@ -499,11 +528,9 @@ function mayOpen(me, url) {
   function renderFavs() {
     if (!favInner) return;
     favInner.replaceChildren(...readPins().map(id => {
-      const row = el('div', 'fav-row'), a = makeLink(catalog.get(id), true), minus = el('button', 'fav-minus', '<i class="ph ph-minus" aria-hidden="true"></i>');
+      const row = el('div', 'fav-row'), a = makeLink(catalog.get(id), true);
       a.addEventListener('click', e => { if (suppressClick) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-      minus.type = 'button'; minus.title = 'Remove from Favorites'; minus.setAttribute('aria-label', `Remove ${catalog.get(id).name} from Favorites`);
-      minus.onclick = () => setFav(id, false);
-      row.dataset.fav = id; row.append(a, minus);
+      row.dataset.fav = id; row.append(a);
       sortable(row, row, favRows, { done: () => writeJson(PIN_KEY, favRows().map(r => r.dataset.fav)) });
       return row;
     }));
@@ -530,6 +557,38 @@ function mayOpen(me, url) {
     }
     window.dispatchEvent(new Event('maximus-favorites'));
     return true;
+  }
+  function setGone(id, on) {
+    const near = spot(id), name = catalog.get(id).name;
+    writeJson(GONE_KEY, on ? [...readGone(), id] : readGone().filter(x => x !== id));
+    syncPins(); renderFavs(); syncResetButton();
+    window.dispatchEvent(new Event('maximus-favorites'));
+    if (on) { if (near) note(`${name} is out of the panel. Choose favorites brings it back.`, { getBoundingClientRect: () => near }); }
+    else { const c = homeOf(id); if (c) { save(c.section.dataset.category, true); flash(listed(id)); } }
+  }
+  const flash = node => { node?.scrollIntoView({ block: 'nearest' }); if (!reduceMotion) node?.animate([{ backgroundColor: 'rgba(128,128,128,.32)' }, { backgroundColor: 'transparent' }], { duration: 900 }); };
+  /** Puts a page into a category, also when it was a favorite. */
+  function moveTo(id, cat) {
+    const c = categoryControls.get(cat), a = listed(id), cid = a.dataset.customId;
+    c.inner.insertBefore(a, c.inner.querySelector(':scope > .shared-cat-add'));
+    if (cid) { const list = readCustom(), app = list.find(x => x.id === cid); if (app) { app.category = cat; writeCustom(list); } }
+    save(cat, true); saveLayout();
+    if (readPins().includes(id)) setFav(id, false); else { syncPins(); renderFavs(); }
+    flash(a);
+  }
+  function pageMenu(entry, open) {
+    const id = entry.id, pinned = readPins().includes(id), last = !pinned && isLast(id), app = entry.custom && readCustom().find(x => x.id === entry.customId);
+    if (readGone().includes(id)) return [['eye', 'Put back in the left panel', () => setGone(id, false)]];
+    const home = homeOf(id)?.section.dataset.category;
+    const places = () => open([['caret-left', 'Move to category', () => open(pageMenu(entry, open))], ...[...categoryControls].filter(([cat]) => cat !== 'favorites' && !cat.startsWith('local') && listed(id))
+      .map(([cat, c]) => [cat === home && !pinned ? 'check' : c.icon, c.name, (cat !== home || pinned) && (() => moveTo(id, cat))])]);
+    return [
+      [pinned ? 'star-half' : 'star', pinned ? 'Remove from Favorites' : last ? `Last page in ${homeOf(id).name}` : 'Add to Favorites', !last && (() => setFav(id, !pinned))],
+      ['folder-simple', 'Move to category', places],
+      ...(app ? [['pencil-simple', 'Edit', () => openAppModal({ edit: app })], ['trash', 'Remove', () => {
+        writeCustom(readCustom().filter(x => x.id !== app.id)); listed(id)?.remove(); catalog.delete(id); syncPins(); renderFavs(); saveLayout();
+      }, 'danger']] : BASICS.includes(id) ? [['lock-simple', 'Always in the left panel', null]] : [['trash', 'Remove from the left panel', () => setGone(id, true), 'danger']]),
+    ];
   }
   /** A copy of the row arcs from one place to the other. */
   async function fly(id, from, to) {
@@ -583,6 +642,12 @@ function mayOpen(me, url) {
         if (!ids.length) return [];
         const head = el('h3'); head.textContent = c.name; const grid = el('div', 'fp-grid'); grid.append(...ids.map(id => item(id, false))); return [head, grid];
       }));
+      const out = readGone().filter(id => !q || catalog.get(id).name.toLowerCase().includes(q));
+      if (out.length) {
+        const head = el('h3'); head.textContent = 'Removed from the left panel'; const grid = el('div', 'fp-grid');
+        grid.append(...out.map(id => { const b = item(id, false); b.classList.remove('last'); b.lastChild.className = 'ph ph-arrow-u-up-left fp-act'; b.setAttribute('aria-label', `Put ${catalog.get(id).name} back in the left panel`); b.onclick = () => { setGone(id, false); draw(); }; return b; }));
+        list.append(head, grid);
+      }
       if (!list.children.length) list.append(el('p', 'fp-none', 'No page with that name.'));
     }
     box.addEventListener('input', draw);
@@ -603,31 +668,26 @@ function mayOpen(me, url) {
     if (drag) return;
     const a = e.target.closest('a.nav-item[data-shared-app],a.nav-item[data-fav-app]'), entry = a && catalog.get(a.dataset.sharedApp || a.dataset.favApp);
     const head = e.target.closest('.shared-category-toggle')?.parentElement;
+    const r = e.target.getBoundingClientRect(), x = e.clientX || r.left + 20, y = e.clientY || r.bottom; // opened from the keyboard: no pointer position
     let items = null;
     if (entry) {
-      const pinned = readPins().includes(entry.id), last = !pinned && isLast(entry.id);
-      items = [[pinned ? 'minus' : 'push-pin', pinned ? 'Remove from Favorites' : last ? `Last page in ${homeOf(entry.id).name}` : 'Add to Favorites', !last && (() => setFav(entry.id, !pinned))]];
-      const app = entry.custom && readCustom().find(x => x.id === entry.customId);
-      if (app) items.push(['pencil-simple', 'Edit', () => openAppModal({ edit: app })], ['trash', 'Remove', () => {
-        writeCustom(readCustom().filter(x => x.id !== app.id)); listed(entry.id)?.remove(); catalog.delete(entry.id); syncPins(); renderFavs(); saveLayout();
-      }, 'danger']);
+      items = pageMenu(entry, list => openCtx(list, x, y));
     } else if (head && nav.contains(head) && categoryControls.has(head.dataset.category)) {
       if (head.dataset.category === 'favorites') items = [['star', 'Choose favorites', openFavorites]];
       else if (!head.dataset.category.startsWith('local')) items = catMenu(head);
     }
     if (!items) return;
-    e.preventDefault(); closeCtx();
-    ctxMenu = el('div', 'shared-ctx'); ctxMenu.setAttribute('role', 'menu');
-    ctxMenu.append(...items.map(([icon, text, run, cls]) => {
-      const b = el('button', cls || '', `<i class="ph ph-${icon}" aria-hidden="true"></i>`), word = el('span'); word.textContent = text;
-      b.type = 'button'; b.setAttribute('role', 'menuitem'); b.disabled = !run; b.append(word); b.onclick = () => { closeCtx(); run(); }; return b;
-    }));
-    document.body.append(ctxMenu);
-    const r = e.target.getBoundingClientRect(), x = e.clientX || r.left + 20, y = e.clientY || r.bottom; // opened from the keyboard: no pointer position
-    ctxMenu.style.left = Math.min(x, innerWidth - ctxMenu.offsetWidth - 8) + 'px';
-    ctxMenu.style.top = Math.min(y, innerHeight - ctxMenu.offsetHeight - 8) + 'px';
-    ctxMenu.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+    e.preventDefault(); openCtx(items, x, y);
   });
+  // The three dots. Caught on the way down, so neither the link under them nor a page's own click code runs.
+  nav.addEventListener('click', e => {
+    const dots = e.target.closest('.nav-more'); if (!dots) return;
+    e.preventDefault(); e.stopPropagation();
+    if (suppressClick) return;
+    if (ctxFrom === dots) { closeCtx(); return; }
+    const a = dots.closest('a'), entry = catalog.get(a.dataset.sharedApp || a.dataset.favApp), r = dots.getBoundingClientRect();
+    if (entry) { const open = list => openCtx(list, r.left, r.bottom + 4, dots); open(pageMenu(entry, open)); }
+  }, true);
   for(const group of groups)nav.append(category(group.id,group.name,group.icon,group.entries.map(e=>makeLink(e)),group.entries.some(e=>active(e)&&!readPins().includes(e.id)),true));
   for(const section of catSections())sortable(section,section.querySelector('.shared-category-toggle'),catSections,{
     start(){const id=section.dataset.category;section.dataset.was=section.classList.contains('expanded')?'1':'';apply(id,false);},
@@ -642,7 +702,7 @@ function mayOpen(me, url) {
   syncPins();
   renderFavs();
   resetBtn=el('button','shared-reset','<i class="ph ph-arrow-counter-clockwise"></i><span>Reset sidebar layout</span>');resetBtn.type='button';
-  resetBtn.onclick=()=>{try{localStorage.removeItem(LAYOUT_KEY);}catch{}location.reload();};
+  resetBtn.onclick=()=>{try{localStorage.removeItem(LAYOUT_KEY);localStorage.removeItem(GONE_KEY);}catch{}location.reload();};
   // Search: skeleton rows while typing, then the matches in place of the categories.
   const search=el('div','shared-search','<i class="ph ph-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search" aria-label="Search apps and pages" autocomplete="off" spellcheck="false"><button type="button" class="shared-search-clear" aria-label="Clear search" hidden><i class="ph ph-x" aria-hidden="true"></i></button>');
   const field=search.querySelector('input'),clear=search.querySelector('button'),results=el('div','shared-search-results');results.setAttribute('aria-live','polite');nav.append(results);
@@ -727,7 +787,7 @@ function mayOpen(me, url) {
   const scroll=sidebar.querySelector('.nav-scroll');if(scroll)scroll.classList.add('shared-local-scroll');
   const updateCurrent=()=>{for(const group of groups)for(const entry of group.entries){const on=active(entry);for(const a of nav.querySelectorAll('[data-shared-app="'+entry.id+'"],[data-fav-app="'+entry.id+'"]')){a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}}};
   window.addEventListener('hashchange',updateCurrent);window.addEventListener('popstate',updateCurrent);document.addEventListener('click',event=>{if(event.target.closest('#apps-tab,#terminal-apps-tab'))requestAnimationFrame(updateCurrent);});
-  window.addEventListener('storage',event=>{if(event.key===PIN_KEY){syncPins();renderFavs();}if(event.key!==key)return;try{state=JSON.parse(event.newValue||'{}');for(const [id]of categoryControls)if(typeof state[id]==='boolean')apply(id,state[id]);}catch{}});
+  window.addEventListener('storage',event=>{if(event.key===PIN_KEY||event.key===GONE_KEY){syncPins();renderFavs();syncResetButton();}if(event.key!==key)return;try{state=JSON.parse(event.newValue||'{}');for(const [id]of categoryControls)if(typeof state[id]==='boolean')apply(id,state[id]);}catch{}});
   // On a computer the logo closes the panel, and the button that opens it is only there while the panel is closed.
   const drawer=sidebar.id==='shared-workspace-sidebar';
   const isOpen=()=>drawer?sidebar.classList.contains('open'):innerWidth<=900?sidebar.classList.contains('mobile-open')||sidebar.classList.contains('open'):!sidebar.classList.contains('collapsed');

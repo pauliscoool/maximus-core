@@ -12,279 +12,13 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
   <link rel="stylesheet" href="/transitions.css" />
   <link rel="stylesheet" href="/icons/regular/style.css" />
-  <style>
-    :root {
-      --bg: #000; --surface: #0d0d0d; --surface2: #141414; --surface3: #1e1e1e;
-      --border: rgba(255,255,255,0.08); --accent: #e5e5e5; --accent2: #a0a0a0;
-      --green: #22c55e; --yellow: #eab308; --red: #ef4444; --blue: #3b82f6; --cyan: #22d3ee;
-      --purple: #a855f7; --orange: #f97316;
-      --gradient: linear-gradient(135deg, #ffffff, #a0a0a0);
-      --text: #fff; --muted: rgba(255,255,255,0.5); --subtle: rgba(255,255,255,0.25);
-      --radius: 12px; --ease: cubic-bezier(0.22,1,0.36,1);
-    }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      height: 100%; background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      font-size: 14px; -webkit-font-smoothing: antialiased; overflow: hidden;
-    }
-
-    /* Aurora */
-    #aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-    #aurora::before, #aurora::after { content: ''; position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.055; animation: auroraDrift 18s ease-in-out infinite alternate; }
-    #aurora::before { width: 600px; height: 600px; background: radial-gradient(circle, #888888, transparent 70%); top: -200px; left: -100px; }
-    #aurora::after { width: 500px; height: 500px; background: radial-gradient(circle, #aaaaaa, transparent 70%); bottom: -150px; right: -100px; animation-delay: -9s; animation-direction: alternate-reverse; }
-    @keyframes auroraDrift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(60px,40px) scale(1.15); } }
-
-    /* Layout */
-    #layout { display: flex; height: 100dvh; overflow: hidden; position: relative; }
-
-    /* Sidebar */
-    #nav-sidebar {
-      width: 220px; min-width: 220px; background: rgba(13,13,13,0.85);
-      border-right: 1px solid var(--border); display: flex; flex-direction: column;
-      flex-shrink: 0; transition: width 0.28s var(--ease), min-width 0.28s var(--ease), border-color 0.28s var(--ease);
-      z-index: 20; backdrop-filter: blur(20px); overflow: hidden;
-    }
-    #nav-sidebar.collapsed { width: 0; min-width: 0; border-right-color: transparent; }
-    #nav-overlay { display: none; }
-    .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; flex-shrink: 0; cursor: pointer; user-select: none; }
-    .nav-section-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--subtle); padding: 14px 14px 4px; white-space: nowrap; }
-    .nav-item {
-      display: flex; align-items: center; gap: 10px; padding: 9px 14px; margin: 1px 8px;
-      border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted);
-      transition: background 0.15s, color 0.15s; border: none; background: none;
-      width: calc(100% - 16px); text-align: left; text-decoration: none; white-space: nowrap;
-    }
-    .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); text-decoration: none; }
-    .nav-item.active { background: rgba(229,229,229,0.12); color: var(--text); }
-    .nav-item svg { flex-shrink: 0; opacity: 0.7; }
-    .nav-item i.ph { font-size: 16px; line-height: 1; opacity: 0.7; flex-shrink: 0; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; }
-    .nav-item.active i.ph { opacity: 1; }
-    .nav-item img.nav-mark { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; object-fit: contain; }
-    .nav-item.active img.nav-mark { opacity: 1; }
-
-    .nav-item.active svg { opacity: 1; }
-
-    /* Content */
-    #content { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
-
-    /* Header */
-    #header {
-      height: 52px; display: flex; align-items: center; padding: 0 16px;
-      border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.5);
-      backdrop-filter: blur(20px); flex-shrink: 0; gap: 10px; position: relative; z-index: 10;
-    }
-    #sidebar-toggle {
-      width: 34px; height: 34px; border-radius: 8px; border: none; background: none;
-      color: var(--muted); display: flex; align-items: center; justify-content: center;
-      cursor: pointer; transition: color 0.15s, background 0.15s; flex-shrink: 0;
-    }
-    #sidebar-toggle:hover { color: var(--text); background: rgba(255,255,255,0.06); }
-    #sidebar-toggle i.ph { font-size: 18px; line-height: 1; }
-    #header h1 { font-size: 15px; font-weight: 600; }
-    .header-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
-    #last-updated { font-size: 11px; color: var(--muted); }
-    .hdr-btn {
-      display: flex; align-items: center; gap: 6px; padding: 6px 14px;
-      border-radius: 8px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.05); color: var(--muted); font-size: 12px;
-      cursor: pointer; transition: background 0.15s, color 0.15s; font-family: inherit; white-space: nowrap;
-    }
-    .hdr-btn:hover { background: rgba(255,255,255,0.1); color: var(--text); }
-
-    /* Filter bar */
-    #filter-bar {
-      display: flex; align-items: center; gap: 8px; padding: 8px 16px;
-      border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.3); flex-shrink: 0; flex-wrap: wrap;
-    }
-    .filter-label { font-size: 11px; color: var(--subtle); font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; white-space: nowrap; }
-    #root-select {
-      background: var(--surface3); border: 1px solid var(--border); color: var(--text);
-      border-radius: 7px; font-size: 12px; padding: 5px 10px; outline: none; cursor: pointer;
-      font-family: inherit; transition: border-color 0.15s;
-    }
-    #root-select:focus { border-color: rgba(229,229,229,0.4); }
-    #root-select option { background: #1e1e1e; }
-    .filter-chip {
-      display: flex; align-items: center; gap: 5px; padding: 5px 11px;
-      border-radius: 999px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.04); color: var(--muted); font-size: 11px;
-      cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; font-family: inherit;
-    }
-    .filter-chip:hover { background: rgba(255,255,255,0.09); color: var(--text); }
-    .filter-chip.active { background: rgba(229,229,229,0.14); color: var(--text); border-color: rgba(229,229,229,0.3); }
-    .filter-sep { width: 1px; height: 20px; background: var(--border); }
-
-    /* Main scroll area */
-    #main-area { flex: 1; overflow-y: auto; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 14px; }
-    #main-area::-webkit-scrollbar { width: 4px; }
-    #main-area::-webkit-scrollbar-thumb { background: #222; border-radius: 2px; }
-
-    /* Stat banner */
-    #stat-banner {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      border: 1px solid var(--border); border-radius: var(--radius);
-      background: var(--surface2); overflow: hidden; flex-shrink: 0;
-    }
-    .stat-cell { padding: 11px 16px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; }
-    .stat-cell:last-child { border-right: none; }
-    .stat-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--subtle); }
-    .stat-value { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; }
-    .stat-value.green { color: var(--green); }
-    .stat-value.yellow { color: var(--yellow); }
-    .stat-value.red { color: var(--red); }
-    .stat-value.blue { color: #60a5fa; }
-
-    /* Charts row */
-    #charts-row { display: grid; grid-template-columns: 1.8fr 1fr 1fr; gap: 14px; }
-    .chart-card {
-      background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .card-title { font-size: 12px; font-weight: 600; color: var(--text); }
-    .card-sub { font-size: 10px; color: var(--subtle); }
-
-    /* Bar chart */
-    .bar-chart { display: flex; flex-direction: column; gap: 7px; }
-    .bc-row { display: flex; align-items: center; gap: 8px; }
-    .bc-label { width: 72px; font-size: 11px; color: var(--muted); text-align: right; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .bc-track { flex: 1; height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
-    .bc-fill { height: 100%; border-radius: 4px; transition: width 0.5s var(--ease); }
-    .bc-val { width: 56px; font-size: 10px; color: var(--muted); text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
-
-    /* Donut chart */
-    .donut-wrap { display: flex; align-items: center; gap: 14px; }
-    .donut-svg-wrap { position: relative; flex-shrink: 0; }
-    .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .donut-center-val { font-size: 16px; font-weight: 700; }
-    .donut-center-lbl { font-size: 9px; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.07em; }
-    .donut-legend { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
-    .legend-row { display: flex; align-items: center; gap: 6px; font-size: 11px; }
-    .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
-    .legend-name { flex: 1; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .legend-pct { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
-
-    /* Tables row */
-    #tables-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .table-card {
-      background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
-      display: flex; flex-direction: column; overflow: hidden;
-    }
-    .table-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 14px 8px; border-bottom: 1px solid var(--border); flex-shrink: 0;
-    }
-    .table-link {
-      font-size: 11px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px;
-      transition: color 0.15s; cursor: pointer; background: none; border: none; font-family: inherit; padding: 0;
-    }
-    .table-link:hover { color: var(--text); }
-    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .data-table th { text-align: left; padding: 6px 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--subtle); border-bottom: 1px solid var(--border); }
-    .data-table td { padding: 7px 12px; border-bottom: 1px solid rgba(255,255,255,0.03); color: var(--muted); }
-    .data-table tr:last-child td { border-bottom: none; }
-    .data-table tr:hover td { background: rgba(255,255,255,0.02); cursor: pointer; }
-    .data-table td:first-child { color: var(--text); font-family: monospace; font-size: 11px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .rel-bar { display: flex; align-items: center; gap: 6px; }
-    .rel-track { flex: 1; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; min-width: 40px; overflow: hidden; }
-    .rel-fill { height: 100%; border-radius: 2px; }
-    .type-badge { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-    .size-num { font-size: 11px; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-    /* Recent files row */
-    #recent-card {
-      background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
-      display: flex; flex-direction: column; overflow: hidden;
-    }
-    .recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1px; background: var(--border); }
-    .recent-item {
-      background: var(--surface2); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
-      cursor: pointer; transition: background 0.12s;
-    }
-    .recent-item:hover { background: var(--surface3); }
-    .recent-name { font-size: 12px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .recent-path { font-size: 10px; color: var(--subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .recent-meta { display: flex; align-items: center; gap: 6px; }
-    .recent-size { font-size: 10px; color: var(--muted); }
-    .recent-age { font-size: 10px; color: var(--subtle); margin-left: auto; }
-
-    /* Extensions breakdown */
-    #ext-card {
-      background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .ext-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
-    .ext-tile {
-      background: var(--surface3); border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 3px;
-      cursor: pointer; transition: border-color 0.15s; text-align: center;
-    }
-    .ext-tile:hover { border-color: rgba(255,255,255,0.2); }
-    .ext-name { font-size: 11px; font-weight: 600; color: var(--text); }
-    .ext-count { font-size: 10px; color: var(--muted); }
-    .ext-size { font-size: 10px; color: var(--subtle); }
-
-    /* Loading / empty states */
-    .loading-state, .empty-state {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 40px; color: var(--subtle); font-size: 13px;
-    }
-    /* ── Skeleton shimmer: same-size glare placeholders while data loads ── */
-    @keyframes skel-sweep {
-      0% { background-position: -500px 0; }
-      100% { background-position: 500px 0; }
-    }
-    .skel {
-      border-radius: 6px;
-      background: linear-gradient(100deg, #191919 35%, #2c2c2c 50%, #191919 65%);
-      background-size: 1000px 100%;
-      animation: skel-sweep 1.5s linear infinite;
-    }
-    @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
-    .spinner { width: 18px; height: 18px; border: 2px solid rgba(229,229,229,0.15); border-top-color: var(--accent2); border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* Toast */
-    #toast-container { position: fixed; top: 66px; right: 16px; z-index: 800; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
-    .toast { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; font-size: 13px; backdrop-filter: blur(20px); border: 1px solid transparent; box-shadow: 0 8px 32px rgba(0,0,0,0.5); pointer-events: auto; animation: toastIn 0.3s var(--ease) forwards; max-width: 320px; }
-    .toast.out { animation: toastOut 0.3s var(--ease) forwards; }
-    .toast.info { background: rgba(136,136,136,0.2); border-color: rgba(136,136,136,0.35); color: #d0d0d0; }
-    .toast.success { background: rgba(34,197,94,0.2); border-color: rgba(34,197,94,0.35); color: #86efac; }
-    .toast.danger { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.35); color: #fca5a5; }
-    @keyframes toastIn { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform: translateX(0); } }
-    @keyframes toastOut { from { opacity:1; } to { opacity:0; transform: translateX(20px); } }
-    .toast-close { background: none; border: none; color: inherit; opacity: 0.6; cursor: pointer; font-size: 14px; padding: 0; margin-left: auto; }
-
-    /* Page in */
-    #layout > :not(#nav-sidebar) { animation: pageSlideIn 0.35s cubic-bezier(0.22,1,0.36,1) both; }
-    @keyframes pageSlideIn { from { opacity:0; transform: translateY(18px); } to { opacity:1; transform: translateY(0); } }
-
-    /* Responsive */
-    @media (max-width: 1100px) {
-      #charts-row { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 900px) {
-      #nav-sidebar { position: fixed; left: 0; top: 0; height: 100dvh; transform: translateX(-100%); transition: transform 0.28s var(--ease); z-index: 300; width: 260px; min-width: 260px; }
-      #nav-sidebar.collapsed { width: 260px; min-width: 260px; border-right-color: var(--border); }
-      #nav-sidebar.mobile-open { transform: translateX(0); }
-      #nav-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 299; }
-      #nav-overlay.visible { display: block; }
-      #charts-row { grid-template-columns: 1fr; }
-      #tables-row { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 600px) {
-      #main-area { padding: 10px 10px 30px; }
-      #stat-banner { grid-template-columns: 1fr 1fr 1fr; }
-    }
-  </style>
+  <link rel="stylesheet" href="/files-dashboard.css" />
 <link rel="stylesheet" href="/shared-nav.css">
   <link rel="stylesheet" href="/bottom-bar.css" />
   <script src="/bottom-bar.js"></script>
   <link rel="stylesheet" href="/shared-sidebar.css"><link rel="stylesheet" href="/people.css">
 </head>
 <body>
-<div id="aurora"></div>
 <div id="layout">
 
   <!-- Sidebar -->
@@ -328,547 +62,141 @@
 
   <!-- Main content -->
   <div id="content">
-    <!-- Header -->
     <div id="header">
-      <button id="sidebar-toggle">
+      <button id="sidebar-toggle" aria-label="Menu">
         <i class="ph ph-list" aria-hidden="true"></i>
       </button>
       <h1>File Analytics</h1>
       <div class="header-right">
-        <span id="last-updated">—</span>
-        <button class="hdr-btn" id="refresh-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          Refresh
-        </button>
-        <a href="/files" class="hdr-btn" style="text-decoration:none">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          Browse Files
-        </a>
+        <span id="last-updated" role="status"></span>
+        <button type="button" class="hdr-btn" id="refresh-btn" title="Refresh"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i><span>Refresh</span></button>
+        <a href="/files" class="hdr-btn" title="Browse Files"><i class="ph ph-folder-open" aria-hidden="true"></i><span>Browse Files</span></a>
       </div>
     </div>
 
-    <!-- Filter bar -->
     <div id="filter-bar">
-      <span class="filter-label">Root</span>
-      <select id="root-select">
-        <option value="/">Home (System)</option>
-      </select>
-      <div class="filter-sep"></div>
-      <span class="filter-label">Show</span>
-      <button class="filter-chip active" data-type="all">All Files</button>
-      <button class="filter-chip" data-type="video">Video</button>
-      <button class="filter-chip" data-type="image">Images</button>
-      <button class="filter-chip" data-type="audio">Audio</button>
-      <button class="filter-chip" data-type="doc">Docs</button>
-      <button class="filter-chip" data-type="code">Code</button>
-      <button class="filter-chip" data-type="archive">Archives</button>
+      <button type="button" id="drive-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="drive-menu">
+        <i class="ph ph-hard-drive" id="drive-icon" aria-hidden="true"></i>
+        <span class="drive-words"><span class="drive-label">Location</span><span id="drive-name"></span></span>
+        <i class="ph ph-caret-down drive-caret" aria-hidden="true"></i>
+      </button>
+      <div id="types" role="group" aria-label="Show">
+        <span id="pill" aria-hidden="true"></span>
+        <button type="button" data-type="all" aria-pressed="true"><i class="ph ph-files" aria-hidden="true"></i>All Files</button>
+        <button type="button" data-type="video" aria-pressed="false"><i class="ph ph-film-strip" aria-hidden="true"></i>Video</button>
+        <button type="button" data-type="image" aria-pressed="false"><i class="ph ph-image" aria-hidden="true"></i>Images</button>
+        <button type="button" data-type="audio" aria-pressed="false"><i class="ph ph-music-notes" aria-hidden="true"></i>Audio</button>
+        <button type="button" data-type="doc" aria-pressed="false"><i class="ph ph-file-text" aria-hidden="true"></i>Docs</button>
+        <button type="button" data-type="code" aria-pressed="false"><i class="ph ph-code" aria-hidden="true"></i>Code</button>
+        <button type="button" data-type="archive" aria-pressed="false"><i class="ph ph-file-zip" aria-hidden="true"></i>Archives</button>
+      </div>
     </div>
 
-    <!-- Scrollable main area -->
-    <div id="main-area">
+    <main id="main-area">
+      <p id="note" role="status" hidden></p>
 
-      <!-- Stat Banner -->
-      <div id="stat-banner">
-        <div class="stat-cell">
-          <div class="stat-label">Total Files</div>
-          <div class="stat-value blue" id="stat-files">—</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-label">Total Folders</div>
-          <div class="stat-value" id="stat-dirs">—</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-label">Total Size</div>
-          <div class="stat-value" id="stat-size">—</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-label">Largest File</div>
-          <div class="stat-value yellow" id="stat-largest">—</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-label">Newest File</div>
-          <div class="stat-value green" id="stat-newest">—</div>
-        </div>
-        <div class="stat-cell">
-          <div class="stat-label">File Types</div>
-          <div class="stat-value" id="stat-types">—</div>
+      <div id="state" class="card" role="status" hidden>
+        <i class="ph" id="state-icon" aria-hidden="true"></i>
+        <h2 id="state-title"></h2>
+        <p id="state-text"></p>
+        <div class="state-do">
+          <button type="button" class="hdr-btn" id="retry-btn"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Try again</button>
+          <button type="button" class="hdr-btn" id="other-btn"><i class="ph ph-hard-drives" aria-hidden="true"></i>Choose a location</button>
         </div>
       </div>
 
-      <!-- Charts Row -->
-      <div id="charts-row">
-        <!-- Folder sizes bar chart -->
-        <div class="chart-card" id="folder-sizes-card">
-          <div>
-            <div class="card-title">Top Folders by Size</div>
-            <div class="card-sub">Direct children of selected root</div>
-          </div>
-          <div id="folder-chart" class="bar-chart">
-            <div style="display:flex;flex-direction:column;gap:8px;width:100%;"><div class="skel" style="height:12px;width:88%;"></div><div class="skel" style="height:12px;width:64%;"></div><div class="skel" style="height:12px;width:76%;"></div><div class="skel" style="height:12px;width:52%;"></div></div>
-          </div>
+      <div id="sections">
+        <div id="stats">
+        <div class="card stat reveal" style="--i:0">
+          <div class="stat-label"><i class="ph ph-files" aria-hidden="true"></i><span>Total Files</span></div>
+          <div class="stat-value" id="stat-files"></div>
+          <div class="stat-sub" id="stat-files-sub"></div>
+        </div>
+        <div class="card stat reveal" style="--i:1">
+          <div class="stat-label"><i class="ph ph-folder-simple" aria-hidden="true"></i><span>Total Folders</span></div>
+          <div class="stat-value" id="stat-dirs"></div>
+          <div class="stat-sub" id="stat-dirs-sub"></div>
+        </div>
+        <div class="card stat reveal" style="--i:2">
+          <div class="stat-label"><i class="ph ph-database" aria-hidden="true"></i><span>Total Size</span></div>
+          <div class="stat-value" id="stat-size"></div>
+          <div class="stat-sub" id="stat-size-sub"></div>
+        </div>
+        <div class="card stat reveal" style="--i:3">
+          <div class="stat-label"><i class="ph ph-shapes" aria-hidden="true"></i><span>File Types</span></div>
+          <div class="stat-value" id="stat-types"></div>
+          <div class="stat-sub" id="stat-types-sub"></div>
+        </div>
+        <div class="card stat reveal" style="--i:4">
+          <div class="stat-label"><i class="ph ph-ruler" aria-hidden="true"></i><span>Largest File</span></div>
+          <div class="stat-value" id="stat-largest"></div>
+          <div class="stat-sub" id="stat-largest-sub"></div>
+        </div>
+        <div class="card stat reveal" style="--i:5">
+          <div class="stat-label"><i class="ph ph-clock" aria-hidden="true"></i><span>Newest File</span></div>
+          <div class="stat-value" id="stat-newest"></div>
+          <div class="stat-sub" id="stat-newest-sub"></div>
+        </div>
         </div>
 
-        <!-- File types donut -->
-        <div class="chart-card" id="type-donut-card">
-          <div>
-            <div class="card-title">File Types</div>
-            <div class="card-sub">By total size</div>
-          </div>
-          <div id="type-donut" class="donut-wrap">
-            <div style="display:flex;flex-direction:column;gap:8px;width:100%;"><div class="skel" style="height:12px;width:70%;"></div><div class="skel" style="height:12px;width:55%;"></div><div class="skel" style="height:12px;width:62%;"></div></div>
-          </div>
+        <h2 class="group">What takes the space</h2>
+        <div class="pair">
+          <section class="card reveal" style="--i:6" aria-labelledby="types-title">
+            <div class="card-head"><h2 id="types-title"><i class="ph ph-shapes" aria-hidden="true"></i><span>File Types</span></h2><span class="card-sub">By total size</span></div>
+            <div class="donut-wrap">
+              <div class="donut">
+                <svg viewBox="0 0 128 128" aria-hidden="true">
+              <circle class="track" cx="64" cy="64" r="54"></circle>
+              <circle class="t-video" data-t="video" cx="64" cy="64" r="54" pathLength="100"></circle>
+              <circle class="t-image" data-t="image" cx="64" cy="64" r="54" pathLength="100"></circle>
+              <circle class="t-audio" data-t="audio" cx="64" cy="64" r="54" pathLength="100"></circle>
+              <circle class="t-doc" data-t="doc" cx="64" cy="64" r="54" pathLength="100"></circle>
+              <circle class="t-code" data-t="code" cx="64" cy="64" r="54" pathLength="100"></circle>
+              <circle class="t-archive" data-t="archive" cx="64" cy="64" r="54" pathLength="100"></circle>
+              <circle class="t-other" data-t="other" cx="64" cy="64" r="54" pathLength="100"></circle>
+                </svg>
+                <div class="donut-center"><b id="donut-val"></b><span id="donut-lbl"></span></div>
+              </div>
+              <div class="list" id="legend"></div>
+            </div>
+          </section>
+        <section class="card reveal" style="--i:7" aria-labelledby="folders-title">
+          <div class="card-head"><h2 id="folders-title"><i class="ph ph-folder-simple" aria-hidden="true"></i><span>Top Folders by Size</span></h2><span class="card-sub">Folders in this location</span></div>
+          <div class="list" id="folders"></div>
+          <button type="button" class="more" data-more="folders" hidden></button>
+        </section>
         </div>
 
-        <!-- Extension donut -->
-        <div class="chart-card" id="ext-donut-card">
-          <div>
-            <div class="card-title">Top Extensions</div>
-            <div class="card-sub">By file count</div>
-          </div>
-          <div id="ext-donut" class="donut-wrap">
-            <div style="display:flex;flex-direction:column;gap:8px;width:100%;"><div class="skel" style="height:12px;width:66%;"></div><div class="skel" style="height:12px;width:58%;"></div><div class="skel" style="height:12px;width:72%;"></div></div>
-          </div>
+        <section class="card reveal" style="--i:8" aria-labelledby="exts-title">
+          <div class="card-head"><h2 id="exts-title"><i class="ph ph-file" aria-hidden="true"></i><span>Extensions</span></h2><span class="card-sub">Press one to see its files</span></div>
+          <div class="list" id="exts"></div>
+          <button type="button" class="more" data-more="exts" hidden></button>
+        </section>
+
+        <div id="only-bar" hidden><button type="button" id="only"><span id="only-name"></span><i class="ph ph-x" aria-hidden="true"></i></button></div>
+        <div class="pair">
+        <section class="card reveal" style="--i:9" aria-labelledby="large-title">
+          <div class="card-head"><h2 id="large-title"><i class="ph ph-ruler" aria-hidden="true"></i><span>Largest Files</span></h2><span class="card-sub">By size</span></div>
+          <div class="list" id="large"></div>
+          <button type="button" class="more" data-more="large" hidden></button>
+        </section>
+        <section class="card reveal" style="--i:10" aria-labelledby="recent-title">
+          <div class="card-head"><h2 id="recent-title"><i class="ph ph-clock" aria-hidden="true"></i><span>Recently Modified</span></h2><span class="card-sub">Newest first</span></div>
+          <div class="list" id="recent"></div>
+          <button type="button" class="more" data-more="recent" hidden></button>
+        </section>
         </div>
+
+        <p class="depth-note">Counts files up to 2 folders deep.</p>
       </div>
-
-      <!-- Tables Row -->
-      <div id="tables-row">
-        <!-- Largest files -->
-        <div class="table-card">
-          <div class="table-header">
-            <span class="card-title">Largest Files</span>
-            <button class="table-link" id="more-large-btn">
-              More
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-          </div>
-          <table class="data-table">
-            <thead><tr><th>Name</th><th>Type</th><th>Size</th></tr></thead>
-            <tbody id="large-files-tbody">
-              <tr><td colspan="3"><div style="display:flex;flex-direction:column;gap:8px;"><div class="skel" style="height:12px;width:92%;"></div><div class="skel" style="height:12px;width:70%;"></div><div class="skel" style="height:12px;width:80%;"></div></div></td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Most recent files -->
-        <div class="table-card">
-          <div class="table-header">
-            <span class="card-title">Recently Modified</span>
-            <button class="table-link" id="more-recent-btn">
-              More
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-          </div>
-          <table class="data-table">
-            <thead><tr><th>Name</th><th>Modified</th><th>Size</th></tr></thead>
-            <tbody id="recent-files-tbody">
-              <tr><td colspan="3"><div style="display:flex;flex-direction:column;gap:8px;"><div class="skel" style="height:12px;width:88%;"></div><div class="skel" style="height:12px;width:66%;"></div><div class="skel" style="height:12px;width:76%;"></div></div></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Extension tiles -->
-      <div id="ext-card">
-        <div class="table-header" style="padding:0 0 6px">
-          <span class="card-title">Extension Breakdown</span>
-          <span class="card-sub">Click any tile to filter</span>
-        </div>
-        <div id="ext-grid" class="ext-grid">
-          <div style="display:flex;flex-direction:column;gap:8px;width:100%;"><div class="skel" style="height:12px;width:82%;"></div><div class="skel" style="height:12px;width:60%;"></div><div class="skel" style="height:12px;width:72%;"></div></div>
-        </div>
-      </div>
-
-    </div><!-- /main-area -->
+    </main>
   </div>
 </div>
 
 <div id="nav-overlay"></div>
-<div id="toast-container"></div>
+<div id="drive-menu" role="listbox" aria-label="Location" tabindex="-1"></div>
 
-<script>
-// ── Utilities ─────────────────────────────────────────────────────────────────
-function fmtBytes(b) {
-  if (b == null) return '—';
-  if (b < 1024) return b + ' B';
-  if (b < 1024 ** 2) return (b / 1024).toFixed(1) + ' KB';
-  if (b < 1024 ** 3) return (b / 1024 ** 2).toFixed(1) + ' MB';
-  return (b / 1024 ** 3).toFixed(2) + ' GB';
-}
-function fmtAge(ms) {
-  const s = (Date.now() - ms) / 1000;
-  if (s < 60) return 'just now';
-  if (s < 3600) return Math.floor(s / 60) + 'm ago';
-  if (s < 86400) return Math.floor(s / 3600) + 'h ago';
-  if (s < 86400 * 30) return Math.floor(s / 86400) + 'd ago';
-  return new Date(ms).toLocaleDateString();
-}
-function fmtDate(ms) {
-  return new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
-
-const TYPE_COLORS = {
-  video:   '#3b82f6',
-  image:   '#a855f7',
-  audio:   '#22d3ee',
-  doc:     '#f97316',
-  code:    '#22c55e',
-  archive: '#eab308',
-  other:   '#6b7280',
-};
-const TYPE_EXT = {
-  video:   ['mp4','mkv','avi','mov','wmv','flv','webm','m4v','ts','mpg','mpeg'],
-  image:   ['jpg','jpeg','png','gif','webp','bmp','svg','ico','tiff','heic','avif'],
-  audio:   ['mp3','flac','wav','aac','ogg','m4a','wma','opus'],
-  doc:     ['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','md','csv','json','xml','yaml','yml'],
-  code:    ['js','ts','jsx','tsx','py','go','rs','c','cpp','h','java','php','rb','sh','bash','css','html','sql'],
-  archive: ['zip','tar','gz','bz2','xz','7z','rar','deb','rpm','iso'],
-};
-function extToType(ext) {
-  ext = ext.toLowerCase().replace(/^\./, '');
-  for (const [t, exts] of Object.entries(TYPE_EXT)) if (exts.includes(ext)) return t;
-  return 'other';
-}
-
-function toast(msg, type = 'info') {
-  const c = document.getElementById('toast-container');
-  const el = document.createElement('div');
-  el.className = `toast ${type}`;
-  el.innerHTML = `<span>${msg}</span><button class="toast-close" onclick="this.parentElement.remove()">×</button>`;
-  c.appendChild(el);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 3500);
-}
-
-// ── Sidebar toggle ─────────────────────────────────────────────────────────────
-document.getElementById('sidebar-toggle').addEventListener('click', () => {
-  const s = document.getElementById('nav-sidebar');
-  const o = document.getElementById('nav-overlay');
-  if (window.innerWidth <= 900) {
-    s.classList.toggle('mobile-open');
-    o.classList.toggle('visible');
-  } else {
-    const collapsed = !s.classList.contains('collapsed');
-    s.classList.toggle('collapsed', collapsed);
-    try { localStorage.setItem('maximus_nav_collapsed', collapsed ? '1' : '0'); } catch {}
-  }
-});
-document.querySelector('.sidebar-logo')?.addEventListener('click', () => {
-  if (window.innerWidth > 900) {
-    const s = document.getElementById('nav-sidebar');
-    s.classList.add('collapsed');
-    try { localStorage.setItem('maximus_nav_collapsed', '1'); } catch {}
-  }
-});
-if (window.innerWidth > 900) {
-  try {
-    if (localStorage.getItem('maximus_nav_collapsed') === '1') {
-      document.getElementById('nav-sidebar').classList.add('collapsed');
-    }
-  } catch {}
-}
-document.getElementById('nav-overlay').addEventListener('click', () => {
-  document.getElementById('nav-sidebar').classList.remove('mobile-open');
-  document.getElementById('nav-overlay').classList.remove('visible');
-});
-
-// ── State ──────────────────────────────────────────────────────────────────────
-let allFiles = [];        // flat list of all scanned files
-let allDirs  = [];        // flat list of all scanned dirs
-let activeType = 'all';   // current filter chip
-let currentRoot = '/';
-let scanning = false;
-
-// ── Load drives for root selector ─────────────────────────────────────────────
-async function loadDrives() {
-  try {
-    const r = await fetch('/api/drives');
-    const d = await r.json();
-    const sel = document.getElementById('root-select');
-    sel.innerHTML = '';
-    (d.drives || []).forEach(dr => {
-      const o = document.createElement('option');
-      o.value = dr.path;
-      o.textContent = dr.label + (dr.usage ? ` (${fmtBytes(dr.usage.used)} / ${fmtBytes(dr.usage.total)})` : '');
-      sel.appendChild(o);
-    });
-    if (!d.drives?.length) {
-      const o = document.createElement('option');
-      o.value = '/'; o.textContent = 'Home (System)';
-      sel.appendChild(o);
-    }
-  } catch {}
-}
-
-// ── Fast scan via single server-side find call ────────────────────────────────
-async function scanDir(rootPath) {
-  const r = await fetch('/api/files/scan?path=' + encodeURIComponent(rootPath) + '&depth=2');
-  if (!r.ok) throw new Error('Scan failed: ' + r.status);
-  const { items } = await r.json();
-  const files = [], dirs = [];
-  for (const item of (items || [])) {
-    if (item.isDir) {
-      dirs.push(item);
-    } else {
-      const ext = (item.name.includes('.') ? item.name.split('.').pop() : '').toLowerCase();
-      files.push({ ...item, ext, type: extToType(ext) });
-    }
-  }
-  return { files, dirs };
-}
-
-// ── Main scan & render ─────────────────────────────────────────────────────────
-async function runScan() {
-  if (scanning) return;
-  scanning = true;
-  currentRoot = document.getElementById('root-select').value;
-  document.getElementById('last-updated').textContent = 'Scanning…';
-
-  // Reset tables/charts to loading state
-  const SKEL_BARS = '<div style="display:flex;flex-direction:column;gap:8px;"><div class="skel" style="height:12px;width:88%;"></div><div class="skel" style="height:12px;width:64%;"></div><div class="skel" style="height:12px;width:76%;"></div></div>';
-  const SKEL_ROWS = '<tr><td colspan="3">' + SKEL_BARS + '</td></tr>';
-  ['folder-chart', 'type-donut', 'ext-donut', 'ext-grid'].forEach(id => {
-    document.getElementById(id).innerHTML = SKEL_BARS;
-  });
-  ['large-files-tbody', 'recent-files-tbody'].forEach(id => {
-    document.getElementById(id).innerHTML = SKEL_ROWS;
-  });
-
-  try {
-    const { files, dirs } = await scanDir(currentRoot);
-    allFiles = files;
-    allDirs  = dirs;
-    renderAll();
-    document.getElementById('last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
-  } catch (e) {
-    toast('Scan error: ' + e.message, 'danger');
-    document.getElementById('last-updated').textContent = 'Error';
-  }
-  scanning = false;
-}
-
-function filteredFiles() {
-  if (activeType === 'all') return allFiles;
-  return allFiles.filter(f => f.type === activeType);
-}
-
-function renderAll() {
-  const files = filteredFiles();
-  renderBanner(files);
-  renderFolderChart(files);
-  renderTypeDonut(files);
-  renderExtDonut(files);
-  renderLargeFiles(files);
-  renderRecentFiles(files);
-  renderExtGrid(files);
-}
-
-// ── Banner stats ──────────────────────────────────────────────────────────────
-function renderBanner(files) {
-  document.getElementById('stat-files').textContent = files.length.toLocaleString();
-  document.getElementById('stat-dirs').textContent  = allDirs.length.toLocaleString();
-  const total = files.reduce((s, f) => s + (f.size || 0), 0);
-  document.getElementById('stat-size').textContent  = fmtBytes(total);
-  const largest = files.reduce((a, b) => (b.size || 0) > (a.size || 0) ? b : a, { size: 0, name: '—' });
-  document.getElementById('stat-largest').textContent = largest.name !== '—' ? fmtBytes(largest.size) : '—';
-  const newest = files.reduce((a, b) => (b.mtime || 0) > (a.mtime || 0) ? b : a, { mtime: 0, name: '—' });
-  document.getElementById('stat-newest').textContent  = newest.name !== '—' ? fmtAge(newest.mtime) : '—';
-  const extSet = new Set(files.map(f => f.ext).filter(Boolean));
-  document.getElementById('stat-types').textContent   = extSet.size;
-}
-
-// ── Folder sizes bar chart ─────────────────────────────────────────────────────
-function renderFolderChart(files) {
-  // Build per-top-level-folder totals
-  const root = currentRoot.replace(/\/$/, '') + '/';
-  const folderTotals = {};
-  for (const f of files) {
-    const rel = f.path.startsWith(root) ? f.path.slice(root.length) : f.path;
-    const topFolder = rel.split('/')[0];
-    folderTotals[topFolder] = (folderTotals[topFolder] || 0) + (f.size || 0);
-  }
-  const sorted = Object.entries(folderTotals).sort((a, b) => b[1] - a[1]).slice(0, 14);
-  const max = sorted[0]?.[1] || 1;
-
-  const FILL_COLORS = ['#3b82f6','#a855f7','#22d3ee','#f97316','#22c55e','#eab308','#ef4444','#8b5cf6','#06b6d4','#84cc16'];
-
-  const el = document.getElementById('folder-chart');
-  if (!sorted.length) { el.innerHTML = '<div class="empty-state">No data</div>'; return; }
-  el.innerHTML = sorted.map(([name, size], i) => `
-    <div class="bc-row">
-      <div class="bc-label" title="${name}">${name}</div>
-      <div class="bc-track"><div class="bc-fill" style="width:${(size/max*100).toFixed(1)}%;background:${FILL_COLORS[i%FILL_COLORS.length]}"></div></div>
-      <div class="bc-val">${fmtBytes(size)}</div>
-    </div>
-  `).join('');
-}
-
-// ── Donut chart helper ─────────────────────────────────────────────────────────
-function buildDonut(segments, centerVal, centerLbl, legendItems, containerId) {
-  const SIZE = 110, R = 42, STROKE = 12;
-  const circ = 2 * Math.PI * R;
-  let offset = 0;
-  let paths = '';
-  for (const seg of segments) {
-    const len = seg.pct / 100 * circ;
-    paths += `<circle cx="${SIZE/2}" cy="${SIZE/2}" r="${R}" fill="none" stroke="${seg.color}"
-      stroke-width="${STROKE}" stroke-dasharray="${len} ${circ - len}"
-      stroke-dashoffset="${-offset}" stroke-linecap="butt" />`;
-    offset += len;
-  }
-  const legend = legendItems.map(l => `
-    <div class="legend-row">
-      <div class="legend-dot" style="background:${l.color}"></div>
-      <div class="legend-name" title="${l.name}">${l.name}</div>
-      <div class="legend-pct">${l.pct}%</div>
-    </div>
-  `).join('');
-
-  document.getElementById(containerId).innerHTML = `
-    <div class="donut-svg-wrap" style="width:${SIZE}px;height:${SIZE}px;">
-      <svg width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}" style="transform:rotate(-90deg)">
-        <circle cx="${SIZE/2}" cy="${SIZE/2}" r="${R}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="${STROKE}"/>
-        ${paths}
-      </svg>
-      <div class="donut-center">
-        <div class="donut-center-val">${centerVal}</div>
-        <div class="donut-center-lbl">${centerLbl}</div>
-      </div>
-    </div>
-    <div class="donut-legend">${legend}</div>
-  `;
-}
-
-// ── Type donut ─────────────────────────────────────────────────────────────────
-function renderTypeDonut(files) {
-  const totals = {};
-  let grand = 0;
-  for (const f of files) {
-    totals[f.type] = (totals[f.type] || 0) + (f.size || 0);
-    grand += f.size || 0;
-  }
-  if (!grand) { document.getElementById('type-donut').innerHTML = '<div class="empty-state">No data</div>'; return; }
-  const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 7);
-  const segs = sorted.map(([t, s]) => ({ color: TYPE_COLORS[t] || '#6b7280', pct: Math.round(s / grand * 100) }));
-  const legend = sorted.map(([t, s]) => ({ name: t, color: TYPE_COLORS[t] || '#6b7280', pct: Math.round(s / grand * 100) }));
-  buildDonut(segs, fmtBytes(grand), 'total', legend, 'type-donut');
-}
-
-// ── Extension donut ────────────────────────────────────────────────────────────
-function renderExtDonut(files) {
-  const counts = {};
-  for (const f of files) if (f.ext) counts[f.ext] = (counts[f.ext] || 0) + 1;
-  const total = files.length;
-  if (!total) { document.getElementById('ext-donut').innerHTML = '<div class="empty-state">No data</div>'; return; }
-  const EXT_COLORS = ['#3b82f6','#a855f7','#22d3ee','#f97316','#22c55e','#eab308','#ef4444'];
-  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 7);
-  const segs = sorted.map(([, c], i) => ({ color: EXT_COLORS[i % EXT_COLORS.length], pct: Math.round(c / total * 100) }));
-  const legend = sorted.map(([e, c], i) => ({ name: '.' + e, color: EXT_COLORS[i % EXT_COLORS.length], pct: Math.round(c / total * 100) }));
-  buildDonut(segs, total.toLocaleString(), 'files', legend, 'ext-donut');
-}
-
-// ── Largest files table ────────────────────────────────────────────────────────
-let largeLimit = 10;
-function renderLargeFiles(files) {
-  const sorted = [...files].sort((a, b) => (b.size || 0) - (a.size || 0)).slice(0, largeLimit);
-  const maxSize = sorted[0]?.size || 1;
-  const tb = document.getElementById('large-files-tbody');
-  if (!sorted.length) { tb.innerHTML = '<tr><td colspan="3"><div class="empty-state">No files</div></td></tr>'; return; }
-  const TYPE_BG = { video:'rgba(59,130,246,0.12)', image:'rgba(168,85,247,0.12)', audio:'rgba(34,211,238,0.12)', doc:'rgba(249,115,22,0.12)', code:'rgba(34,197,94,0.12)', archive:'rgba(234,179,8,0.12)', other:'rgba(107,114,128,0.12)' };
-  const TYPE_FG = { video:'#60a5fa', image:'#c084fc', audio:'#67e8f9', doc:'#fb923c', code:'#4ade80', archive:'#facc15', other:'#9ca3af' };
-  tb.innerHTML = sorted.map(f => `
-    <tr onclick="openInBrowser('${escHtml(f.path)}')">
-      <td title="${escHtml(f.path)}">${escHtml(f.name)}</td>
-      <td><span class="type-badge" style="background:${TYPE_BG[f.type]||TYPE_BG.other};color:${(c => window.MaximusThemes?.color(c) || c)(TYPE_FG[f.type]||TYPE_FG.other)}">${f.ext || f.type}</span></td>
-      <td>
-        <div class="rel-bar">
-          <span class="size-num">${fmtBytes(f.size)}</span>
-          <div class="rel-track"><div class="rel-fill" style="width:${((f.size||0)/maxSize*100).toFixed(1)}%;background:${TYPE_FG[f.type]||TYPE_FG.other}"></div></div>
-        </div>
-      </td>
-    </tr>
-  `).join('');
-}
-
-// ── Recent files table ─────────────────────────────────────────────────────────
-let recentLimit = 10;
-function renderRecentFiles(files) {
-  const sorted = [...files].sort((a, b) => (b.mtime || 0) - (a.mtime || 0)).slice(0, recentLimit);
-  const tb = document.getElementById('recent-files-tbody');
-  if (!sorted.length) { tb.innerHTML = '<tr><td colspan="3"><div class="empty-state">No files</div></td></tr>'; return; }
-  tb.innerHTML = sorted.map(f => `
-    <tr onclick="openInBrowser('${escHtml(f.path)}')">
-      <td title="${escHtml(f.path)}">${escHtml(f.name)}</td>
-      <td style="color:var(--muted);font-size:11px;white-space:nowrap">${fmtDate(f.mtime)}</td>
-      <td class="size-num">${fmtBytes(f.size)}</td>
-    </tr>
-  `).join('');
-}
-
-// ── Extension grid ─────────────────────────────────────────────────────────────
-function renderExtGrid(files) {
-  const stats = {};
-  for (const f of files) {
-    if (!f.ext) continue;
-    if (!stats[f.ext]) stats[f.ext] = { count: 0, size: 0 };
-    stats[f.ext].count++;
-    stats[f.ext].size += f.size || 0;
-  }
-  const sorted = Object.entries(stats).sort((a, b) => b[1].count - a[1].count);
-  const grid = document.getElementById('ext-grid');
-  if (!sorted.length) { grid.innerHTML = '<div class="empty-state">No files</div>'; return; }
-  grid.innerHTML = sorted.map(([ext, { count, size }]) => `
-    <div class="ext-tile" onclick="filterByExt('${escHtml(ext)}')">
-      <div class="ext-name">.${escHtml(ext)}</div>
-      <div class="ext-count">${count} file${count !== 1 ? 's' : ''}</div>
-      <div class="ext-size">${fmtBytes(size)}</div>
-    </div>
-  `).join('');
-}
-
-// ── Helpers ────────────────────────────────────────────────────────────────────
-function escHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-function openInBrowser(path) {
-  window.location.href = '/files?path=' + encodeURIComponent(path.substring(0, path.lastIndexOf('/')));
-}
-
-function filterByExt(ext) {
-  // Navigate to files.html with a search pre-filled
-  window.location.href = '/files?path=' + encodeURIComponent(currentRoot);
-}
-
-// ── Filter chips ───────────────────────────────────────────────────────────────
-document.querySelectorAll('.filter-chip').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    activeType = btn.dataset.type;
-    renderAll();
-  });
-});
-
-// ── Root selector ──────────────────────────────────────────────────────────────
-document.getElementById('root-select').addEventListener('change', () => runScan());
-
-// ── Refresh button ─────────────────────────────────────────────────────────────
-document.getElementById('refresh-btn').addEventListener('click', () => runScan());
-
-// ── More buttons ──────────────────────────────────────────────────────────────
-document.getElementById('more-large-btn').addEventListener('click', () => {
-  largeLimit += 10;
-  renderLargeFiles(filteredFiles());
-});
-document.getElementById('more-recent-btn').addEventListener('click', () => {
-  recentLimit += 10;
-  renderRecentFiles(filteredFiles());
-});
-
-// ── Init ──────────────────────────────────────────────────────────────────────
-(async () => {
-  await loadDrives();
-  await runScan();
-})();
-</script>
+<script src="/files-dashboard.js"></script>
 <script src="/transitions.js"></script>
 <script defer src="/people.js"></script><script defer src="/shared-sidebar.js"></script>
 </body>

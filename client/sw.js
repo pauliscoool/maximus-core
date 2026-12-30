@@ -11,6 +11,8 @@ const PRECACHE = [
   '/network.html',
   '/files.html',
   '/files-dashboard.html',
+  '/files-dashboard.css',
+  '/files-dashboard.js',
   '/logs.html',
   '/terminal-clipboard.js',
   '/lib/page-cache.js',

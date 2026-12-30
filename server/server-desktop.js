@@ -41,10 +41,12 @@ const plain = (message) => Object.assign(new Error(message), { plain: true });
 
 // ── The owner's choices ──────────────────────────────────────────────────────
 const DEFAULTS = { ready: false, quality: 'auto', screen: '', lookOnly: false, clipboard: true, sound: false, autoStart: true, stopIdle: true, normalSize: null };
+// Always a bit rate, never "constant quality" (crf): with a graphics card that came out blurrier than the default, and it can not
+// slow down for a weak connection. The bit rate is the most it may use (kbit/s). max-qp is the blurriest a moving picture may get.
 const QUALITY = {
-  auto: [],
-  sharp: ['--rate-control-mode=crf', '--video-crf=16-16', '--framerate=30-30'],
-  smooth: ['--rate-control-mode=crf', '--video-crf=28-28', '--framerate=60-60'],
+  auto: ['--video-bitrate=20000-20000'],
+  sharp: ['--video-bitrate=40000-40000', '--video-max-qp=22', '--video-paintover-crf=10-10', '--framerate=30-30'],
+  smooth: ['--video-bitrate=10000-10000', '--framerate=60-60'],
   save: ['--rate-control-mode=cbr', '--video-bitrate=1200-1200', '--framerate=15-15'],
 };
 const CHOICES = { // what the page may change, and to what

@@ -17,10 +17,10 @@
 .sd-tools button:hover { border-color: var(--text-subtle); }
 .sd-tools button[aria-expanded=true] { background: var(--text); color: var(--bg); }
 .sd-tools button:focus-visible, .sd-float button:focus-visible, .sd-panel :is(button, select):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-.sd-state { display: inline-flex; align-items: center; gap: 7px; margin-right: 6px; color: var(--text-muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
-.sd-state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
-.sd-state[data-is=live]::before { background: #22c55e; }
-.sd-state[data-is=off]::before { background: var(--text-subtle); }
+.sd-meter { display: flex; gap: 10px; margin-right: 8px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sd-meter span { color: #ef4444; }
+.sd-meter [data-level=weak] { color: #eab308; }
+.sd-meter [data-level=good] { color: #22c55e; }
 @media (hover: hover) and (pointer: fine) { .sd-touch { display: none !important; } }
 
 /* The picture fills what the header (and the bar at the bottom of a phone) leave free. */
@@ -63,5 +63,7 @@ body.sd-window .sd-leave { display: none; }
   .sd-view { position: relative; }
   .sd-tools button { width: 38px; height: 38px; }
   .sd-tools:not([hidden]) { gap: 5px; }
-  .sd-wide, .sd-state { display: none !important; }
+  .sd-wide, .sd-tools:has(#gear[aria-expanded=true]) .sd-meter { display: none !important; }
+  .sd-on header { position: relative; z-index: 4; }
+  .sd-meter { position: absolute; top: calc(100% + 8px); left: 10px; margin: 0; padding: 4px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); font-size: 12px; pointer-events: none; }
 }

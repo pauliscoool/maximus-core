@@ -2128,5 +2128,8 @@
 "Screen Sharing is switched off on the Mac.": "Compartir pantalla está desactivado en el Mac.",
 "The desktop program does not answer. Restart the computer once.": "El programa de escritorio no responde. Reinicia el ordenador una vez.",
 "Windows was not given permission, so it is still installed. Press Remove again and choose Yes on the screen of the computer.": "Windows no recibió permiso, así que sigue instalado. Pulsa Quitar otra vez y elige Sí en la pantalla del ordenador.",
-"Windows could not remove it. Restart the computer, then try again.": "Windows no pudo quitarlo. Reinicia el ordenador e inténtalo de nuevo."
+"Windows could not remove it. Restart the computer, then try again.": "Windows no pudo quitarlo. Reinicia el ordenador e inténtalo de nuevo.",
+"Slow": "Lento",
+"Very slow": "Muy lento",
+"Delay between this device and that computer": "Retardo entre este dispositivo y ese ordenador"
 }

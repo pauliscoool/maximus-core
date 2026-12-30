@@ -19,7 +19,7 @@
   <style>
     :root {
       --bg: #0a0a0a; --surface: #111111; --surface2: #161616; --surface3: #1a1a1a;
-      --panel: #111111;
+      --panel: #111111; --picked: color-mix(in srgb, #3b82f6 32%, var(--surface2));
       --border: rgba(255,255,255,0.13); --border-strong: rgba(255,255,255,0.2); --accent: #e5e5e5; --accent2: #a0a0a0;
       --green: #22c55e; --yellow: #eab308; --red: #ef4444;
       --gradient: linear-gradient(135deg, #ffffff, #a0a0a0);
@@ -202,12 +202,10 @@
       padding: 10px 12px; border-radius: 10px;
       border: 1px solid var(--border); background: rgba(255,255,255,0.03);
       cursor: pointer; text-align: left; font-family: inherit; color: var(--text);
-      transition: background 0.12s, border-color 0.12s, transform 0.12s, box-shadow 0.12s;
       min-width: 0;
     }
     .fh-tile:hover {
-      background: rgba(255,255,255,0.07); border-color: var(--border-strong);
-      transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+      background: var(--surface3); border-color: var(--border-strong);
     }
     .fh-tile:focus-visible { outline: 2px solid rgba(229,229,229,0.45); outline-offset: 2px; }
     .fh-ico {
@@ -229,7 +227,6 @@
 
     @media (prefers-reduced-motion: reduce) {
       .file-item { animation: none; }
-      .file-item:hover { transform: none; }
       .thumb-wrap.loading::after { animation: none; }
       .thumb-wrap img { transition: none; }
     }
@@ -239,14 +236,15 @@
     .file-item {
       display: flex; flex-direction: column; align-items: center; gap: 6px;
       padding: 12px 8px; border-radius: 10px; border: 1px solid var(--border);
-      cursor: pointer; user-select: none; transition: background 0.12s, border-color 0.12s, transform 0.12s, box-shadow 0.12s;
+      cursor: pointer; user-select: none;
       position: relative; text-align: center;
       animation: tileIn 0.26s var(--ease) both; animation-delay: calc(var(--i, 0) * 12ms);
     }
     @keyframes tileIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     .file-item[aria-hidden] { animation: none; } /* loading placeholders: only the real files fade in */
-    .file-item:hover { background: rgba(255,255,255,0.06); border-color: var(--border-strong); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
-    .file-item.selected { background: rgba(229,229,229,0.1); border-color: rgba(229,229,229,0.4); box-shadow: 0 0 0 1px rgba(229,229,229,0.15); }
+    .file-item:hover { background: var(--surface3); border-color: var(--border-strong); }
+    .file-item.selected { background: var(--picked); border-color: #3b82f6; outline: 1px solid #3b82f6; outline-offset: -2px; }
+    :is(.file-item, .list-row).selected :is(.file-mtime, .file-size, .col-size, .col-date, .col-mtime-sub) { color: var(--text); }
     .file-item.cut { opacity: 0.45; }
     .file-icon { line-height: 1; flex-shrink: 0; display: flex; align-items: center; justify-content: center; height: 64px; }
     .file-icon .lc-icon { width: 40px; height: 40px; }
@@ -334,10 +332,10 @@
     #file-list.active { display: table; width: 100%; border-collapse: collapse; }
     #file-grid.list-mode { display: none; }
     .list-header { display: flex; align-items: center; padding: 6px 12px; border-bottom: 1px solid var(--border-strong); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--subtle); gap: 0; }
-    .list-row { display: flex; align-items: center; padding: 7px 12px; border-radius: 6px; cursor: pointer; gap: 0; transition: background 0.1s; border-bottom: 1px solid var(--border); }
+    .list-row { display: flex; align-items: center; padding: 7px 12px; border-radius: 6px; cursor: pointer; gap: 0; border-bottom: 1px solid var(--border); }
     .list-row:last-child { border-bottom: none; }
-    .list-row:hover { background: rgba(255,255,255,0.05); border-color: transparent; }
-    .list-row.selected { background: rgba(229,229,229,0.1); border-color: rgba(229,229,229,0.2); }
+    .list-row:hover { background: var(--surface3); }
+    .list-row.selected { background: var(--picked); box-shadow: inset 3px 0 #3b82f6; }
     .list-row.cut { opacity: 0.45; }
     .col-icon { width: 28px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
     .col-icon .lc-icon { width: 18px; height: 18px; }
@@ -353,7 +351,8 @@
     .col-check .sel-box { position: static; opacity: 1; pointer-events: auto;
       width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid rgba(255,255,255,0.2);
       background: transparent; appearance: none; cursor: pointer; flex-shrink: 0; }
-    .col-check .sel-box:checked { background: #3b82f6; border-color: #3b82f6; }
+    .col-check .sel-box:checked { border-color: #3b82f6;
+      background: #3b82f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 5l3.5 3.5L11 1'/%3E%3C/svg%3E") center / 10px no-repeat; }
 
     /* Blue checkmark badge on grid items */
     .sel-badge { display: none; position: absolute; top: 6px; left: 6px;
@@ -362,13 +361,13 @@
       align-items: center; justify-content: center; z-index: 2; }
     .sel-badge svg { display: block; }
     .file-item.selected .sel-badge { display: flex; }
-    /* show a faint ring on hover so user knows it's selectable */
-    .file-item:not(.selected):hover .sel-badge { display: flex; background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.5); }
+    /* an empty ring on hover so user knows it's selectable */
+    .file-item:not(.selected):hover .sel-badge { display: flex; background: var(--surface); border-color: #3b82f6; }
     .file-item:not(.selected):hover .sel-badge svg { opacity: 0; }
 
     /* Lasso rubber-band */
-    #lasso { position: fixed; z-index: 600; border: 1.5px solid #3b82f6;
-      background: rgba(59,130,246,0.1); pointer-events: none; display: none; border-radius: 3px; }
+    #lasso { position: fixed; z-index: 600; border: 1px solid #3b82f6;
+      background: rgba(59,130,246,0.22); pointer-events: none; display: none; border-radius: 2px; }
 
     /* Empty state */
     #empty-state { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 60px 20px; color: var(--muted); text-align: center; }

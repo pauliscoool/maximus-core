@@ -2171,5 +2171,8 @@
 "Screen Sharing is switched off on the Mac.": "«Общий экран» на Mac выключен.",
 "The desktop program does not answer. Restart the computer once.": "Программа рабочего стола не отвечает. Перезагрузите компьютер один раз.",
 "Windows was not given permission, so it is still installed. Press Remove again and choose Yes on the screen of the computer.": "Windows не получила разрешения, поэтому программа всё ещё установлена. Нажмите «Удалить» ещё раз и выберите «Да» на экране компьютера.",
-"Windows could not remove it. Restart the computer, then try again.": "Windows не смогла удалить программу. Перезагрузите компьютер и попробуйте снова."
+"Windows could not remove it. Restart the computer, then try again.": "Windows не смогла удалить программу. Перезагрузите компьютер и попробуйте снова.",
+"Slow": "Медленно",
+"Very slow": "Очень медленно",
+"Delay between this device and that computer": "Задержка между этим устройством и тем компьютером"
 }

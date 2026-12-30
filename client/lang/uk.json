@@ -2179,5 +2179,8 @@
 "Screen Sharing is switched off on the Mac.": "«Спільний екран» на Mac вимкнено.",
 "The desktop program does not answer. Restart the computer once.": "Програма робочого стола не відповідає. Перезавантажте комп’ютер один раз.",
 "Windows was not given permission, so it is still installed. Press Remove again and choose Yes on the screen of the computer.": "Windows не отримала дозволу, тому програма досі встановлена. Натисніть «Видалити» ще раз і виберіть «Так» на екрані комп’ютера.",
-"Windows could not remove it. Restart the computer, then try again.": "Windows не змогла її вилучити. Перезавантажте комп’ютер і спробуйте ще раз."
+"Windows could not remove it. Restart the computer, then try again.": "Windows не змогла її вилучити. Перезавантажте комп’ютер і спробуйте ще раз.",
+"Slow": "Повільно",
+"Very slow": "Дуже повільно",
+"Delay between this device and that computer": "Затримка між цим пристроєм і тим комп'ютером"
 }

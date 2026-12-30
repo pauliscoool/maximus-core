@@ -59,7 +59,7 @@
       if (!rfb) return;
       const { lookOnly, quality } = now.settings;
       rfb.viewOnly = lookOnly;
-      [rfb.qualityLevel, rfb.compressionLevel] = { auto: [6, 2], sharp: [9, 2], smooth: [5, 1], save: [1, 9] }[quality];
+      [rfb.qualityLevel, rfb.compressionLevel] = { auto: [8, 2], sharp: [9, 2], smooth: [6, 1], save: [1, 9] }[quality];
     }
     async function connect() {
       const mine = ++turn;
@@ -148,6 +148,8 @@
 
   function selkiesView(host, { onState }) {
     const frame = el('iframe', { title: 'The screen of this computer', allow: 'clipboard-read; clipboard-write; autoplay' });
+    // The program draws hard square dots, which makes text jagged as soon as the picture is not shown at exactly its own size.
+    frame.onload = () => frame.contentDocument?.head?.append(el('style', { textContent: '#videoStream, canvas { image-rendering: auto !important; }' }));
     const clip = el('div', { className: 'sd-clip' }, frame);
     const say = covered(host, clip);
     let watch = 0, tries = 0, gone = false, turn = 0, base = 0, settle = 0, showing = false;
@@ -355,13 +357,15 @@
 
   // ── After the setup ──
   let live = null;
-  const LIVE = { busy: 'Connecting', live: 'Live', off: 'Not connected' };
+  const meter = connectionMeter($('live'), $('delay'), () => {
+    try { return $('stage').querySelector('iframe').contentWindow.stream_client.connection === 'poor'; } catch { return false; }
+  });
   function open() {
     if (live) return;
     $('guide').hidden = true;
     $('view').hidden = $('tools').hidden = false;
     document.body.classList.add('sd-on');
-    live = screenView($('stage'), { onState(is) { $('live').dataset.is = is; $('live').textContent = LIVE[is]; } });
+    live = screenView($('stage'), { onState: (is) => meter(is, is === 'busy' ? 'Connecting' : 'Not connected') });
     if (now.settings.autoStart || document.body.classList.contains('sd-window')) live.connect(); else live.wait();
   }
 
@@ -440,6 +444,7 @@
       if (isLinux()) live.end(); // on Windows the picture stays: the permission question can be answered in it
       try { await ask('/remove', {}); } catch (err) { alert(err.message); await ask().catch(() => {}); }
       live.end();
+      meter('off');
       live = login = null;
       gear(false);
       if (document.body.classList.contains('sd-full')) full(false);

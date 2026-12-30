@@ -23,7 +23,7 @@
     <header>
       <h1>Server Desktop</h1>
       <div class="sd-tools" id="tools" hidden>
-        <span class="sd-state" id="live" role="status"></span>
+        <div class="sd-meter"><span id="delay" title="Delay between this device and that computer" hidden></span><span id="live" role="status"></span></div>
         <button type="button" id="keys" class="sd-touch" title="Keyboard" aria-label="Keyboard"><i class="ph ph-keyboard" aria-hidden="true"></i></button>
         <button type="button" id="again" title="Reconnect" aria-label="Reconnect"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
         <button type="button" id="out" class="sd-wide" title="Open in its own window" aria-label="Open in its own window"><i class="ph ph-picture-in-picture" aria-hidden="true"></i></button>
@@ -65,6 +65,7 @@
       <aside class="sd-panel" id="panel" aria-label="Settings" hidden></aside>
     </main>
   </div>
+  <script src="connection-meter.js"></script>
   <script src="server-desktop.js"></script>
   <script src="transitions.js"></script>
   <script defer src="/people.js"></script><script defer src="/shared-sidebar.js"></script>

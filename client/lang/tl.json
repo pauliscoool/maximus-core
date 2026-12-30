@@ -2001,5 +2001,10 @@
 "Windows could not remove it. Restart the computer, then try again.": "Hindi ito naalis ng Windows. I-restart ang computer, saka subukan ulit.",
 "Slow": "Mabagal",
 "Very slow": "Napakabagal",
-"Delay between this device and that computer": "Antala sa pagitan ng device na ito at ng computer na iyon"
+"Delay between this device and that computer": "Antala sa pagitan ng device na ito at ng computer na iyon",
+"Volume": "Lakas ng tunog",
+"Seek": "Posisyon",
+"Auto": "Auto",
+"Your browser can’t play the original file. Playing {} instead.": "Hindi ma-play ng browser mo ang orihinal na file. {1} ang pine-play.",
+"This video can’t be played here.": "Hindi ma-play ang video na ito rito."
 }

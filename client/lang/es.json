@@ -2131,5 +2131,10 @@
 "Windows could not remove it. Restart the computer, then try again.": "Windows no pudo quitarlo. Reinicia el ordenador e inténtalo de nuevo.",
 "Slow": "Lento",
 "Very slow": "Muy lento",
-"Delay between this device and that computer": "Retardo entre este dispositivo y ese ordenador"
+"Delay between this device and that computer": "Retardo entre este dispositivo y ese ordenador",
+"Volume": "Volumen",
+"Seek": "Posición",
+"Auto": "Auto",
+"Your browser can’t play the original file. Playing {} instead.": "Tu navegador no puede reproducir el archivo original. Se reproduce en {1}.",
+"This video can’t be played here.": "Este vídeo no se puede reproducir aquí."
 }

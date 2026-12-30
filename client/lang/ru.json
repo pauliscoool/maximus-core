@@ -2174,5 +2174,9 @@
 "Windows could not remove it. Restart the computer, then try again.": "Windows не смогла удалить программу. Перезагрузите компьютер и попробуйте снова.",
 "Slow": "Медленно",
 "Very slow": "Очень медленно",
-"Delay between this device and that computer": "Задержка между этим устройством и тем компьютером"
+"Delay between this device and that computer": "Задержка между этим устройством и тем компьютером",
+"Volume": "Громкость",
+"Seek": "Перемотка",
+"Your browser can’t play the original file. Playing {} instead.": "Ваш браузер не может воспроизвести исходный файл. Воспроизводится {1}.",
+"This video can’t be played here.": "Это видео здесь не воспроизводится."
 }

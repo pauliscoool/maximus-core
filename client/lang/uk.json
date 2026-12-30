@@ -2182,5 +2182,9 @@
 "Windows could not remove it. Restart the computer, then try again.": "Windows не змогла її вилучити. Перезавантажте комп’ютер і спробуйте ще раз.",
 "Slow": "Повільно",
 "Very slow": "Дуже повільно",
-"Delay between this device and that computer": "Затримка між цим пристроєм і тим комп'ютером"
+"Delay between this device and that computer": "Затримка між цим пристроєм і тим комп'ютером",
+"Volume": "Гучність",
+"Seek": "Перемотування",
+"Your browser can’t play the original file. Playing {} instead.": "Ваш браузер не може відтворити оригінальний файл. Відтворюється {1}.",
+"This video can’t be played here.": "Це відео тут не відтворюється."
 }

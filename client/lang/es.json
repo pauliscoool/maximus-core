@@ -2185,5 +2185,11 @@
 "No app with that name.": "No hay ninguna app con ese nombre.",
 "Fill in a name and a command": "Escribe un nombre y un comando",
 "This app is in the list already": "Esta app ya está en la lista",
-"The pages you open most. The three dots on a page add it here, move it to another menu or take it out. Right-click a menu to pin it or move it up.": "Las páginas que más abres. Los tres puntos de una página la agregan aquí, la mueven a otro menú o la quitan. Haz clic derecho en un menú para fijarlo o subirlo."
+"The pages you open most. The three dots on a page add it here, move it to another menu or take it out. Right-click a menu to pin it or move it up.": "Las páginas que más abres. Los tres puntos de una página la agregan aquí, la mueven a otro menú o la quitan. Haz clic derecho en un menú para fijarlo o subirlo.",
+"The pages you open most. Minus puts one back in its own menu. Right-click any page to add it here, or a menu to pin it or move it up.": "Las páginas que más abres. El signo menos devuelve una a su menú. Haz clic derecho en una página para agregarla aquí, o en un menú para fijarlo o subirlo.",
+"Volume": "Volumen",
+"Seek": "Posición",
+"Auto": "Auto",
+"Your browser can’t play the original file. Playing {} instead.": "Tu navegador no puede reproducir el archivo original. Se reproduce en {1}.",
+"This video can’t be played here.": "Este vídeo no se puede reproducir aquí."
 }

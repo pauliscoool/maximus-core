@@ -1692,12 +1692,16 @@ app.get('/api/files/transcode', async (req, res) => {
       if (Number.isFinite(dur) && dur > 0) durationArgs = ['-t', String(dur)];
     } catch {}
 
+    // A live transcode cannot be byte-ranged, so the player asks for the point to start from.
+    const start = Number(req.query.start);
+
     res.setHeader('Content-Type', 'video/mp4');
     const child = spawn('ffmpeg', [
+      ...(Number.isFinite(start) && start > 0 ? ['-ss', String(start)] : []),
       '-i', p,
       ...durationArgs,
-      '-vf', `scale=-2:${h}`,
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23',
+      '-vf', `scale=-2:'trunc(min(${h},ih)/2)*2'`, // never above the source, and even: the encoder needs that
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', // 10-bit sources would not play
       '-c:a', 'aac', '-b:a', '128k',
       '-movflags', 'frag_keyframe+empty_moov+default_base_moof+default_base_moof',
       '-f', 'mp4', 'pipe:1',
@@ -1722,10 +1726,11 @@ app.get('/api/files/probe', async (req, res) => {
     const duration = info.format ? parseFloat(info.format.duration) : null;
     const qualities = [];
     if (height) {
+      if (height > 1080) qualities.push(1080);
       if (height > 720) qualities.push(720);
       if (height > 480) qualities.push(480);
     }
-    res.json({ duration, height, width: v ? v.width : null, qualities });
+    res.json({ duration, height, width: v ? v.width : null, qualities, seek: true });
   } catch (err) {
     res.json({ duration: null, height: null, qualities: [] });
   }

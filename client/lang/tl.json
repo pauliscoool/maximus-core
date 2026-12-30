@@ -2055,5 +2055,11 @@
 "No app with that name.": "Walang app na ganoon ang pangalan.",
 "Fill in a name and a command": "Maglagay ng pangalan at command",
 "This app is in the list already": "Nasa listahan na ang app na ito",
-"The pages you open most. The three dots on a page add it here, move it to another menu or take it out. Right-click a menu to pin it or move it up.": "Ang mga pahinang madalas mong buksan. Ang tatlong tuldok ng pahina ang magdaragdag nito rito, maglilipat sa ibang menu o mag-aalis. I-right-click ang menu para i-pin o itaas ito."
+"The pages you open most. The three dots on a page add it here, move it to another menu or take it out. Right-click a menu to pin it or move it up.": "Ang mga pahinang madalas mong buksan. Ang tatlong tuldok ng pahina ang magdaragdag nito rito, maglilipat sa ibang menu o mag-aalis. I-right-click ang menu para i-pin o itaas ito.",
+"The pages you open most. Minus puts one back in its own menu. Right-click any page to add it here, or a menu to pin it or move it up.": "Ang mga page na madalas mong buksan. Ibinabalik ng minus sa sarili nitong menu. Mag-right-click sa page para idagdag dito, o sa menu para i-pin o itaas.",
+"Volume": "Lakas ng tunog",
+"Seek": "Posisyon",
+"Auto": "Auto",
+"Your browser can’t play the original file. Playing {} instead.": "Hindi ma-play ng browser mo ang orihinal na file. {1} ang pine-play.",
+"This video can’t be played here.": "Hindi ma-play ang video na ito rito."
 }

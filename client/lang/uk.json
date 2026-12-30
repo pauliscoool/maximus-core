@@ -2236,5 +2236,10 @@
 "No app with that name.": "Немає застосунку з такою назвою.",
 "Fill in a name and a command": "Введіть назву та команду",
 "This app is in the list already": "Цей застосунок уже у списку",
-"The pages you open most. The three dots on a page add it here, move it to another menu or take it out. Right-click a menu to pin it or move it up.": "Сторінки, які ви відкриваєте найчастіше. Три крапки біля сторінки додадуть її сюди, перемістять в інше меню або приберуть. Натисніть правою кнопкою на меню, щоб закріпити його або підняти вище."
+"The pages you open most. The three dots on a page add it here, move it to another menu or take it out. Right-click a menu to pin it or move it up.": "Сторінки, які ви відкриваєте найчастіше. Три крапки біля сторінки додадуть її сюди, перемістять в інше меню або приберуть. Натисніть правою кнопкою на меню, щоб закріпити його або підняти вище.",
+"The pages you open most. Minus puts one back in its own menu. Right-click any page to add it here, or a menu to pin it or move it up.": "Сторінки, які ви відкриваєте найчастіше. Мінус повертає сторінку в її меню. Клацніть правою кнопкою сторінку, щоб додати її сюди, або меню, щоб закріпити чи підняти.",
+"Volume": "Гучність",
+"Seek": "Перемотування",
+"Your browser can’t play the original file. Playing {} instead.": "Ваш браузер не може відтворити оригінальний файл. Відтворюється {1}.",
+"This video can’t be played here.": "Це відео тут не відтворюється."
 }

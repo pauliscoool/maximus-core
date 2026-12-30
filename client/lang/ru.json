@@ -2228,5 +2228,10 @@
 "No app with that name.": "Нет приложения с таким названием.",
 "Fill in a name and a command": "Введите название и команду",
 "This app is in the list already": "Это приложение уже в списке",
-"The pages you open most. The three dots on a page add it here, move it to another menu or take it out. Right-click a menu to pin it or move it up.": "Страницы, которые вы открываете чаще всего. Три точки у страницы добавят её сюда, переместят в другое меню или уберут. Нажмите правой кнопкой на меню, чтобы закрепить его или поднять выше."
+"The pages you open most. The three dots on a page add it here, move it to another menu or take it out. Right-click a menu to pin it or move it up.": "Страницы, которые вы открываете чаще всего. Три точки у страницы добавят её сюда, переместят в другое меню или уберут. Нажмите правой кнопкой на меню, чтобы закрепить его или поднять выше.",
+"The pages you open most. Minus puts one back in its own menu. Right-click any page to add it here, or a menu to pin it or move it up.": "Страницы, которые вы открываете чаще всего. Минус возвращает страницу в своё меню. Щёлкните правой кнопкой по странице, чтобы добавить её сюда, или по меню, чтобы закрепить или поднять его.",
+"Volume": "Громкость",
+"Seek": "Перемотка",
+"Your browser can’t play the original file. Playing {} instead.": "Ваш браузер не может воспроизвести исходный файл. Воспроизводится {1}.",
+"This video can’t be played here.": "Это видео здесь не воспроизводится."
 }

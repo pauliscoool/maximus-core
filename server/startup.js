@@ -159,9 +159,11 @@ const booted = () => Date.now() - os.uptime() * 1000;
 /** Seconds after the computer came on, or the moment of a later start. */
 const startedAt = (ms) => { const s = (ms - booted()) / 1000; return s < 900 ? { after: Math.max(0, Math.round(s)) } : { at: Math.round(ms) }; };
 const MINE = () => path.join(absolute(process.env.XDG_CONFIG_HOME) || path.join(os.homedir(), '.config'), 'systemd/user') + path.sep;
+// A dashboard that is a system service itself has to be told where the services of its user live.
+const session = () => ({ ...process.env, XDG_RUNTIME_DIR: process.env.XDG_RUNTIME_DIR || `/run/user/${process.getuid()}` });
 const itself = () => { try { return fs.readFileSync('/proc/self/cgroup', 'utf8').trim().split('/').pop(); } catch { return ''; } };
 async function services(user) {
-  const ctl = (...args) => run('systemctl', [...(user ? ['--user'] : []), '--no-pager', ...args], { maxBuffer: 1e7, timeout: 15000 }).then((r) => r.stdout);
+  const ctl = (...args) => run('systemctl', [...(user ? ['--user'] : []), '--no-pager', ...args], { maxBuffer: 1e7, timeout: 15000, env: session() }).then((r) => r.stdout);
   const names = lines(await ctl('list-unit-files', '--type=service', '--state=enabled,disabled', '--no-legend', '--plain')).map((l) => l.split(/\s+/)).filter(([n]) => !n.includes('@.'));
   if (!names.length) return [];
   const shown = (await ctl('show', '-p', 'Id,Description,FragmentPath,ActiveState,UnitFileState,ActiveEnterTimestampMonotonic', '--', ...names.map(([n]) => n))).split('\n\n');
@@ -245,7 +247,7 @@ export function attachStartup(app) {
     if (id.startsWith('user:') && IS_LINUX) {
       const one = (await services(true)).find((s) => s.id === id && s.can);
       if (!one) throw new Refused('This one can not be switched here');
-      await run('systemctl', ['--user', on ? 'enable' : 'disable', '--', id.slice(5)], { timeout: 15000 }); // only the next start: what runs now keeps running
+      await run('systemctl', ['--user', on ? 'enable' : 'disable', '--', id.slice(5)], { timeout: 15000, env: session() }); // only the next start: what runs now keeps running
     } else {
       if (IS_LINUX) known(id);
       await switchStartup(id, on);

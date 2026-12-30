@@ -243,6 +243,7 @@
     @keyframes tileIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     .file-item[aria-hidden] { animation: none; } /* loading placeholders: only the real files fade in */
     .file-item:hover { background: var(--surface3); border-color: var(--border-strong); }
+    .file-item, .list-row { touch-action: manipulation; } /* a double tap opens, it does not zoom */
     .file-item.selected { background: var(--picked); border-color: #3b82f6; outline: 1px solid #3b82f6; outline-offset: -2px; }
     :is(.file-item, .list-row).selected :is(.file-mtime, .file-size, .col-size, .col-date, .col-mtime-sub) { color: var(--text); }
     .file-item.cut { opacity: 0.45; }
@@ -2667,8 +2668,7 @@ function bindGridItem(el) {
       if (e.target.closest('.sel-badge') || e.target.classList.contains('sel-box')) { toggleSel(el.dataset.path); return; }
       if (e.ctrlKey || e.metaKey) { toggleSel(el.dataset.path); return; }
       if (e.shiftKey) { rangeSelect(el.dataset.path); return; }
-      if (el.dataset.isdir === 'true') { navigate(el.dataset.path); return; }
-      // Single click on file: select it (clear others)
+      // Single click selects, double click opens: folders too, as in Windows
       selected.clear(); selected.add(el.dataset.path);
       applySelectionUI();
     });
@@ -2685,7 +2685,6 @@ function bindListRow(el) {
       if (e.target.classList.contains('sel-box')) { toggleSel(el.dataset.path); return; }
       if (e.ctrlKey || e.metaKey) { toggleSel(el.dataset.path); return; }
       if (e.shiftKey) { rangeSelect(el.dataset.path); return; }
-      if (el.dataset.isdir === 'true') { navigate(el.dataset.path); return; }
       selected.clear(); selected.add(el.dataset.path);
       applySelectionUI();
     });

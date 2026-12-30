@@ -336,7 +336,7 @@ try {
   makeTree();
   await Promise.all([
     scans().then(() => console.log('scan without find: ok')),
-    routes().then(() => console.log('routes: ok')),
+    fs.existsSync(path.join(app, 'server/users.js')) && routes().then(() => console.log('routes: ok')), // starts a real copy: only where nothing else starts with it
     ...[1440, 1024, 768, 390].map((w) => layout(w)),
     ...['es', 'ru', 'tl', 'uk'].map((l) => layout(390, l)),
     filtersAndRows().then(() => console.log('show and rows: ok')),

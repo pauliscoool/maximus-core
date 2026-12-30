@@ -41,8 +41,9 @@ import { attachLogRoutes } from './log-sources.js';
 import { attachNetworkOverview } from './network-overview.js';
 import { attachSetupRoutes, setupCode } from './setup.js';
 import { attachUpdateRoutes } from './app-updates.js';
-import { attachPrivateAccess, createPrivateServer, listenPrivately } from './private-access.js';
+import { attachPrivateAccess, createPrivateServer, listenPrivately, sameOrigin } from './private-access.js';
 import { attachDesktopSocket, attachServerDesktop } from './server-desktop.js';
+import { attachVideo } from './video-stream.js';
 import { assistantAllowed, licenseStatusPayload, writeLicense, clearLicense, readLicense } from './license.js';
 import { attachCursorChatApi } from './cursor-chat-api.js';
 import { attachUsers, can, chatOwner, describe, guard, mayEnter, memberFilter, memberPath, memberRoots, memberSees, signIn, signOut, socketAllowed, userById } from './users.js';
@@ -1673,68 +1674,7 @@ app.post('/api/files/write', async (req, res) => {
   }
 });
 
-const TRANSCODE_HEIGHTS = { 480: 480, 720: 720, 1080: 1080 };
-app.get('/api/files/transcode', async (req, res) => {
-  try {
-    const p = safePath(req, req.query.path);
-    const s = await stat(p);
-    if (s.isDirectory()) return res.status(400).json({ error: 'is directory' });
-    const h = TRANSCODE_HEIGHTS[req.query.q];
-    if (!h) return res.status(400).json({ error: 'bad quality' });
-
-    // Get real duration so the MP4 header carries it — prevents the browser
-    // showing a growing clock instead of the true video length.
-    let durationArgs = [];
-    try {
-      const { stdout: pout } = await execFileRaw('ffprobe',
-        ['-v', 'quiet', '-print_format', 'json', '-show_format', p], { timeout: 8000 });
-      const dur = parseFloat(JSON.parse(pout).format?.duration);
-      if (Number.isFinite(dur) && dur > 0) durationArgs = ['-t', String(dur)];
-    } catch {}
-
-    // A live transcode cannot be byte-ranged, so the player asks for the point to start from.
-    const start = Number(req.query.start);
-
-    res.setHeader('Content-Type', 'video/mp4');
-    const child = spawn('ffmpeg', [
-      ...(Number.isFinite(start) && start > 0 ? ['-ss', String(start)] : []),
-      '-i', p,
-      ...durationArgs,
-      '-vf', `scale=-2:'trunc(min(${h},ih)/2)*2'`, // never above the source, and even: the encoder needs that
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', // 10-bit sources would not play
-      '-c:a', 'aac', '-b:a', '128k',
-      '-movflags', 'frag_keyframe+empty_moov+default_base_moof+default_base_moof',
-      '-f', 'mp4', 'pipe:1',
-    ], { stdio: ['ignore', 'pipe', 'ignore'] });
-    child.stdout.pipe(res);
-    child.on('error', () => { if (!res.headersSent) res.status(500).end(); });
-    const kill = () => { try { child.kill('SIGKILL'); } catch {} };
-    req.on('close', kill);
-    res.on('close', kill);
-  } catch (err) {
-    res.status(err.message === 'Access denied' ? 403 : 500).json({ error: err.message });
-  }
-});
-
-app.get('/api/files/probe', async (req, res) => {
-  try {
-    const p = safePath(req, req.query.path);
-    const { stdout } = await execFileRaw('ffprobe', ['-v', 'quiet', '-print_format', 'json', '-show_format', '-show_streams', p], { timeout: 10000 });
-    const info = JSON.parse(stdout);
-    const v = (info.streams || []).find(st => st.codec_type === 'video');
-    const height = v ? v.height : null;
-    const duration = info.format ? parseFloat(info.format.duration) : null;
-    const qualities = [];
-    if (height) {
-      if (height > 1080) qualities.push(1080);
-      if (height > 720) qualities.push(720);
-      if (height > 480) qualities.push(480);
-    }
-    res.json({ duration, height, width: v ? v.width : null, qualities, seek: true });
-  } catch (err) {
-    res.json({ duration: null, height: null, qualities: [] });
-  }
-});
+attachVideo(app, { safePath, sameOrigin, userOf: (req) => req.user }); // video quality levels and the probe (video-stream.js)
 
 // ── Drives: list mounted volumes under /media (NTFS/ext data drives) ───────────
 async function diskUsage(mp) {

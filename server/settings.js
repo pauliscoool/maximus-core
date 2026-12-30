@@ -30,6 +30,9 @@ Put code, and text meant to be copied, in a fenced code block with its language.
   // Dashboard page: { hide, liveFrom, graph, range }, checked in system-stats.js
   dashboard: {},
 
+  // Video player: { start, max, dataSaver, hardware }, checked in video-stream.js
+  video: {},
+
   // Briefing
   briefingTime: '0 7 * * *',
   briefingEnabled: true,

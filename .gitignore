@@ -37,6 +37,10 @@ guard-backup/
 # Server Desktop: the program it installed, and its settings
 /server-desktop/
 
+# Video quality: the helper program the owner installed, and pieces being played
+/video-helper/
+/video-cache/
+
 # Installer
 runtime/
 setup-code.txt

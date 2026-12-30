@@ -37,6 +37,15 @@
       <p class="ds-say">Try it: press the logo to close the panel. The three lines open it again.</p>
       <div class="ds-mini"><div class="ds-mini-side"><button type="button" title="Close left side panel" aria-label="Close left side panel"><i class="ph ph-app-window" aria-hidden="true"></i><u></u></button><u></u><u></u><u></u></div>
         <div class="ds-mini-page"><button type="button" title="Open left side panel" aria-label="Open left side panel"><i class="ph ph-list" aria-hidden="true"></i></button><div><u></u><u></u><u></u><u></u></div></div></div></section>
+    <section data-tab="dashboard" id="video" hidden><h2><i class="ph ph-film-strip" aria-hidden="true"></i>Video</h2>
+      <p class="ds-say">For videos on the Files page. A change counts from the next video you open.</p>
+      <div class="ds-video">
+        <div class="field"><label>Start with</label><div class="ds-seg" id="ds-start" role="group" aria-label="Start with"></div></div>
+        <div class="field"><label>Highest quality for Auto</label><div class="ds-seg" id="ds-most" role="group" aria-label="Highest quality for Auto"></div></div>
+        <div class="field toggle-field"><div><label for="ds-saver">Data saver</label><span class="hint">480p at most, and less is loaded ahead.</span></div><label class="toggle"><input type="checkbox" id="ds-saver"><span class="track"></span></label></div>
+        <div class="field toggle-field" id="ds-card"><div><label for="ds-hardware">Use the graphics card</label><span class="hint">Converts video with less work for the processor.</span></div><label class="toggle"><input type="checkbox" id="ds-hardware"><span class="track"></span></label></div>
+      </div>
+      <p class="ds-say ds-helper" role="status"></p><button type="button" class="secondary-btn ds-helper-btn" hidden></button></section>
     <section data-tab="system" id="cleaning" hidden><h2><i class="ph ph-broom" aria-hidden="true"></i>Clean by itself</h2>
       <p class="ds-say">Removes leftovers that programs do not need, never your own files.</p>
       <div class="ds-speeds" role="group" aria-label="Clean by itself"></div>
@@ -121,13 +130,13 @@
   }
 
   /** A row of buttons with a gliding pill. items: [value, text, word for other languages] */
-  function segments(row, items, value, pick) {
+  function segments(row, items, value, pick, save = keep) {
     row.innerHTML = '<i class="ds-pill" aria-hidden="true"></i>';
     const mark = (animate) => { for (const b of row.querySelectorAll('button')) { const on = b.value === String(value); b.setAttribute('aria-pressed', String(on)); if (on) glide(row, b, animate); } };
     for (const [v, text, word] of items) {
       const b = Object.assign(document.createElement('button'), { type: 'button', value: v, textContent: text });
       if (word) b.dataset.word = word;
-      b.addEventListener('click', () => { value = v; mark(true); pick(v); keep(); });
+      b.addEventListener('click', () => { value = v; mark(true); pick(v); save(); });
       row.append(b);
     }
     new ResizeObserver(() => mark(false)).observe(row.querySelector('button'));
@@ -227,6 +236,58 @@
     fill();
     setTimeout(keepReading, stats.everyMs || 2500);
   }).catch(() => { $('#cards .ds-say').textContent = 'Could not load your choices. Reload the page to try again.'; for (const id of ['#graph', '#live']) $(id).hidden = true; });
+
+  // ── Video: how the Files page plays, and the helper program it needs (the owner's only) ──
+  const QUALITIES = [[1080, '1080p'], [720, '720p'], [480, '480p'], [360, '360p']];
+  async function video() {
+    const call = async (url, options) => {
+      const res = await fetch(url, options).catch(() => null);
+      const body = await res?.json().catch(() => null);
+      return res?.ok ? body : { error: body?.error || 'Could not reach your computer. Try again.' };
+    };
+    let helper = await call('/api/video/helper');
+    if (!helper.prefs) return; // not the owner
+    const prefs = helper.prefs, section = $('#video'), saver = $('#ds-saver'), hardware = $('#ds-hardware'), button = $('.ds-helper-btn');
+    async function save() {
+      const res = await call('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ video: prefs }) });
+      showToast(res.error ? 'Failed to save' : 'Saved', Boolean(res.error));
+    }
+    function draw() {
+      const { ready, installing, canInstall, own, message } = helper;
+      $('#ds-card').hidden = !helper.hardware;
+      $('.ds-helper').textContent = installing ? `Installing… ${installing.percent}%`
+        : message || (ready ? (own ? 'The helper program for video quality is installed.' : 'This computer already has the helper program for video quality (ffmpeg).')
+          : canInstall ? 'Changing quality needs a free helper program (ffmpeg). Without it, videos play as they are.'
+            : 'Install ffmpeg on this computer to change video quality.');
+      button.hidden = Boolean(installing) || (ready ? !own : !canInstall);
+      button.textContent = ready ? 'Remove it' : 'Install it (about 60 MB)';
+    }
+    async function watch() {
+      while (helper.installing) {
+        await new Promise((done) => setTimeout(done, 700));
+        const next = await call('/api/video/helper');
+        if (!next.error) helper = next;
+        draw();
+      }
+    }
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      const next = await call(`/api/video/helper/${helper.ready ? 'remove' : 'install'}`, { method: 'POST' });
+      button.disabled = false;
+      if (next.error) showToast(next.error, true);
+      else { helper = next; draw(); watch(); }
+    });
+    saver.checked = prefs.dataSaver;
+    hardware.checked = prefs.hardware;
+    saver.addEventListener('change', () => { prefs.dataSaver = saver.checked; save(); });
+    hardware.addEventListener('change', () => { prefs.hardware = hardware.checked; save(); });
+    section.hidden = false; // the pills are measured, so it has to be on screen first
+    segments($('#ds-start'), [['auto', 'Auto'], ['native', 'Native'], ...QUALITIES], prefs.start, (v) => { prefs.start = v; }, save);
+    segments($('#ds-most'), [['native', 'Native'], ...QUALITIES], prefs.max, (v) => { prefs.max = v; }, save);
+    draw();
+    watch();
+  }
+  video();
 
   // ── Only on this device ──
   const term = $('#ds-term'), showTerm = () => { $('#ds-term-val').textContent = `${term.value}px`; $('.ds-term').style.fontSize = `${term.value}px`; };

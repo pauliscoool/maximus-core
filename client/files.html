@@ -440,18 +440,19 @@
       position: absolute; bottom: 0; left: 0; right: 0;
       display: flex; justify-content: center; align-items: flex-end;
       padding: 0 8px 8px; pointer-events: none;
-      opacity: 0; transform: translateY(8px);
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      opacity: 0; transform: translateY(10px);
+      transition: opacity 0.28s ease, transform 0.36s cubic-bezier(0.22,1,0.36,1);
     }
     #player-stage:hover #vc-overlay,
     #player-stage.menu-open #vc-overlay,
     #player-stage.controls-visible #vc-overlay { opacity: 1; transform: translateY(0); pointer-events: auto; }
     #vc-bar {
-      width: 100%; max-width: 680px;
-      background: rgba(17,17,17,0.75); backdrop-filter: blur(16px);
+      width: 100%; max-width: 680px; position: relative; isolation: isolate;
       border-radius: 16px; padding: 10px 14px 12px;
       display: flex; flex-direction: column; gap: 8px;
     }
+    /* The glass is a layer behind the controls: on the bar itself it would stop the quality menu from blurring the video. */
+    #vc-bar::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgba(17,17,17,0.75); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
     /* Progress row */
     #vc-progress-row { display: flex; align-items: center; gap: 8px; }
     .vc-time { font-size: 12px; color: rgba(255,255,255,0.85); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -467,6 +468,18 @@
       width: 12px; height: 12px; border-radius: 50%; background: #fff; pointer-events: none;
     }
     .vc-seek-thumb { opacity: 0; transition: opacity 0.15s; }
+    /* A change by key, wheel or mute glides; a finger or mouse drag is followed at once. */
+    .vc-vol-fill { transition: width 0.22s cubic-bezier(0.22,1,0.36,1); }
+    .vc-vol-thumb { transition: left 0.22s cubic-bezier(0.22,1,0.36,1); }
+    .dragging .vc-rail > * { transition: none; }
+    /* Sound waves draw in and out, the outer one first to go and last to come. At zero a cross is drawn. */
+    #vc-vol-icon path { stroke-dasharray: 1 2; transition: stroke-dashoffset 0.22s ease, opacity 0.2s ease; }
+    #vc-vol-wave1, #vc-vol-icon[data-level="0"] #vc-vol-wave2 { transition-delay: 0.08s; }
+    #vc-vol-icon:is([data-level="0"], [data-level="1"]) #vc-vol-wave1 { transition-delay: 0s; }
+    #vc-vol-icon:is([data-level="0"], [data-level="1"]) #vc-vol-wave1, #vc-vol-icon[data-level="0"] #vc-vol-wave2,
+    #vc-vol-icon:not([data-level="0"]) .vc-vol-x { stroke-dashoffset: 1; opacity: 0; }
+    #vc-vol-icon[data-level="0"] .vc-vol-x { transition-delay: 0.16s; }
+    #vc-vol-icon[data-level="0"] .vc-vol-x + .vc-vol-x { transition-delay: 0.24s; }
     .vc-seek-track:hover .vc-seek-thumb, .vc-seek-track:focus-visible .vc-seek-thumb { opacity: 1; }
     /* Controls row */
     #vc-controls-row { display: flex; align-items: center; justify-content: space-between; }
@@ -475,10 +488,13 @@
       width: 34px; height: 34px; border-radius: 8px; border: none;
       background: transparent; color: #fff; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      transition: background 0.15s, transform 0.1s;
+      transition: background 0.18s, transform 0.22s cubic-bezier(0.34,1.56,0.64,1);
     }
     .vc-btn:hover { background: rgba(17,17,17,0.8); transform: scale(1.1); }
-    .vc-btn:active { transform: scale(0.9); }
+    .vc-btn:active { transform: scale(0.9); transition-duration: 0.08s; }
+    /* Play and pause turn into each other */
+    #vc-play-icon g { transform-origin: 12px 12px; transition: opacity 0.18s ease, transform 0.26s cubic-bezier(0.34,1.4,0.64,1); }
+    #vc-play-icon.paused .i-pause, #vc-play-icon:not(.paused) .i-play { opacity: 0; transform: scale(0.4) rotate(-30deg); }
     /* Paused picture */
     #vc-dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
     #player-stage.dimmed #vc-dim { opacity: 0.5; }
@@ -487,7 +503,7 @@
     #vc-quality[hidden] { display: none; }
     #vc-quality-menu {
       position: absolute; right: 0; bottom: calc(100% + 8px); min-width: 150px; overflow-y: auto;
-      background: #111; border: 1px solid #3a3a3a; border-radius: 10px; padding: 4px;
+      background: rgba(17,17,17,0.75); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid #3a3a3a; border-radius: 10px; padding: 4px;
       transform-origin: bottom right; opacity: 0; visibility: hidden; transform: translateY(6px) scale(0.96);
       transition: opacity 0.17s ease, transform 0.17s ease, visibility 0.17s;
     }
@@ -498,7 +514,13 @@
     }
     #vc-quality-menu button::before { content: ''; width: 14px; flex-shrink: 0; }
     #vc-quality-menu button[aria-checked="true"]::before { content: '✓'; }
-    #vc-quality-menu button:hover, #vc-quality-menu button:focus-visible { background: #2a2a2a; outline: none; }
+    #vc-quality-menu button:hover, #vc-quality-menu button:focus-visible { background: rgba(255,255,255,0.14); outline: none; }
+    #vc-quality-menu button i { margin-left: auto; padding-left: 10px; font-style: normal; color: rgba(255,255,255,0.6); }
+    #vc-quality-menu button.vc-help-btn { justify-content: center; margin-top: 2px; border: 1px solid #3a3a3a; }
+    #vc-quality-menu button.vc-help-btn::before { display: none; }
+    .vc-help { width: 200px; padding: 7px 10px; border-top: 1px solid #3a3a3a; margin-top: 4px; color: rgba(255,255,255,0.8); font-size: 12px; line-height: 1.4; white-space: normal; }
+    #vc-quality-menu > * { opacity: 0; transform: translateY(8px); transition: opacity 0.16s ease, transform 0.24s cubic-bezier(0.22,1,0.36,1), background 0.12s; }
+    #vc-quality-menu.open > * { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 30ms), calc(var(--i, 0) * 30ms), 0s; }
     #vc-note {
       position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 20px);
       background: #111; border: 1px solid #3a3a3a; border-radius: 8px; padding: 7px 12px; color: #fff; font-size: 12px; text-align: center;
@@ -508,14 +530,23 @@
     /* Room for the quality menu above the controls, also for short or narrow videos */
     #player-stage.video-stage { min-height: min(340px, calc(100vh - 160px)); }
     #player-stage:fullscreen video { width: 100%; height: 100%; max-width: none !important; max-height: none !important; object-fit: contain; }
+    /* Speed: one highlight that slides to the chosen one, like the grid / list switch */
+    #vc-speed { --w: 38px; display: flex; position: relative; }
+    #vc-speed .vc-speed-btn { position: relative; width: var(--w); padding-inline: 0; }
+    #vc-speed .vc-speed-btn.active { background: transparent; }
+    #vc-speed::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: var(--w); border-radius: 6px; background: rgba(255,255,255,0.18); transition: transform 0.3s cubic-bezier(0.22,1,0.36,1); }
+    #vc-speed:has([data-speed="1"].active)::before { transform: translateX(100%); }
+    #vc-speed:has([data-speed="1.5"].active)::before { transform: translateX(200%); }
+    #vc-speed:has([data-speed="2"].active)::before { transform: translateX(300%); }
     @media (prefers-reduced-motion: reduce) {
-      #vc-dim, #vc-quality-menu, #vc-note, #vc-overlay { transition: none; }
+      #vc-dim, #vc-quality-menu, #vc-quality-menu > *, #vc-note, #vc-overlay, #vc-bar *, #vc-bar *::before, #vc-speed::before { transition: none !important; }
     }
     .vc-speed-btn {
       font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.85);
       padding: 4px 7px; border-radius: 6px; border: none;
-      background: transparent; cursor: pointer; transition: background 0.15s, color 0.15s;
+      background: transparent; cursor: pointer; transition: background 0.15s, color 0.15s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
     }
+    .vc-speed-btn:active { transform: scale(0.9); }
     .vc-speed-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
     .vc-speed-btn.active { background: rgba(17,17,17,0.8); color: #fff; }
 
@@ -537,6 +568,7 @@
       .pl-label { display: none; }
       #vc-bar { max-width: 100%; border-radius: 12px; }
       .vc-vol-track { width: 60px; }
+      #vc-speed { --w: 34px; }
       #vc-controls-row { flex-wrap: wrap; row-gap: 4px; }
       .vc-right { margin-left: auto; }
       #player-stage.video-stage { align-items: flex-start; } /* picture up, controls below it */
@@ -1216,14 +1248,16 @@
               <div class="vc-left">
                 <!-- Play/Pause -->
                 <button class="vc-btn" id="vc-play" title="Play/Pause (Space)">
-                  <svg id="vc-play-icon" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><polygon points="5,3 19,12 5,21"/></svg>
+                  <svg id="vc-play-icon" class="paused" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><g class="i-play"><polygon points="5,3 19,12 5,21"/></g><g class="i-pause"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></g></svg>
                 </button>
                 <!-- Mute -->
                 <button class="vc-btn" id="vc-mute" title="Mute (M)">
-                  <svg id="vc-vol-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18">
+                  <svg id="vc-vol-icon" data-level="2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                    <path id="vc-vol-wave1" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                    <path id="vc-vol-wave2" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path id="vc-vol-wave1" pathLength="1" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    <path id="vc-vol-wave2" pathLength="1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path class="vc-vol-x" pathLength="1" d="M15.5 9l6 6"/>
+                    <path class="vc-vol-x" pathLength="1" d="M21.5 9l-6 6"/>
                   </svg>
                 </button>
                 <!-- Volume slider -->
@@ -1236,10 +1270,12 @@
               </div>
               <div class="vc-right">
                 <!-- Speed -->
-                <button class="vc-speed-btn active" data-speed="0.5">0.5×</button>
-                <button class="vc-speed-btn active" data-speed="1">1×</button>
-                <button class="vc-speed-btn" data-speed="1.5">1.5×</button>
-                <button class="vc-speed-btn" data-speed="2">2×</button>
+                <div id="vc-speed" role="group" aria-label="Speed">
+                  <button type="button" class="vc-speed-btn" data-speed="0.5">0.5×</button>
+                  <button type="button" class="vc-speed-btn active" data-speed="1">1×</button>
+                  <button type="button" class="vc-speed-btn" data-speed="1.5">1.5×</button>
+                  <button type="button" class="vc-speed-btn" data-speed="2">2×</button>
+                </div>
                 <!-- Quality menu -->
                 <div id="vc-quality" hidden>
                   <button type="button" class="vc-speed-btn" id="pl-quality" title="Quality" aria-label="Quality" aria-haspopup="menu" aria-expanded="false"></button>
@@ -3182,9 +3218,6 @@ const vcVolFill   = document.getElementById('vc-vol-fill');
 const vcVolTrack  = document.getElementById('vc-vol-track');
 const vcOverlay   = document.getElementById('vc-overlay');
 
-const PLAY_ICON  = `<polygon points="5,3 19,12 5,21"/>`;
-const PAUSE_ICON = `<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>`;
-
 function vcFmtTime(s) {
   if (!Number.isFinite(s) || s < 0) return '0:00';
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60);
@@ -3197,8 +3230,8 @@ const qWrap = document.getElementById('vc-quality');
 const qMenu = document.getElementById('vc-quality-menu');
 const vcNote = document.getElementById('vc-note');
 
-// A transcoded stream starts at plState.offset, so the element's own clock is not the video's.
-function vcTime() { return plState.pending ? plState.pending.t : plState.offset + plState.el.currentTime; }
+// While a source loads, the element's own clock is not the video's yet.
+function vcTime() { return plState.pending ? plState.pending.t : plState.el.currentTime; }
 function vcDuration() { return plState.duration || (Number.isFinite(plState.el.duration) ? plState.el.duration : 0); }
 
 function vcUpdate() {
@@ -3213,24 +3246,19 @@ function vcUpdate() {
   vcCur.textContent = vcFmtTime(t);
   vcDur.textContent = vcFmtTime(dur);
   const paused = plState.pending ? !plState.pending.play : el.paused;
-  vcPlayIcon.innerHTML = paused ? PLAY_ICON : PAUSE_ICON;
+  vcPlayIcon.classList.toggle('paused', paused);
   // While a source loads the element reports "paused": leave the picture as it was.
   if (!plState.pending) playerStage.classList.toggle('dimmed', plState.started && el.paused && !el.ended && document.pictureInPictureElement !== el);
   const vol = el.muted ? 0 : el.volume;
   vcVolFill.style.width = vcVolThumb.style.left = (vol * 100) + '%';
   vcVolTrack.setAttribute('aria-valuenow', Math.round(vol * 100));
-  // vol icon waves
-  const w1 = document.getElementById('vc-vol-wave1');
-  const w2 = document.getElementById('vc-vol-wave2');
-  if (w1) w1.style.display = vol === 0 ? 'none' : '';
-  if (w2) w2.style.display = vol < 0.5 ? 'none' : '';
+  // 2: both waves, 1: only the inner one, 0: a cross
+  document.getElementById('vc-vol-icon').dataset.level = vol === 0 ? 0 : vol < 0.5 ? 1 : 2;
 }
 
 function vcToggle() {
   const el = plState?.el; if (!el) return;
   const p = plState.pending;
-  // A transcode that started part-way can only replay from there: load it from the beginning.
-  if (!p && el.ended && !vcLive()) { vcLoad(plState.playing, 0); plState.pending.play = el.autoplay = true; return vcUpdate(); }
   const play = p ? (p.play = !p.play) : el.paused;
   if (p) el.autoplay = play;
   if (play) el.play().catch(()=>{}); else el.pause();
@@ -3241,8 +3269,7 @@ function vcSeekTo(t) {
   const el = plState?.el;
   if (!el || !vcDuration()) return;
   t = Math.max(0, Math.min(vcDuration(), t));
-  if (!vcLive()) vcLoad(plState.playing, Math.min(t, vcDuration() - 0.5)); // nothing to stream from the very end
-  else if (plState.pending) plState.pending.t = t;
+  if (plState.pending) plState.pending.t = t;
   else el.currentTime = t;
   vcUpdate();
 }
@@ -3299,17 +3326,18 @@ function vcDrag(track, start, move, end) {
     if (e.button || !plState?.el) return;
     e.preventDefault();
     on = true;
+    track.classList.add('dragging'); // no gliding under the finger
     try { track.setPointerCapture(e.pointerId); } catch {}
     start(); at(e);
   });
   track.addEventListener('pointermove', e => { if (on) at(e); });
-  const stop = () => { if (on) { on = false; if (plState?.el) end(pct); } };
+  const stop = () => { if (on) { on = false; track.classList.remove('dragging'); if (plState?.el) end(pct); } };
   track.addEventListener('pointerup', stop);
   track.addEventListener('pointercancel', stop);
   track.addEventListener('lostpointercapture', stop);
 }
-// A transcoded stream restarts on every seek, so it only seeks when the drag ends.
-const vcLive = () => plState.playing === 'native' || !plState.canStart;
+// A converted stream is made where it is asked for, so it only seeks when the drag ends.
+const vcLive = () => plState.playing === 'native';
 vcDrag(vcSeek, () => {},
   pct => {
     if (vcLive()) vcSeekTo(pct * vcDuration());
@@ -3343,15 +3371,35 @@ function vcShowNote(html) {
 function vcQualityLabel(q) {
   if (q === 'auto') return 'Auto';
   if (q === 'native') return 'Native';
-  return `${Math.min(Number(q), plState.height || Number(q))}p`;
+  return `${q}p`;
+}
+
+// What Auto is showing right now, as "720p".
+function vcNowPlaying() {
+  const st = plState, level = st?.hls?.levels[st.hls.currentLevel];
+  return st.choice === 'auto' && st.playing === 'hls' && level ? `${Math.min(level.width, level.height)}p` : '';
 }
 
 function vcRenderQuality() {
-  const qs = plState.qs || [];
-  const list = qs.length ? ['auto', 'native', ...qs.map(String)] : ['native'];
-  if (!list.includes(plState.choice)) list.push(plState.choice);
-  qMenu.innerHTML = list.map(q => `<button type="button" role="menuitemradio" tabindex="-1" data-q="${q}" aria-checked="${q === plState.choice}"><span>${vcQualityLabel(q)}</span>${q === 'native' && plState.height ? `<span>(${plState.height}p)</span>` : ''}</button>`).join('');
-  plQuality.textContent = vcQualityLabel(plState.choice);
+  const st = plState, helper = st.helper;
+  const list = helper?.ready ? ['auto', 'native', ...(st.qs || []).map(String)] : ['native'];
+  if (!list.includes(st.choice)) list.push(st.choice);
+  const rows = list.map(q => `<button type="button" role="menuitemradio" tabindex="-1" data-q="${q}" aria-checked="${q === st.choice}"><span>${vcQualityLabel(q)}</span>${q === 'native' && st.height ? `<span>(${st.height}p)</span>` : ''}${q === 'auto' ? `<i>${vcNowPlaying()}</i>` : ''}</button>`);
+  if (helper && !helper.ready) {
+    const line = text => `<div class="vc-help" role="none"><span>${text}</span></div>`;
+    rows.push(line('Quality needs a free helper program.'));
+    if (helper.message) rows.push(line(esc(helper.message)));
+    if (!helper.canInstall) rows.push(line('Install ffmpeg on this computer to get it.'));
+    else if (!st.owner) rows.push(line('Ask the owner of this dashboard to switch it on.'));
+    else if (helper.installing) rows.push(line(`Installing… ${helper.installing.percent}%`));
+    else rows.push('<button type="button" role="menuitem" class="vc-help-btn" tabindex="-1" data-install><span>Install it (about 60 MB)</span></button>');
+  }
+  const had = qMenu.contains(document.activeElement);
+  qMenu.innerHTML = rows.join('');
+  // They arrive one after another, starting next to the button.
+  [...qMenu.children].forEach((row, i) => row.style.setProperty('--i', rows.length - 1 - i));
+  if (had) qMenu.querySelector('[data-install], [aria-checked="true"]')?.focus();
+  plQuality.textContent = vcQualityLabel(st.choice);
   qWrap.hidden = false;
 }
 
@@ -3368,7 +3416,7 @@ function vcMenu(open, focusButton) {
 }
 
 function vcMenuKeys(e) {
-  const items = [...qMenu.children], i = items.indexOf(document.activeElement);
+  const items = [...qMenu.querySelectorAll('button')], i = items.indexOf(document.activeElement);
   if (e.key === 'Tab') return vcMenu(false);
   e.preventDefault(); e.stopPropagation();
   if (e.key === 'Escape') vcMenu(false, true);
@@ -3381,13 +3429,15 @@ function vcMenuKeys(e) {
 
 plQuality.addEventListener('click', () => vcMenu(!qMenu.classList.contains('open')));
 qMenu.addEventListener('click', e => {
+  if (e.target.closest('[data-install]')) return vcInstall();
   const item = e.target.closest('[data-q]');
   if (!item) return;
   vcMenu(false, true);
   switchQuality(item.dataset.q);
 });
 document.addEventListener('click', e => {
-  if (!qMenu.classList.contains('open') || qWrap.contains(e.target)) return;
+  // composedPath, because the Install button is replaced by the progress line while the click is handled
+  if (!qMenu.classList.contains('open') || e.composedPath().includes(qWrap)) return;
   vcMenu(false);
   if (e.target.id === 'player') e.stopPropagation(); // closing the menu should not also pause
 }, true);
@@ -3555,31 +3605,26 @@ function editorKeys(e) {
 document.getElementById('editor-close-btn').addEventListener('click', closeEditor);
 document.getElementById('editor-save-btn').addEventListener('click', saveEditor);
 
-// Measure real download speed by fetching the first 512KB of the video file.
-// Returns Mbps (float), or null if unmeasurable.
+// Real download speed, from the first 512 KB of the file. Returns Mbps, or null if it can't be told.
+// A slow connection is cut off after a few seconds and judged by what did arrive.
 async function measureBandwidth(path) {
+  const controller = new AbortController();
+  const stop = setTimeout(() => controller.abort(), 2500);
+  const t0 = performance.now();
+  let bytes = 0;
   try {
-    const url = rawUrl(path);
-    const controller = new AbortController();
-    const t0 = performance.now();
-    const resp = await fetch(url, {
-      headers: { Range: 'bytes=0-524287' }, // 512 KB probe
-      signal: controller.signal,
-    });
-    const buf = await resp.arrayBuffer();
-    const elapsed = (performance.now() - t0) / 1000; // seconds
-    const bytes = buf.byteLength;
-    if (elapsed < 0.01 || bytes < 1024) return null;
-    return (bytes * 8) / elapsed / 1_000_000; // Mbps
-  } catch { return null; }
-}
-
-function pickQuality(mbps, qualities) {
-  if (mbps === null) return 'native';      // can't measure → assume fast
-  if (mbps >= 8) return 'native';
-  if (mbps >= 3 && qualities.includes(720)) return '720';
-  if (qualities.includes(480)) return '480';
-  return 'native';
+    const resp = await fetch(rawUrl(path), { headers: { Range: 'bytes=0-524287' }, signal: controller.signal, cache: 'no-store' });
+    const reader = resp.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.length;
+    }
+  } catch {}
+  clearTimeout(stop);
+  const elapsed = (performance.now() - t0) / 1000;
+  if (controller.signal.aborted) return bytes * 8 / elapsed / 1e6;
+  return elapsed < 0.01 || bytes < 65536 ? null : bytes * 8 / elapsed / 1e6; // too little to judge by
 }
 
 function currentImagePaths() {
@@ -3618,6 +3663,7 @@ function updateImageNav() {
 }
 
 async function openPlayer(p, name, type) {
+  vcDetach(plState);
   plState = { path: p, name, type };
   playerTitle.textContent = name;
   playerOverlay.classList.toggle('image-mode', type === 'image');
@@ -3661,14 +3707,15 @@ async function openPlayer(p, name, type) {
     el.style.cssText = 'max-width:100%;max-height:calc(100vh - 160px);display:block;';
     // Insert before the vc-overlay so it sits behind the controls
     playerStage.insertBefore(el, vcOverlayEl);
-    Object.assign(plState, { offset: 0, playing: 'native', choice: 'native', pending: null, started: false });
+    Object.assign(plState, { playing: 'native', choice: 'native', pending: null, started: false, qs: [] });
     el.volume = vcSavedVolume(p);
     // Wire up vc updates; a removed element's late events are ignored by the check on plState.el
     const on = (name, fn) => el.addEventListener(name, () => { if (plState?.el === el) fn(); });
     ['timeupdate', 'play', 'pause', 'ended', 'seeked', 'volumechange', 'enterpictureinpicture', 'leavepictureinpicture'].forEach(n => on(n, vcUpdate));
-    on('playing', () => { plState.started = true; vcUpdate(); });
+    on('playing', () => { plState.started = true; clearTimeout(plState.stall); vcUpdate(); });
+    on('waiting', vcStalled);
     on('loadedmetadata', vcLoaded);
-    on('error', () => { if (el.error?.code >= 3) vcUnplayable(); }); // 3 decode, 4 format not supported
+    on('error', () => { if (el.error?.code >= 3 && !plState.hls) vcUnplayable(); }); // 3 decode, 4 format not supported; hls.js has its own
     // Click video to toggle play/pause
     el.addEventListener('click', vcToggle);
     el.style.cursor = 'pointer';
@@ -3698,28 +3745,34 @@ async function openPlayer(p, name, type) {
     }, 500);
   }
 
-  if (type === 'video') {
-    const st = plState;
-    try {
-      const [probe, mbps] = await Promise.all([
-        fetch('/api/files/probe?path=' + encodeURIComponent(p)).then(r => r.json()),
-        measureBandwidth(p),
-      ]);
-      if (plState !== st) return; // closed, or another file opened meanwhile
-      st.qs = probe.qualities || [];
-      st.height = probe.height || 0;
-      st.canStart = probe.seek === true; // the server can start a transcode part-way
-      if (Number.isFinite(probe.duration) && probe.duration > 0) st.duration = probe.duration;
-      if (st.noNative || (st.height && el.readyState && !el.videoWidth)) vcUnplayable();
-      else if (st.height) {
-        if (st.qs.length && pickQuality(mbps, st.qs) !== 'native') switchQuality('auto', mbps);
-        else vcRenderQuality();
-      }
-    } catch {
-      if (plState === st && st.noNative) { st.qs = []; vcUnplayable(); }
+  if (type === 'video') await vcProbe(plState);
+}
+
+// Ask the server about the video, then play it the way the owner's settings and the connection call for.
+async function vcProbe(st) {
+  try {
+    const res = await fetch('/api/files/probe?path=' + encodeURIComponent(st.path));
+    const probe = await res.json();
+    if (plState !== st) return; // closed, or another file opened meanwhile
+    if (!res.ok) throw new Error(probe.error);
+    Object.assign(st, { qs: probe.qualities.map(Number), height: probe.height || 0, bitrate: probe.bitrate, helper: probe.helper, owner: probe.owner, prefs: probe.prefs });
+    if (probe.duration > 0) st.duration = probe.duration;
+    let choice = 'native';
+    if (st.helper.ready && st.height) {
+      choice = st.prefs.start;
+      // A fixed starting quality: the largest there is that is not above it.
+      if (Number(choice)) choice = Number(choice) >= st.height ? 'native' : String(st.qs.find(h => h <= choice) || st.qs.at(-1) || 'native');
     }
-    vcUpdate();
+    st.choice = String(choice);
+    vcRenderQuality();
+    if (st.helper.installing) vcWatchInstall(st);
+    if (st.noNative || (st.el.readyState && !st.el.videoWidth && (st.height || !st.helper.ready))) vcUnplayable();
+    else if (st.helper.ready && st.height) await vcApply();
+  } catch (e) {
+    console.warn('video probe', e);
+    if (plState === st && st.noNative) vcShowNote('<span>This video can’t be played here.</span>');
   }
+  if (plState === st) vcUpdate();
 }
 
 let imgSlideBusy = false;
@@ -3967,61 +4020,232 @@ function fmtTime(s) {
   return `${m}:${String(sec).padStart(2,'0')}`;
 }
 
-// Change what the element plays, keeping position, play/pause, speed and volume.
-function vcLoad(q, t) {
-  const el = plState.el, p = plState.pending;
-  const play = p ? p.play : !el.paused || !plState.started;
-  t = t ?? vcTime();
-  const start = q !== 'native' && plState.canStart ? t : 0;
-  plState.playing = q;
-  plState.offset = start;
-  plState.pending = { t, play };
+// The original file and the converted stream are swapped in the same element: position, play/pause,
+// speed and volume stay.
+function vcSwap(mode) {
+  const st = plState, el = st.el, p = st.pending;
+  const play = p ? p.play : !el.paused || !st.started;
+  st.pending = { t: vcTime(), play };
+  st.playing = mode;
   el.autoplay = play;
-  el.src = q === 'native' ? rawUrl(plState.path)
-    : `/api/files/transcode?path=${encodeURIComponent(plState.path)}&q=${q}${start ? `&start=${start.toFixed(3)}` : ''}`;
+  clearTimeout(st.stall);
+}
+
+function vcNative() {
+  const st = plState;
+  if (st.playing === 'native') return;
+  vcSwap('native');
+  vcDetach(st);
+  st.el.src = rawUrl(st.path);
+}
+
+// The library that reads the converted stream, fetched the first time one is needed.
+let hlsLibrary;
+function vcHlsLib() {
+  return window.Hls ? Promise.resolve() : (hlsLibrary ||= new Promise(done => {
+    const script = document.createElement('script');
+    script.src = '/lib/hls.min.js';
+    script.onload = script.onerror = () => { if (!window.Hls) { hlsLibrary = null; script.remove(); } done(); };
+    document.head.append(script);
+  }));
+}
+
+async function vcPost(url, body) {
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+
+// Lets go of the converted stream: the server stops its encoder and removes the pieces.
+function vcDetach(st) {
+  if (!st?.el) return;
+  clearTimeout(st.stall);
+  st.hls?.destroy();
+  st.hls = null;
+  st.session?.then(s => fetch('/api/video/' + s.id, { method: 'DELETE', keepalive: true })).catch(() => {});
+  st.session = null;
+}
+
+// The height Auto may not go above.
+function vcCap(st) {
+  const max = Number(st.prefs.max) || Infinity;
+  return st.prefs.dataSaver ? Math.min(480, max) : max;
+}
+
+// Tell the stream which quality to use.
+function vcLevel() {
+  const st = plState, hls = st.hls;
+  if (!hls) { // the browser reads the stream itself (iPhone): ask for a list with only what is wanted
+    if (st.playing !== 'hls' || !st.url) return;
+    const url = st.url + (st.choice !== 'auto' ? `?only=${st.choice}` : vcCap(st) < Infinity ? `?max=${vcCap(st)}` : '');
+    if (st.el.getAttribute('src') !== url) { vcSwap('hls'); st.el.src = url; }
+    return;
+  }
+  const heights = hls.levels.map(l => Math.min(l.width, l.height)); // smallest first
+  if (!heights.length) return;
+  const upTo = max => Math.max(0, heights.findLastIndex(h => h <= max));
+  let i;
+  if (st.choice === 'auto') {
+    hls.autoLevelCapping = st.capped = upTo(vcCap(st));
+    hls.loadLevel = -1;
+  } else {
+    hls.autoLevelCapping = -1;
+    hls.startLevel = i = upTo(Number(st.choice));
+    // Playing: change at the next piece, without a stop. Paused: swap the picture on screen now.
+    if (!st.el.paused || st.pending) hls.nextLevel = i;
+    else {
+      hls.currentLevel = i;
+      // A paused picture is only drawn again after a seek, here to where it already is.
+      const redraw = (_, { frag }) => {
+        if (frag.type !== 'main') return;
+        hls.off(Hls.Events.FRAG_BUFFERED, redraw);
+        if (st.el.paused) st.el.currentTime = st.el.currentTime;
+      };
+      hls.on(Hls.Events.FRAG_BUFFERED, redraw);
+    }
+  }
+}
+
+async function vcStream() {
+  const st = plState;
+  try {
+    st.session ||= vcPost('/api/video/session', { path: st.path });
+    const [session] = await Promise.all([st.session, vcHlsLib()]);
+    if (plState !== st || st.playing === 'hls' || !st.wantStream) return;
+    const url = `/api/video/${session.id}/master.m3u8`;
+    if (window.Hls?.isSupported()) vcAttach(st, url);
+    else if (st.el.canPlayType('application/vnd.apple.mpegurl')) { vcSwap('hls'); st.url = url; vcLevel(); }
+    else throw new Error('This video can’t be played here.');
+  } catch (e) {
+    if (plState !== st) return;
+    if (!st.hls) st.session = null;
+    vcShowNote(`<span>${esc(e.message)}</span>`);
+  }
+}
+
+function vcAttach(st, url) {
+  vcSwap('hls');
+  const el = st.el, at = st.pending.t, saver = st.prefs.dataSaver;
+  // A piece is made when it is asked for, so the first answer may take a while.
+  const patient = { maxTimeToFirstByteMs: 50000, maxLoadTimeMs: 90000, timeoutRetry: { maxNumRetry: 2, retryDelayMs: 0, maxRetryDelayMs: 0 }, errorRetry: { maxNumRetry: 3, retryDelayMs: 1000, maxRetryDelayMs: 8000 } };
+  const hls = st.hls = new Hls({
+    autoStartLoad: false, testBandwidth: false, abrEwmaDefaultEstimate: (st.mbps || 5) * 1e6,
+    abrEwmaFastVoD: 2, abrEwmaSlowVoD: 5, // Shaka Player's half-lives, so Auto goes back up sooner
+    maxBufferLength: saver ? 12 : 30, maxMaxBufferLength: saver ? 12 : 60, backBufferLength: 30,
+    fragLoadPolicy: { default: patient },
+  });
+  let slow = 0, mediaErrors = 0, restore;
+  hls.on(Hls.Events.MANIFEST_PARSED, () => { vcLevel(); hls.startLoad(at); });
+  hls.on(Hls.Events.LEVEL_SWITCHED, () => { const i = qMenu.querySelector('[data-q="auto"] i'); if (i) i.textContent = vcNowPlaying(); });
+  // A computer that makes pieces slower than they play: Auto goes down a step, and tries again in a minute.
+  hls.on(Hls.Events.FRAG_LOADED, (_, { frag }) => {
+    if (frag.type !== 'main' || st.choice !== 'auto') return;
+    slow = frag.stats.loading.first - frag.stats.loading.start > frag.duration * 900 ? slow + 1 : 0;
+    if (slow < 2 || !frag.level) return;
+    slow = 0;
+    hls.autoLevelCapping = Math.min(frag.level - 1, st.capped);
+    clearTimeout(restore);
+    restore = setTimeout(() => { if (st.hls === hls && st.choice === 'auto') hls.autoLevelCapping = st.capped; }, 60000);
+  });
+  hls.on(Hls.Events.ERROR, (_, data) => {
+    if (!data.fatal || st.hls !== hls || plState !== st) return;
+    if (data.response?.code === 404 && !st.restarted) { // the server was restarted and forgot the session
+      st.restarted = true;
+      vcSwap('native');
+      vcDetach(st);
+      return vcStream();
+    }
+    if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaErrors++) return hls.recoverMediaError();
+    vcShowNote('<span>This video can’t be played here.</span>');
+  });
+  hls.loadSource(url);
+  hls.attachMedia(el);
+}
+
+// Make what plays match the choice. Auto measures the connection before it leaves the original file.
+async function vcApply() {
+  const st = plState, seq = st.seq = (st.seq || 0) + 1;
+  let stream = st.choice !== 'native' && st.helper.ready;
+  if (stream && st.choice !== 'auto') stream = st.noNative || Number(st.choice) < st.height;
+  else if (stream && !st.noNative && st.playing === 'native' && !st.prefs.dataSaver && !(Number(st.prefs.max) < st.height)) {
+    st.mbps = await measureBandwidth(st.path);
+    if (plState !== st || st.seq !== seq) return; // a newer choice won
+    stream = st.mbps !== null && st.mbps < (st.bitrate ? Math.max(2, st.bitrate * 1.5e-6) : 8);
+  }
+  st.wantStream = stream;
+  if (!stream) return vcNative();
+  if (st.playing === 'hls') return vcLevel();
+  await vcStream();
+}
+
+// Auto on the original file that keeps stopping to load: the connection got worse.
+function vcStalled() {
+  const st = plState;
+  clearTimeout(st.stall);
+  if (st.choice !== 'auto' || st.playing !== 'native' || !st.started || !st.helper?.ready) return;
+  st.stall = setTimeout(() => {
+    if (plState !== st || st.el.paused || st.choice !== 'auto' || st.playing !== 'native') return;
+    st.wantStream = true;
+    st.mbps = 2;
+    vcStream();
+  }, 1500);
 }
 
 function vcLoaded() {
-  const el = plState.el, p = plState.pending;
+  const st = plState, el = st.el, p = st.pending;
   // Some browsers play only the sound of a codec they cannot draw.
-  if (plState.playing === 'native' && plState.height && !el.videoWidth) return vcUnplayable();
+  if (st.playing === 'native' && !el.videoWidth && st.helper && (st.height || !st.helper.ready)) return vcUnplayable();
   if (p) {
-    plState.pending = null;
-    const at = p.t - plState.offset;
-    if (at > 0.05) { try { el.currentTime = at; } catch {} }
+    st.pending = null;
+    if (p.t > 0.05) { try { el.currentTime = p.t; } catch {} }
     if (p.play) el.play().catch(()=>{}); else el.pause();
   }
   vcUpdate();
 }
 
 function vcUnplayable() {
-  if (plState.playing !== 'native') return vcShowNote('<span>This video can’t be played here.</span>');
-  plState.noNative = true;
-  if (!plState.qs) return; // the probe is still on its way and calls this again
-  const q = String(plState.qs[0] || 480);
-  plState.choice = q;
+  const st = plState;
+  if (st.playing !== 'native') return vcShowNote('<span>This video can’t be played here.</span>');
+  st.noNative = true;
+  if (!st.helper) return; // the probe is still on its way and calls this again
+  if (!st.helper.ready) return vcShowNote('<span>Your browser can’t play this file. See the quality menu.</span>');
+  if (!st.height) return vcShowNote('<span>This video can’t be played here.</span>');
+  if (st.choice === 'native') st.choice = 'auto';
   vcRenderQuality();
-  vcLoad(q);
-  vcShowNote(`<span>Your browser can’t play the original file. Playing ${vcQualityLabel(q)} instead.</span>`);
+  vcApply();
+  const size = st.choice === 'auto' ? Math.min(st.height, vcCap(st), 1080) : st.choice;
+  vcShowNote(`<span>Your browser can’t play the original file. Playing ${size}p instead.</span>`);
 }
 
-async function switchQuality(q, knownMbps) {
+function switchQuality(q) {
   const st = plState;
   if (!st?.el || st.type !== 'video') return;
-  const seq = st.seq = (st.seq || 0) + 1;
-  let pick = q;
-  if (q === 'auto') {
-    const mbps = knownMbps !== undefined ? knownMbps : await measureBandwidth(st.path);
-    if (plState !== st || st.seq !== seq) return; // a newer choice won
-    pick = pickQuality(mbps, st.qs.map(String).map(Number));
-  }
-  if (pick === 'native' && st.noNative) {
-    if (q === 'auto') pick = String(st.qs[0] || 480);
-    else return vcShowNote(`<span>Your browser can’t play the original file. Playing ${vcQualityLabel(st.playing)} instead.</span>`);
-  }
+  if (q === 'native' && st.noNative) return vcShowNote(`<span>Your browser can’t play this file. See the quality menu.</span>`);
   st.choice = q;
   vcRenderQuality();
-  if (pick !== st.playing) vcLoad(pick);
+  vcApply();
+}
+
+// ── The helper program (owner only) ──
+async function vcInstall() {
+  const st = plState;
+  try { st.helper = await vcPost('/api/video/helper/install'); }
+  catch (e) { st.helper = { ...st.helper, message: e.message }; }
+  if (plState !== st) return;
+  vcRenderQuality();
+  vcWatchInstall(st);
+}
+async function vcWatchInstall(st) {
+  if (st.watching || !st.owner) return;
+  st.watching = true;
+  while (plState === st && st.helper.installing) {
+    await new Promise(done => setTimeout(done, 700));
+    try { st.helper = await (await fetch('/api/video/helper')).json(); } catch {}
+    if (plState === st) vcRenderQuality();
+  }
+  st.watching = false;
+  if (plState === st && st.helper.ready) await vcProbe(st);
 }
 
 function vcResetPlayerUi() {
@@ -4032,7 +4256,10 @@ function vcResetPlayerUi() {
 }
 
 function closePlayer() {
+  // A hidden player must not keep the keyboard focus. (Headless Chrome even crashes if it is reopened at once.)
+  if (playerOverlay.contains(document.activeElement)) document.activeElement.blur();
   if (plState) {
+    vcDetach(plState);
     if (plState._timeTick) { clearInterval(plState._timeTick); }
     if (plState.el && plState.el.pause) { try { plState.el.pause(); } catch {} plState.el.removeAttribute('src'); plState.el.load && plState.el.load(); }
   }
@@ -4127,6 +4354,7 @@ async function togglePip() {
   } catch {}
 }
 
+window.addEventListener('pagehide', () => vcDetach(plState)); // leaving the page: stop the server's work at once
 document.getElementById('player-close').onclick = closePlayer;
 document.getElementById('img-prev').onclick = (e) => { e.stopPropagation(); navImage(-1); };
 document.getElementById('img-next').onclick = (e) => { e.stopPropagation(); navImage(1); };

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <title>Startup Apps — Maximus Core</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="optimize.css" />
+  <link rel="stylesheet" href="startup.css" />
+  <link rel="stylesheet" href="transitions.css" />
+  <link rel="stylesheet" href="/icons/regular/style.css">
+  <link rel="stylesheet" href="/shared-nav.css">
+  <link rel="stylesheet" href="/bottom-bar.css" />
+  <script src="/bottom-bar.js"></script>
+  <link rel="stylesheet" href="/shared-sidebar.css"><link rel="stylesheet" href="/people.css">
+</head>
+<body>
+  <div id="settings-app">
+    <header>
+      <h1>Startup Apps</h1>
+      <button type="button" id="add" class="op-small" data-needs="owner" hidden><i class="ph ph-plus" aria-hidden="true"></i>Add app</button>
+      <button type="button" id="again" class="op-small" aria-label="Check again" title="Check again" disabled><i class="ph ph-arrows-clockwise" aria-hidden="true"></i></button>
+    </header>
+
+    <main class="op">
+      <div class="op-col">
+      <section id="apps">
+        <h2><i class="ph ph-power" aria-hidden="true"></i>Apps</h2>
+        <p class="op-verdict" role="status">Checking…</p>
+        <p class="op-say" id="how"></p>
+        <div id="pause" hidden>
+          <h3>Pause between apps</h3>
+          <div class="op-seg st-seg" role="group" aria-label="Pause between apps"></div>
+        </div>
+        <p class="op-say" id="say" role="status"></p>
+        <ol class="op-list st-apps" id="on"></ol>
+        <div id="off-box" hidden><h3>Switched off</h3><ul class="op-list st-apps" id="off"></ul></div>
+      </section>
+      <section id="removed" hidden>
+        <h2><i class="ph ph-trash" aria-hidden="true"></i>Removed</h2>
+        <ul class="op-list"></ul>
+      </section>
+      </div>
+      <div class="op-col">
+      <section id="services" hidden>
+        <h2><i class="ph ph-gear-six" aria-hidden="true"></i>In the background</h2>
+        <p class="op-say">These run without a window. The one that started first is on top. A switch counts from the next start: what runs now keeps running.</p>
+        <div class="op-seg st-seg" role="group" aria-label="In the background"></div>
+        <ul class="op-list st-long" tabindex="0" aria-label="In the background"></ul>
+      </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="adder" class="st-dialog" aria-labelledby="add-title">
+    <header><h2 id="add-title">Add an app</h2><button type="button" class="st-icon" data-close aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button></header>
+    <input type="search" id="find" placeholder="Search apps" aria-label="Search apps" autocomplete="off" spellcheck="false">
+    <ul class="op-list st-pick"></ul>
+    <form id="own">
+      <h3>Or a command of your own</h3>
+      <input name="name" maxlength="60" placeholder="Name" aria-label="Name" autocomplete="off" required>
+      <input name="command" maxlength="1000" placeholder="Command" aria-label="Command" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <button class="op-small">Add</button>
+      <p class="op-say" role="status"></p>
+    </form>
+  </dialog>
+  <script src="startup.js"></script>
+  <script src="transitions.js"></script>
+  <script defer src="/people.js"></script><script defer src="/shared-sidebar.js"></script>
+</body>
+</html>

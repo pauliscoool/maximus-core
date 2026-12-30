@@ -1,0 +1,54 @@
+/* The Startup Apps page (startup.js), on top of optimize.css. */
+[hidden] { display: none !important; }
+#again { padding: 0; width: 40px; font-size: 16px; }
+#how:empty, #say:empty { display: none; }
+#say { color: var(--text); }
+#pause h3 { margin-top: 14px; }
+.st-seg { grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; margin-top: 10px; }
+.st-seg small { margin-left: 5px; opacity: .7; font-variant-numeric: tabular-nums; }
+#apps .st-apps { padding-top: 10px; }
+#on { counter-reset: turn; }
+#off-box h3 { margin-top: 4px; }
+
+.st-apps li { position: relative; background: var(--surface); }
+.st-logo { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); color: var(--text-muted); font-size: 19px; }
+.st-logo img { width: 26px; height: 26px; object-fit: contain; }
+#off .st-logo img, #off .op-text { opacity: .6; }
+.st-turn { flex: none; width: 20px; color: var(--text-muted); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.st-turn::before { counter-increment: turn; content: counter(turn); }
+.st-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border: 1px solid transparent; border-radius: 9px; background: none; color: var(--text-muted); font-size: 17px; cursor: pointer; transition: color .2s, border-color .2s; }
+.st-icon:hover { border-color: var(--border); color: var(--text); }
+.st-icon:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.st-grip { margin: 0 -8px 0 -10px; cursor: grab; touch-action: none; }
+.st-text-time { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+li.st-moving { z-index: 2; border-radius: 12px; outline: 1px solid var(--text-subtle); background: var(--surface3); }
+li.st-moving .st-grip { cursor: grabbing; }
+body.st-drag { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+
+.st-long { max-height: min(70vh, 760px); overflow-y: auto; overscroll-behavior: contain; margin-top: 8px !important; }
+.st-long:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.st-stopped .op-text small:last-child { color: #f59e0b; }
+
+.st-dialog { width: min(520px, calc(100vw - 24px)); max-height: min(720px, calc(100dvh - 32px)); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); color: var(--text); opacity: 0; transform: translateY(10px); transition: opacity .2s, transform .2s, display .2s allow-discrete, overlay .2s allow-discrete; }
+.st-dialog[open] { display: flex; flex-direction: column; opacity: 1; transform: none; }
+@starting-style { .st-dialog[open] { opacity: 0; transform: translateY(10px); } }
+.st-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+.st-dialog header { position: static; height: auto; padding: 14px 14px 10px 20px; border: 0; background: none; }
+.st-dialog header h2 { flex: 1; margin: 0; padding: 0; border: 0; color: var(--text); font-size: 16px; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.st-dialog input { min-height: 42px; padding: 0 14px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface2); color: var(--text); font: inherit; font-size: 16px; }
+.st-dialog input:focus-visible, .st-dialog button:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+#find { flex: none; margin: 0 20px 6px; }
+.st-pick { flex: 1; min-height: 120px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.st-pick button { display: flex; align-items: center; gap: 13px; width: 100%; padding: 8px 20px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.st-pick button:hover, .st-pick button:focus-visible { background: var(--surface2); }
+.op-list.st-pick li { min-height: 0; padding: 0; }
+#own { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 8px; padding: 14px 20px 18px; border-top: 1px solid var(--border); }
+#own h3, #own p { grid-column: 1 / -1; margin: 0; padding: 0; font-size: 13px; color: var(--text-muted); }
+#own input { min-width: 0; }
+@media (max-width: 480px) {
+  #services .st-seg { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); } #pause .st-seg { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
+  #own { grid-template-columns: 1fr; }
+  .st-apps li, #services li { gap: 10px; padding-left: 14px; padding-right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .st-dialog, .st-icon { transition: none; } }
+.op-text small[data-own] { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }

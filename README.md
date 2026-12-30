@@ -77,7 +77,8 @@ You pick your look, then a one-minute tour points at the important buttons. See 
 Favorites at the top of the menu, and menus you can move, pin and reorder with a right-click.
 
 **Optimize**, for computers with little memory: see what slows this one down, clean up safely (also on a schedule), see what came back,
-choose which programs start with the computer, and run a speed test.
+choose which programs start with the computer, and run a speed test. **Startup Apps** shows everything that starts by itself, with logos:
+drag the apps into order, leave a pause between them, switch them off, take them out or add your own.
 
 **Server Desktop**: see and use the screen of your server from your phone or another computer, with mouse, keyboard, copy and
 paste, and sound on Linux. A short guide checks the computer and sets up what it needs. Only you, the owner, can open it.

@@ -96,10 +96,12 @@ body.shared-sorting,body.shared-sorting *{cursor:grabbing!important;user-select:
 .shared-navigation .nav-item[hidden]{display:none!important}
 /* Favorites and pinned categories */
 .fav-row{position:relative;overflow:hidden}
-.fav-row>.nav-item{padding-right:38px}
-.fav-minus{position:absolute;right:12px;top:50%;width:24px;height:24px;margin-top:-12px;padding:0;border:1px solid transparent;border-radius:7px;background:none;color:#999;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .15s,color .15s,border-color .15s}
-.fav-row:hover>.fav-minus,.fav-minus:focus-visible{opacity:1}.fav-minus:hover,.fav-minus:focus-visible{color:#fff;border-color:#ffffff33;outline:none}
-@media(hover:none){.fav-minus{opacity:1}}
+.shared-navigation .nav-item:has(>.nav-more){position:relative;padding-right:38px}
+.shared-nav-category[hidden],.shared-drag-ghost .nav-more{display:none!important}
+.nav-more{position:absolute;right:8px;top:50%;width:24px;height:24px;margin-top:-12px;padding:0;border:1px solid transparent;border-radius:7px;background:none;color:#999;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .15s,color .15s,border-color .15s}
+.nav-more i{font-size:16px!important;width:auto!important;margin:0!important;color:inherit!important}
+.nav-item:hover>.nav-more,.nav-more:focus-visible,.nav-more[aria-expanded=true]{opacity:1}.nav-more:is(:hover,:focus-visible,[aria-expanded=true]){color:#fff;border-color:#ffffff33;outline:none}
+@media(hover:none){.nav-more{opacity:1;width:36px;height:36px;margin-top:-18px;right:2px}}
 .shared-category-toggle::after{content:none}
 .cat-top>.shared-category-toggle::after{content:'';order:1;width:5px;height:5px;border-radius:50%;background:#888;flex-shrink:0}.cat-top>.shared-category-toggle>.shared-category-caret{order:2}
 .row-drag{position:relative;z-index:5;background:#1b1b1b;border-radius:8px;outline:1px solid #ffffff33}
@@ -164,7 +166,7 @@ html[data-lacks~=files] a[href^="/files"],
 html[data-lacks~=terminal] :is(#terminals-section,#cmd-bar-btn,a[href^="/terminal"],a[href^="/cursor-agents"]),
 html[data-lacks~=server] :is(#log-preview,a[href^="/logs"],a[href^="/network"]),
 html[data-lacks~=server][data-lacks~=manage] #docker-box,
-html[data-lacks~=manage] :is(a[href^="/optimize"],#docker-list [onclick*="dockerAction"]),
+html[data-lacks~=manage] :is(a[href^="/optimize"],a[href^="/startup"],#docker-list [onclick*="dockerAction"]),
 html[data-lacks~=change] :is(#upload-btn,#new-folder-btn,#btn-cut,#btn-copy,#btn-paste,#btn-rename,#btn-delete,#ctx-cut,#ctx-copy-item,#ctx-paste-item,#ctx-rename,#ctx-delete,#editor-save-btn){display:none!important}
 
 /* While a page loads (bottom-bar.js sets data-nav): the panel is in its final place from the first paint, and nothing glides there. */

@@ -25,7 +25,7 @@ const get = async (url) => {
   return res;
 };
 
-for (const page of ['/dashboard', '/terminal', '/files', '/settings', '/updates', '/optimize', '/tailscale', '/server-desktop']) await get(page);
+for (const page of ['/dashboard', '/terminal', '/files', '/settings', '/updates', '/optimize', '/startup', '/tailscale', '/server-desktop']) await get(page);
 const metrics = await (await get('/api/metrics')).json();
 assert.ok(metrics && !metrics.error, 'dashboard numbers');
 const { drives } = await (await get('/api/drives')).json();

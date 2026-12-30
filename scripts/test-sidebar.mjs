@@ -40,11 +40,61 @@ try {
   await page.waitForTimeout(500);
   assert.deepEqual(await seen(), [false, 0]);
 
-  // Minus: it leaves with an animation and is back in its own menu.
-  await page.hover('.fav-row[data-fav=terminal]');
-  await page.click('.fav-row[data-fav=terminal] .fav-minus');
+  // The three dots: they show on hover, open a menu instead of the page, and say the opposite once it is a favorite.
+  const dots = (sel) => `${sel} .nav-more`, fav = '.fav-row[data-fav=terminal]', words = () => page.$$eval('.shared-ctx button', (els) => els.map((e) => (e.disabled ? '-' : '') + e.textContent));
+  const seenDots = (sel) => page.$eval(dots(sel), (b) => Number(getComputedStyle(b).opacity));
+  const choose = async (sel, ...texts) => { await page.hover(sel); await page.click(dots(sel)); for (const t of texts) await page.click(`.shared-ctx >> text="${t}"`); await page.waitForTimeout(550); };
+  assert.equal(await seenDots(fav), 0);
+  await page.hover(fav);
+  await page.waitForTimeout(250);
+  assert.equal(await seenDots(fav), 1);
+  await page.click(dots(fav));
+  assert.equal(new URL(page.url()).pathname, '/logs', 'the dots do not open the page');
+  assert.deepEqual(await words(), ['Remove from Favorites', 'Move to category', '-Always in the left panel']);
+  await page.click(dots(fav));
+  assert.equal(await page.locator('.shared-ctx').count(), 0, 'pressed again they close it');
+  await choose(fav, 'Remove from Favorites');
   await page.waitForFunction(() => document.querySelectorAll('.fav-row').length === 2 && !document.querySelector('.shared-drag-ghost'));
   assert.ok((await inCat('workspace')).includes('terminal'));
+
+  // Taken out of the panel, still found by search, and back again. The basic pages stay.
+  const open = async (c) => { if (!(await page.locator(`[data-category=${c}].expanded`).count())) await page.click(`[data-category=${c}] > .shared-category-toggle`); await page.waitForTimeout(400); };
+  await open('system');
+  const logs = '[data-shared-app=logs]';
+  await choose(logs, 'Remove from the left panel');
+  await page.reload();
+  assert.ok(!(await inCat('system')).includes('logs'));
+  await page.fill('.shared-search input', 'logs');
+  await page.waitForSelector('.shared-search-results a');
+  await page.hover('.shared-search-results a');
+  await page.click(dots('.shared-search-results a'));
+  assert.deepEqual(await words(), ['Put back in the left panel']);
+  await page.keyboard.press('Escape');
+  await page.fill('.shared-search input', '');
+  await page.click('[data-category=favorites] .shared-cat-add');
+  await page.click('.fp-list .fp-item[data-id=logs]');
+  assert.ok((await inCat('system')).includes('logs'));
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.sc-modal', { state: 'detached' });
+  await page.evaluate(() => { localStorage.maximus_nav_removed_v1 = JSON.stringify(['files', 'dashboard', 'server-desktop', 'zzz']); });
+  await page.reload();
+  assert.ok((await favs()).includes('files') && (await inCat('system')).includes('server-desktop'), 'nothing takes the basic pages out');
+
+  // To another category, also from Favorites. A category with everything taken out goes away.
+  await open('system');
+  await choose(logs, 'Move to category', 'Files');
+  assert.ok((await inCat('files')).includes('logs') && !(await inCat('system')).includes('logs'));
+  await choose('.fav-row[data-fav=files]', 'Move to category', 'Server');
+  assert.ok((await inCat('system')).includes('files') && !(await favs()).includes('files'));
+  const agents = await inCat('agents');
+  await open('agents');
+  for (const id of agents) await choose(`[data-shared-app="${id}"]`, 'Remove from the left panel');
+  assert.equal(await page.locator('[data-category=agents]').isVisible(), false);
+  await page.click('.shared-reset');
+  await page.waitForLoadState();
+  assert.deepEqual(await inCat('agents'), agents);
+  await page.evaluate(() => { localStorage.clear(); });
+  await page.reload();
 
   // The last page of a category can't be pinned, not from the menu and not by editing the saved list.
   await page.evaluate(() => { localStorage.maximus_nav_pins_v1 = JSON.stringify([...document.querySelectorAll('[data-category=system] a[data-shared-app]')].map((a) => a.dataset.sharedApp)); });

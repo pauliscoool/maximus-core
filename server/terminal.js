@@ -866,33 +866,37 @@ async function buildChildMap() {
   return childMap;
 }
 
+const AI_COMMS = new Set(['claude', 'antigravity', 'antigravity-cli', 'antigravity-cl', 'agy', 'codex', 'opencode', 'hermes']);
+
 function inspectTree(rootPid, childMap) {
   let claude = false, antigravity = false, codex = false, opencode = false, hermes = false, busy = false, claudePid = 0;
-  const stack = [rootPid];
+  const stack = [[rootPid, false]];
   const seen = new Set();
   while (stack.length) {
-    const pid = stack.pop();
+    const [pid, inAi] = stack.pop();
     if (seen.has(pid)) continue;
     seen.add(pid);
     for (const k of (childMap.get(pid) || [])) {
-      if (k.comm === 'claude') {
+      // an AI started by another AI (a test, a helper) is not the one you are talking to
+      const ai = !inAi && AI_COMMS.has(k.comm);
+      if (ai && k.comm === 'claude') {
         claude = true;
         claudePid ||= k.pid; // parents come first, so this is the Claude in the terminal, not one it started
         if (k.state === 'R' || k.state === 'D') busy = true;
-      } else if (k.comm === 'antigravity' || k.comm === 'antigravity-cli' || k.comm === 'antigravity-cl' || k.comm === 'agy') {
+      } else if (ai && (k.comm === 'antigravity' || k.comm === 'antigravity-cli' || k.comm === 'antigravity-cl' || k.comm === 'agy')) {
         antigravity = true;
         if (k.state === 'R' || k.state === 'D') busy = true;
-      } else if (k.comm === 'codex') {
+      } else if (ai && k.comm === 'codex') {
         codex = true;
         if (k.state === 'R' || k.state === 'D') busy = true;
-      } else if (k.comm === 'opencode' || k.comm === 'hermes') {
+      } else if (ai && (k.comm === 'opencode' || k.comm === 'hermes')) {
         if (k.comm === 'opencode') opencode = true;
         else hermes = true;
         if (k.state === 'R' || k.state === 'D') busy = true;
       } else if ((claude || antigravity || codex || opencode || hermes) && (k.state === 'R' || k.state === 'D')) {
         busy = true;
       }
-      stack.push(k.pid);
+      stack.push([k.pid, inAi || ai]);
     }
   }
   return { claude, antigravity, codex, opencode, hermes, busy, claudePid };

@@ -70,6 +70,18 @@ section h2 .ph { font-size: 17px; opacity: .8; }
 .ds-term b { display: inline-block; width: .6em; height: 1.1em; background: #e6e6e6; vertical-align: text-bottom; }
 #terminal .slider-row { padding: 16px 20px 0; }
 #terminal .ds-say:last-child { padding: 8px 20px 20px; }
+
+.ds-thicks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px 20px 0; }
+.ds-thick { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 13px; background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; transition: border-color .25s, transform .15s; }
+.ds-thick[aria-pressed=true] { border-color: var(--text); }
+.ds-thick:active { transform: scale(.97); }
+.ds-thick-demo { position: relative; display: block; height: 86px; overflow: hidden; border-radius: 8px; background: var(--surface2); }
+.ds-thick-demo u { display: block; height: 6px; margin: 13px 30px 0 12px; border-radius: 3px; background: var(--surface3); }
+.ds-thick-demo i { position: absolute; top: 8px; right: calc((var(--strip) - var(--thumb)) / 2); width: var(--thumb); height: 46px; border-radius: 99px; background: var(--bar); transition: width var(--bar-move), right var(--bar-move), background-color .2s; }
+.ds-thick:hover .ds-thick-demo i, .ds-thick:focus-visible .ds-thick-demo i { right: calc((var(--strip) - var(--lit)) / 2); width: var(--lit); background: var(--bar-lit); }
+#ds-color button::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--dot); }
+.ds-try { height: 150px; margin: 14px 20px 20px; padding: 0 14px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: 12px; }
+.ds-try p { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: 13px; }
 .ds-mini { display: flex; flex: 1; min-height: 170px; margin: 14px 20px 20px; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
 .ds-mini u { display: block; height: 7px; border-radius: 4px; background: var(--surface3); text-decoration: none; }
 .ds-mini button { display: flex; align-items: center; gap: 7px; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }

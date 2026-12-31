@@ -845,3 +845,4 @@ function mayOpen(me, url) {
 
 // Every signed-in page has the sidebar, so the "update available" banner comes with it.
 document.head.appendChild(Object.assign(document.createElement('script'), { src: '/update-banner.js' }));
+document.head.appendChild(Object.assign(document.createElement('script'), { src: '/scrollbar.js' }));

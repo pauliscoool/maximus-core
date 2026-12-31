@@ -33,6 +33,11 @@
       <pre class="ds-term" aria-hidden="true"><i>$</i> uptime\n up 12 days, 3 users\n<i>$</i> ls\n Documents  Music  Videos\n<i>$</i> <b></b></pre>
       <div class="slider-row"><input type="range" id="ds-term" min="8" max="32" step="1" aria-label="Text size" /><span id="ds-term-val" class="slider-val"></span></div>
       <p class="ds-say">Open terminals change after a reload.</p></section>
+    <section data-tab="dashboard" id="scroll"><h2><i class="ph ph-arrows-down-up" aria-hidden="true"></i>Scrollbar</h2>
+      <p class="ds-say">For pages, terminals and long lists, on this computer. Point at a bar to see it move. Phones keep their own.</p>
+      <div class="ds-thicks" role="group" aria-label="Thickness"></div>
+      <div class="ds-row"><div class="ds-seg" id="ds-color" role="group" aria-label="Colour"></div><div class="ds-seg" id="ds-motion" role="group" aria-label="When you point at it"></div></div>
+      <div class="sb ds-try" tabindex="0" aria-label="Try it"><p>Point at the bar on the right, then drag it.</p><p>Line 2</p><p>Line 3</p><p>Line 4</p><p>Line 5</p><p>Line 6</p><p>Line 7</p><p>Line 8</p><p>Line 9</p><p>Line 10</p><p>Line 11</p><p>Line 12</p></div></section>
     <section data-tab="dashboard" id="panel"><h2><i class="ph ph-sidebar-simple" aria-hidden="true"></i>Left side panel</h2>
       <p class="ds-say">Try it: press the logo to close the panel. The three lines open it again.</p>
       <div class="ds-mini"><div class="ds-mini-side"><button type="button" title="Close left side panel" aria-label="Close left side panel"><i class="ph ph-app-window" aria-hidden="true"></i><u></u></button><u></u><u></u><u></u></div>
@@ -82,10 +87,12 @@
     const id = location.hash.slice(1), at = id && main.querySelector(`.ds-tab > section [id="${CSS.escape(id)}"], .ds-tab > section[id="${CSS.escape(id)}"]`), section = at && at.closest('.ds-tab > section');
     show(section ? section.dataset.tab || 'chat' : boxes[id] ? id : 'dashboard', animate);
     if (!at) return;
-    if (section === at) section.scrollIntoView();
-    else {
-      const field = at.closest('.field') || at;
-      field.scrollIntoView({ block: 'center' });
+    const field = section === at ? null : at.closest('.field') || at;
+    const go = () => (field ? field.scrollIntoView({ block: 'center' }) : section.scrollIntoView());
+    go();
+    // the browser's own jump to #… can come later and leave a field above the screen, so go there once more
+    if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(go), { once: true });
+    if (field) {
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) field.animate([{ backgroundColor: 'rgba(128,128,128,.3)' }, { backgroundColor: 'transparent' }], { duration: 1400 });
     }
   }
@@ -295,6 +302,34 @@
     watch();
   }
   video();
+
+  // ── Scrollbar: each card shows one thickness the way it will look (scrollbar.js keeps the choice) ──
+  function scrollbar() {
+    const bars = window.MaximusScrollbar, box = $('.ds-thicks');
+    if (!bars) return void ($('#scroll').hidden = true);
+    function draw() {
+      const { size, color, motion } = bars.get();
+      for (const b of box.children) b.setAttribute('aria-pressed', String(b.value === size));
+      box.style.setProperty('--bar', bars.COLORS[color][0]);
+      box.style.setProperty('--bar-lit', bars.COLORS[color][1]);
+      box.style.setProperty('--bar-move', bars.MOTION[motion]);
+    }
+    const choose = (change) => { bars.set(change); draw(); showToast('Saved'); };
+    for (const [key, name] of [['thin', 'Thin'], ['normal', 'Normal'], ['wide', 'Wide']]) {
+      const [strip, thumb, lit] = bars.SIZES[key];
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'ds-thick', value: key });
+      b.style.cssText = `--strip:${strip}px;--thumb:${thumb}px;--lit:${lit}px`;
+      b.innerHTML = `<span class="ds-thick-demo" aria-hidden="true"><u></u><u></u><u></u><u></u><i></i></span><b>${name}</b>`;
+      b.addEventListener('click', () => choose({ size: key }));
+      box.append(b);
+    }
+    const now = bars.get(), nothing = () => {};
+    segments($('#ds-color'), [['gray', 'Gray'], ['white', 'White'], ['blue', 'Blue'], ['green', 'Green']], now.color, (color) => choose({ color }), nothing);
+    segments($('#ds-motion'), [['bounce', 'Bouncy'], ['smooth', 'Smooth'], ['off', 'No motion']], now.motion, (motion) => choose({ motion }), nothing);
+    for (const b of $('#ds-color').querySelectorAll('button')) b.style.setProperty('--dot', bars.COLORS[b.value][1]);
+    draw();
+  }
+  scrollbar();
 
   // ── Only on this device ──
   const term = $('#ds-term'), showTerm = () => { $('#ds-term-val').textContent = `${term.value}px`; $('.ds-term').style.fontSize = `${term.value}px`; };

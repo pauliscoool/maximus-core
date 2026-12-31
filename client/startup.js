@@ -17,6 +17,7 @@
     if (!res.ok) throw new Error(answer.error || 'The server did not answer. Try again.');
     return answer;
   }
+  const SLIDE = 'cubic-bezier(.22,1,.36,1)';
   let now = null, tab = 'mine';
   const say = (text) => { $('#say').textContent = text; };
 
@@ -111,12 +112,29 @@
     addEventListener('pointermove', move); addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
     raf = requestAnimationFrame(edge);
   }
-  const choices = (box, list, chosen, pick) => box.replaceChildren(...list.map(([value, name, count]) => {
-    const b = make('button', { type: 'button', textContent: name }, count == null ? null : make('small', { textContent: count, own: true }));
-    b.setAttribute('aria-pressed', String(value === chosen));
-    b.onclick = () => pick(value);
-    return b;
-  }));
+  /** Puts the highlight under the pressed choice. CSS slides it from where it was, except the first time. */
+  function mark(box) {
+    const b = box.querySelector('[aria-pressed=true]');
+    if (!b?.offsetWidth) return;
+    for (const [k, v] of [['x', b.offsetLeft], ['y', b.offsetTop], ['w', b.offsetWidth], ['h', b.offsetHeight]]) box.style.setProperty(`--${k}`, `${v}px`);
+    box.offsetWidth; // the first place is set before sliding is switched on
+    box.classList.add('st-ready');
+  }
+  const sized = new ResizeObserver((all) => all.forEach((e) => mark(e.target)));
+  document.querySelectorAll('.st-seg').forEach((box) => sized.observe(box));
+  function choices(box, list, chosen, pick) {
+    box.replaceChildren(...list.map(([value, name, count]) => {
+      const b = make('button', { type: 'button', textContent: name }, count == null ? null : make('small', { textContent: count, own: true }));
+      b.setAttribute('aria-pressed', String(value === chosen));
+      b.onclick = () => {
+        for (const other of box.children) other.setAttribute('aria-pressed', String(other === b));
+        mark(box);
+        pick(value);
+      };
+      return b;
+    }));
+    mark(box);
+  }
   function showApps() {
     const mine = now.apps.filter((a) => !a.part), on = mine.filter((a) => a.on), off = mine.filter((a) => !a.on), linux = now.system === 'linux';
     $('.op-verdict').textContent = now.system === 'mac' ? 'macOS keeps this list itself' : on.length === 1 ? '1 app starts when you sign in' : `${on.length} apps start when you sign in`;
@@ -162,7 +180,13 @@
     };
     if (!sets[tab].length) tab = Object.keys(sets).find((k) => sets[k].length) || 'mine';
     $('#services').hidden = !sets[tab].length;
-    choices($('#services .op-seg'), [['mine', 'Services'], ['docker', 'Containers'], ['system', 'System']].filter(([k]) => sets[k].length).map(([k, n]) => [k, n, sets[k].length]), tab, (to) => { tab = to; showServices(); $('.st-long').scrollTop = 0; });
+    choices($('#services .op-seg'), [['mine', 'Services'], ['docker', 'Containers'], ['system', 'System']].filter(([k]) => sets[k].length).map(([k, n]) => [k, n, sets[k].length]), tab, (to) => {
+      const order = Object.keys(sets), way = Math.sign(order.indexOf(to) - order.indexOf(tab)), list = $('.st-long');
+      tab = to;
+      showServices();
+      list.scrollTop = 0;
+      if (way && !calm) list.animate([{ opacity: 0, transform: `translateX(${way * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: SLIDE });
+    });
     $('.st-long').replaceChildren(...sets[tab].map((s) => (s.atSignIn ? make('li', {}, logo(s.id), text(s.name, make('small', { textContent: s.note, own: true }), make('small', { textContent: 'Part of the desktop, starts when you sign in' }))) : service(s))));
   }
   function show() {
@@ -192,6 +216,7 @@
     box.showModal();
     try { programs = (await ask('/installed')).apps; } catch (err) { $('#own p').textContent = err.message; }
     pickList();
+    if (!calm) [...$('.st-pick').children].slice(0, 12).forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 28, easing: SLIDE, fill: 'backwards' }));
   };
   $('#find').oninput = pickList;
   box.onclick = (e) => { if (e.target === box || e.target.closest('[data-close]')) box.close(); };
@@ -206,6 +231,12 @@
     try { now = await ask(''); say(''); show(); } catch (err) { $('.op-verdict').textContent = err.message; }
     $('#again').disabled = false;
   }
-  $('#again').onclick = load;
+  $('#again').onclick = () => {
+    if (!calm) {
+      $('#again i').animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 700, easing: SLIDE });
+      document.querySelectorAll('main .op-list').forEach((list) => list.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' }));
+    }
+    load();
+  };
   load();
 })();

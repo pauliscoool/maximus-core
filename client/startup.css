@@ -5,6 +5,11 @@
 #say { color: var(--text); }
 #pause h3 { margin-top: 14px; }
 .st-seg { grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; margin-top: 10px; }
+.st-seg { position: relative; }
+.st-seg::before { content: ""; position: absolute; left: 0; top: 0; width: var(--w, 0); height: var(--h, 0); border-radius: 9px; background: var(--surface3); transform: translate(var(--x, 0), var(--y, 0)); pointer-events: none; }
+.st-seg.st-ready::before { transition: transform .32s cubic-bezier(.22,1,.36,1), width .32s cubic-bezier(.22,1,.36,1), height .32s cubic-bezier(.22,1,.36,1); }
+.st-seg button { position: relative; }
+.st-seg button[aria-pressed=true] { background: none; }
 .st-seg small { margin-left: 5px; opacity: .7; font-variant-numeric: tabular-nums; }
 #apps .st-apps { padding-top: 10px; }
 #on { counter-reset: turn; }
@@ -29,10 +34,12 @@ body.st-drag { user-select: none; -webkit-user-select: none; cursor: grabbing; }
 .st-long:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
 .st-stopped .op-text small:last-child { color: #f59e0b; }
 
-.st-dialog { width: min(520px, calc(100vw - 24px)); max-height: min(720px, calc(100dvh - 32px)); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); color: var(--text); opacity: 0; transform: translateY(10px); transition: opacity .2s, transform .2s, display .2s allow-discrete, overlay .2s allow-discrete; }
+.st-dialog { width: min(520px, calc(100vw - 24px)); max-height: min(720px, calc(100dvh - 32px)); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); color: var(--text); opacity: 0; transform: translateY(18px) scale(.95); transition: opacity .28s, transform .28s cubic-bezier(.22,1,.36,1), display .2s allow-discrete, overlay .2s allow-discrete; }
 .st-dialog[open] { display: flex; flex-direction: column; opacity: 1; transform: none; }
-@starting-style { .st-dialog[open] { opacity: 0; transform: translateY(10px); } }
-.st-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+@starting-style { .st-dialog[open] { opacity: 0; transform: translateY(18px) scale(.95); } }
+.st-dialog::backdrop { background: rgba(0, 0, 0, .6); opacity: 0; transition: opacity .28s, display .28s allow-discrete, overlay .28s allow-discrete; }
+.st-dialog[open]::backdrop { opacity: 1; }
+@starting-style { .st-dialog[open]::backdrop { opacity: 0; } }
 .st-dialog header { position: static; height: auto; padding: 14px 14px 10px 20px; border: 0; background: none; }
 .st-dialog header h2 { flex: 1; margin: 0; padding: 0; border: 0; color: var(--text); font-size: 16px; font-weight: 650; letter-spacing: 0; text-transform: none; }
 .st-dialog input { min-height: 42px; padding: 0 14px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface2); color: var(--text); font: inherit; font-size: 16px; }
@@ -50,5 +57,12 @@ body.st-drag { user-select: none; -webkit-user-select: none; cursor: grabbing; }
   #own { grid-template-columns: 1fr; }
   .st-apps li, #services li { gap: 10px; padding-left: 14px; padding-right: 14px; }
 }
-@media (prefers-reduced-motion: reduce) { .st-dialog, .st-icon { transition: none; } }
-.op-text small[data-own] { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .st-dialog, .st-dialog::backdrop, .st-icon, .st-seg.st-ready::before, header .op-small, header .op-small i { transition: none; } }
+
+/* Add app and Check again answer the cursor */
+header .op-small { transition: opacity .25s, border-color .25s, background-color .25s, transform .15s; }
+header .op-small i { transition: transform .35s cubic-bezier(.22,1,.36,1); }
+header .op-small:not(:disabled):hover { background: var(--surface3); }
+header .op-small:not(:disabled):active { transform: scale(.93); }
+#add:hover i { transform: rotate(90deg); }
+#again:not(:disabled):hover i { transform: rotate(60deg); }

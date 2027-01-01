@@ -1,0 +1,13 @@
+{
+  "name": "Rust command-line tool",
+  "category": "script",
+  "lang": "rust",
+  "icon": "rust",
+  "about": "A word counter that reads the words you pass to it.",
+  "tools": [
+    "rust"
+  ],
+  "open": "src/main.rs",
+  "web": false,
+  "order": 65
+}

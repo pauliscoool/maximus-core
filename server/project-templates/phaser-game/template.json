@@ -1,0 +1,13 @@
+{
+  "name": "Phaser game",
+  "category": "game",
+  "lang": "javascript",
+  "icon": "gamemaker",
+  "about": "A catch-the-fruit arcade game built with Phaser and Vite.",
+  "tools": [
+    "node"
+  ],
+  "open": "src/GameScene.js",
+  "web": true,
+  "order": 21
+}

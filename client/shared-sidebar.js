@@ -29,7 +29,7 @@ function whoIsHere() {
 /** The page of a menu entry, for this person. Pages of other sites are theirs to open. */
 function mayOpen(me, url) {
   if (me.owner) return true;
-  const need = { '/chat': 'chat', '/files': 'files', '/files-dashboard': 'files', '/terminal': 'terminal', '/cursor-agents': 'terminal', '/logs': 'server', '/network': 'server', '/optimize': 'manage', '/startup': 'manage', '/settings': 'owner', '/updates': 'owner', '/tailscale': 'owner', '/server-desktop': 'owner' }[new URL(url, location.href).pathname];
+  const need = { '/chat': 'chat', '/files': 'files', '/files-dashboard': 'files', '/terminal': 'terminal', '/cursor-agents': 'terminal', '/logs': 'server', '/network': 'server', '/optimize': 'manage', '/startup': 'manage', '/projects': 'owner', '/settings': 'owner', '/updates': 'owner', '/tailscale': 'owner', '/server-desktop': 'owner' }[new URL(url, location.href).pathname];
   return !need || Boolean(me.access?.[need]);
 }
 (() => {
@@ -45,7 +45,7 @@ function mayOpen(me, url) {
     if (p === '/cursor-agents' || p === '/opencode' || p === '/opencode-chats') return;
   } catch {}
   let sidebar = document.getElementById('nav-sidebar') || document.getElementById('sidebar') ;
-  if (!sidebar && ['/optimize','/startup','/tailscale','/server-desktop','/settings','/updates','/terminal','/users'].includes(location.pathname)) {
+  if (!sidebar && ['/optimize','/startup','/projects','/tailscale','/server-desktop','/settings','/updates','/terminal','/users'].includes(location.pathname)) {
     sidebar=document.createElement('aside');sidebar.id='shared-workspace-sidebar';sidebar.className='shared-workspace-drawer';sidebar.setAttribute('role','dialog');sidebar.setAttribute('aria-modal','true');sidebar.setAttribute('aria-label','Workspace navigation');
     const brand=document.createElement('a');brand.className='brand';brand.href='/dashboard';brand.textContent='Maximus Core';sidebar.append(brand);document.body.append(sidebar);
     const docks=location.pathname!=='/terminal',docked=()=>docks&&innerWidth>900;
@@ -76,7 +76,7 @@ function mayOpen(me, url) {
   })));
   const coder = (id,name,product,logo) => ({id,name,url:'/cursor-agents?product='+product,logo:`/lib/model-icons/${logo}.svg`});
   const groups = [
-    ['workspace','Main','squares-four',[link('dashboard','Dashboard','/dashboard','squares-four'),link('chat','AI Chat','/chat','chat'),link('terminal','Terminal','/terminal','terminal-window'),link('optimize','Optimize','/optimize','rocket-launch'),link('startup','Startup Apps','/startup','power'),link('users','Users','/users','users'),link('dashboard-settings','Dashboard Settings','/settings','gear')]],
+    ['workspace','Main','squares-four',[link('dashboard','Dashboard','/dashboard','squares-four'),link('chat','AI Chat','/chat','chat'),link('terminal','Terminal','/terminal','terminal-window'),link('projects','Projects','/projects','code'),link('optimize','Optimize','/optimize','rocket-launch'),link('startup','Startup Apps','/startup','power'),link('users','Users','/users','users'),link('dashboard-settings','Dashboard Settings','/settings','gear')]],
     ['agents','AI & Coding','robot',[
       coder('claude-code','Claude Code','claude-code','claude'),coder('codex','Codex','codex','codex'),
       coder('max-agents','Cursor','cursor-agents','cursor-app'),coder('opencode','OpenCode','opencode','opencode'),

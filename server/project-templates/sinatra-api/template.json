@@ -1,0 +1,13 @@
+{
+  "name": "Sinatra API",
+  "category": "api",
+  "lang": "ruby",
+  "icon": "ruby",
+  "about": "A random-quote API and page in Ruby with Sinatra.",
+  "tools": [
+    "ruby"
+  ],
+  "open": "main.rb",
+  "web": true,
+  "order": 37
+}

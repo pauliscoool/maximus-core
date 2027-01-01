@@ -42,6 +42,9 @@
       <p class="ds-say">Try it: press the logo to close the panel. The three lines open it again.</p>
       <div class="ds-mini"><div class="ds-mini-side"><button type="button" title="Close left side panel" aria-label="Close left side panel"><i class="ph ph-app-window" aria-hidden="true"></i><u></u></button><u></u><u></u><u></u></div>
         <div class="ds-mini-page"><button type="button" title="Open left side panel" aria-label="Open left side panel"><i class="ph ph-list" aria-hidden="true"></i></button><div><u></u><u></u><u></u><u></u></div></div></div></section>
+    <section data-tab="dashboard" id="projects"><h2><i class="ph ph-code" aria-hidden="true"></i>Projects</h2>
+      <p class="ds-say">Colours, font, motion and saving for the code editor. You see each choice before you pick it.</p>
+      <a class="secondary-btn" href="/projects#look">Customize the editor</a></section>
     <section data-tab="dashboard" id="video" hidden><h2><i class="ph ph-film-strip" aria-hidden="true"></i>Video</h2>
       <p class="ds-say">For videos on the Files page. A change counts from the next video you open.</p>
       <div class="ds-video">

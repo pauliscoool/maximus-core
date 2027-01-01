@@ -1,0 +1,13 @@
+{
+  "name": "C",
+  "category": "language",
+  "lang": "c",
+  "icon": "c",
+  "about": "A starter program that prints a table of squares and roots.",
+  "tools": [
+    "cc"
+  ],
+  "open": "main.c",
+  "web": false,
+  "order": 70
+}

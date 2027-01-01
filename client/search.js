@@ -14,6 +14,7 @@
   // ── What can be found ──────────────────────────────────────────────────────
   const SETTINGS = [ // name, more words to find it by, what it opens
     ['Scrollbar', 'scroll bar thickness size colour color', 'scroll'],
+    ['Projects', 'code editor theme colours colors font vim motion autosave', 'projects'],
     ['Your cards', 'dashboard processor memory disk network gpu', 'cards'],
     ['Your graph', 'dashboard history chart', 'graph'],
     ['How fast numbers move', 'live refresh speed', 'live'],

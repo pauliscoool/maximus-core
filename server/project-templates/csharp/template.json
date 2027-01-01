@@ -1,0 +1,13 @@
+{
+  "name": "C#",
+  "category": "language",
+  "lang": "csharp",
+  "icon": "csharp",
+  "about": "A C# console app that groups a shopping list with LINQ.",
+  "tools": [
+    "dotnet"
+  ],
+  "open": "Program.cs",
+  "web": false,
+  "order": 73
+}

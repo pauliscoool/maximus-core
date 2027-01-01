@@ -76,6 +76,10 @@ You pick your look, then a one-minute tour points at the important buttons. See 
 
 Favorites at the top of the menu, and menus you can move, pin and reorder with a right-click.
 
+**Projects**: write code in the browser. Start from one of 38 templates, a GitHub repository or a folder you already have, press Run and see
+the app next to your code. Errors come with a fix where one is known, missing languages install with one press, and the files are ordinary
+files on your computer that VS Code, Cursor and others can open. Only you, the owner, can open it.
+
 **Optimize**, for computers with little memory: see what slows this one down, clean up safely (also on a schedule), see what came back,
 choose which programs start with the computer, and run a speed test. **Startup Apps** shows everything that starts by itself, with logos:
 drag the apps into order, leave a pause between them, switch them off, take them out or add your own.

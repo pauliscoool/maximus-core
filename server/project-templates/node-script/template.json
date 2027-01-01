@@ -1,0 +1,13 @@
+{
+  "name": "Node script",
+  "category": "script",
+  "lang": "javascript",
+  "icon": "nodejs",
+  "about": "A script that lists what is in a folder as a table.",
+  "tools": [
+    "node"
+  ],
+  "open": "index.js",
+  "web": false,
+  "order": 60
+}

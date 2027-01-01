@@ -92,7 +92,7 @@ const PAGES = {
   '/': 'chat', '/index.html': 'chat', '/files.html': 'files', '/files-dashboard.html': 'files',
   '/terminal.html': 'terminal', '/cursor-agents.html': 'terminal', '/opencode': 'terminal', '/opencode.html': 'terminal',
   '/logs.html': 'server', '/network.html': 'server', '/optimize.html': 'manage', '/startup.html': 'manage',
-  '/settings.html': 'owner', '/updates.html': 'owner', '/tailscale.html': 'owner', '/server-desktop.html': 'owner', '/setup-security': 'owner', '/setup-security.html': 'owner',
+  '/settings.html': 'owner', '/updates.html': 'owner', '/tailscale.html': 'owner', '/server-desktop.html': 'owner', '/projects.html': 'owner', '/setup-security': 'owner', '/setup-security.html': 'owner',
 };
 
 export function allowed(user, method, url) {

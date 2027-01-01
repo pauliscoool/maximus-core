@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<script src="/prefer-https.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <title>Projects — Maximus Core</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="projects.css" />
+  <link rel="stylesheet" href="projects-work.css" />
+  <link rel="stylesheet" href="transitions.css" />
+  <link rel="stylesheet" href="/icons/regular/style.css">
+  <link rel="stylesheet" href="/shared-nav.css">
+  <link rel="stylesheet" href="/bottom-bar.css" />
+  <script src="/bottom-bar.js"></script>
+  <link rel="stylesheet" href="/shared-sidebar.css"><link rel="stylesheet" href="/people.css">
+</head>
+<body>
+  <div id="settings-app" class="pj-app">
+    <header>
+      <h1>Projects</h1>
+      <button type="button" class="pj-icon" id="languages" aria-label="Languages" title="Languages"><i class="ph ph-stack" aria-hidden="true"></i></button>
+      <button type="button" class="pj-icon" id="customize" aria-label="Customize" title="Customize"><i class="ph ph-palette" aria-hidden="true"></i></button>
+      <button type="button" class="pj-button is-main" id="new"><i class="ph ph-plus" aria-hidden="true"></i><span>New project</span></button>
+    </header>
+    <main class="pj-main">
+      <div class="pj-tools" id="tools" hidden>
+        <label class="pj-search"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><input type="search" id="find" placeholder="Search projects" aria-label="Search projects" autocomplete="off" spellcheck="false"><kbd data-own>/</kbd></label>
+      </div>
+      <div id="grid" class="pj-grid" aria-live="polite"><div class="pj-card is-wait"></div><div class="pj-card is-wait"></div><div class="pj-card is-wait"></div></div>
+      <div id="none" hidden></div>
+    </main>
+  </div>
+  <div id="work" hidden></div>
+  <script src="projects-look.js"></script>
+  <script src="projects.js"></script>
+  <script src="/transitions.js" defer></script>
+  <script src="/people.js" defer></script>
+  <script src="/shared-sidebar.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <style>
+    body { margin: 0; background: #f6e7cf; color: #3a2a18; font: 1rem/1.6 system-ui, sans-serif; }
+    main { max-width: 30rem; margin: 0 auto; padding: 12vh 1.25rem; }
+    input { box-sizing: border-box; width: 100%; font: inherit; font-size: 1.3rem; padding: .7rem .9rem; border: 2px solid #3a2a18; border-radius: 999px; background: #fffaf1; }
+    output { display: block; min-height: 2.5em; margin-top: 1.25rem; font-size: 1.8rem; font-weight: 700; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>{{title}}</h1>
+    <p>Type a name and the Bun server answers. Routes are in <code>index.ts</code>.</p>
+    <input placeholder="Your name" aria-label="Your name">
+    <output aria-live="polite"></output>
+  </main>
+  <script>
+    document.querySelector('input').addEventListener('input', async (event) => {
+      const who = event.target.value.trim();
+      const output = document.querySelector('output');
+      if (!who) return (output.textContent = '');
+      const data = await (await fetch('/api/greet/' + encodeURIComponent(who))).json();
+      output.textContent = data.message;
+    });
+  </script>
+</body>
+</html>

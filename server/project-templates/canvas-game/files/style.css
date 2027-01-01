@@ -1,0 +1,21 @@
+body {
+  margin: 0;
+  background: #14304a;
+  color: #f4efe4;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+
+main { padding: .75rem; }
+h1 { margin: 0 0 .5rem; font-size: 1.3rem; }
+p { margin: .4rem auto; max-width: 30rem; font-size: .9rem; color: #b9c8d6; }
+
+canvas {
+  /* Fits the screen while keeping the 4:5 shape. */
+  width: min(100%, 480px, 60vh);
+  aspect-ratio: 4 / 5;
+  background: #0f2438;
+  border: 2px solid #3d5c78;
+  border-radius: 10px;
+  touch-action: none; /* Dragging moves the paddle instead of scrolling. */
+}

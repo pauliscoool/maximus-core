@@ -1,0 +1,13 @@
+{
+  "name": "Go API",
+  "category": "api",
+  "lang": "go",
+  "icon": "go",
+  "about": "A world clock API using only the Go standard library.",
+  "tools": [
+    "go"
+  ],
+  "open": "main.go",
+  "web": true,
+  "order": 34
+}

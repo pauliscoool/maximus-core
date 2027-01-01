@@ -1,0 +1,13 @@
+{
+  "name": "Discord bot (JavaScript)",
+  "category": "bot",
+  "lang": "javascript",
+  "icon": "robot",
+  "about": "A discord.js bot with one slash command; you add your token.",
+  "tools": [
+    "node"
+  ],
+  "open": "index.js",
+  "web": false,
+  "order": 40
+}

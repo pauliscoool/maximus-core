@@ -1,0 +1,13 @@
+{
+  "name": "Lua",
+  "category": "language",
+  "lang": "lua",
+  "icon": "lua",
+  "about": "A Lua script that sorts and weighs a backpack inventory.",
+  "tools": [
+    "lua"
+  ],
+  "open": "main.lua",
+  "web": false,
+  "order": 76
+}

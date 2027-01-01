@@ -1,0 +1,11 @@
+{
+  "name": "Canvas game",
+  "category": "game",
+  "lang": "javascript",
+  "icon": "javascript",
+  "about": "A playable brick breaker for keyboard and touch, with no packages.",
+  "tools": [],
+  "open": "game.js",
+  "web": true,
+  "order": 20
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <style>
+    body { margin: 0; background: #faf6f1; color: #2a1c14; font: 1rem/1.6 system-ui, sans-serif; text-align: center; }
+    main { max-width: 30rem; margin: 0 auto; padding: 10vh 1.25rem; }
+    output { display: grid; place-items: center; width: 9rem; height: 9rem; margin: 2rem auto; font-size: 4rem; font-weight: 800; background: #fff; border: 5px solid #a8481c; border-radius: 24px; }
+    button { font: inherit; font-weight: 600; margin: .25rem; padding: .7rem 1.2rem; background: #a8481c; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>{{title}}</h1>
+    <p>Dice rolled by your Rust server. Change the rules in <code>src/main.rs</code>.</p>
+    <output aria-live="polite">?</output>
+    <button data-sides="6">Roll 6</button>
+    <button data-sides="20">Roll 20</button>
+  </main>
+  <script>
+    for (const button of document.querySelectorAll('button')) {
+      button.addEventListener('click', async () => {
+        const response = await fetch('/api/roll?sides=' + button.dataset.sides);
+        document.querySelector('output').textContent = (await response.json()).result;
+      });
+    }
+  </script>
+</body>
+</html>

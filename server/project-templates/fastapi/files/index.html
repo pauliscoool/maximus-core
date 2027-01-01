@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <style>
+    body { margin: 0; background: #fff; color: #102a2a; font: 1.0625rem/1.6 system-ui, sans-serif; }
+    main { max-width: 36rem; margin: 0 auto; padding: 14vh 1.5rem; border-left: 6px solid #0f766e; }
+    h1 { margin-top: 0; }
+    .go { display: inline-block; margin-top: 1rem; padding: .7rem 1.2rem; background: #0f766e; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600; }
+    a { color: #0f766e; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>{{title}}</h1>
+    <p>Your API is running. The docs page lets you try every route in the browser.</p>
+    <p>Add routes in <code>main.py</code>. The server reloads when you save.</p>
+    <a class="go" href="/docs">Open the docs</a>
+    <p><a href="/tasks">See the tasks as JSON</a></p>
+  </main>
+</body>
+</html>

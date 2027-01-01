@@ -1,0 +1,13 @@
+{
+  "name": "FastAPI",
+  "category": "api",
+  "lang": "python",
+  "icon": "python",
+  "about": "A Python API with input checks and an interactive docs page.",
+  "tools": [
+    "python"
+  ],
+  "open": "main.py",
+  "web": true,
+  "order": 32
+}

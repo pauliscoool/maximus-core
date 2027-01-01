@@ -1,0 +1,13 @@
+{
+  "name": "React + Tailwind",
+  "category": "web",
+  "lang": "typescript",
+  "icon": "tailwindcss",
+  "about": "A weekly habit tracker in React, styled with Tailwind CSS.",
+  "tools": [
+    "node"
+  ],
+  "open": "src/App.tsx",
+  "web": true,
+  "order": 12
+}

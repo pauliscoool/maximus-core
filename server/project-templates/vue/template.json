@@ -1,0 +1,13 @@
+{
+  "name": "Vue",
+  "category": "web",
+  "lang": "typescript",
+  "icon": "vue",
+  "about": "A unit converter in Vue and TypeScript, served by Vite.",
+  "tools": [
+    "node"
+  ],
+  "open": "src/App.vue",
+  "web": true,
+  "order": 13
+}

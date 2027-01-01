@@ -1,0 +1,14 @@
+{
+  "name": "Bun",
+  "category": "language",
+  "lang": "typescript",
+  "icon": "bun",
+  "about": "A tiny Bun web server with routes and a page that calls it.",
+  "tools": [
+    "bun",
+    "node"
+  ],
+  "open": "index.ts",
+  "web": true,
+  "order": 79
+}

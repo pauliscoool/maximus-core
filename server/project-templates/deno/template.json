@@ -1,0 +1,13 @@
+{
+  "name": "Deno",
+  "category": "language",
+  "lang": "typescript",
+  "icon": "deno",
+  "about": "A tiny Deno web server with a page and one JSON route.",
+  "tools": [
+    "deno"
+  ],
+  "open": "main.ts",
+  "web": true,
+  "order": 78
+}

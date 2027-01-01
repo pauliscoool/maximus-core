@@ -1,0 +1,11 @@
+{
+  "name": "Website",
+  "category": "web",
+  "lang": "html",
+  "icon": "html",
+  "about": "A plain HTML, CSS and JavaScript page with no build step.",
+  "tools": [],
+  "open": "index.html",
+  "web": true,
+  "order": 10
+}

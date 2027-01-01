@@ -1,0 +1,13 @@
+{
+  "name": "Discord bot (Python)",
+  "category": "bot",
+  "lang": "python",
+  "icon": "robot",
+  "about": "A discord.py bot with one slash command; you add your token.",
+  "tools": [
+    "python"
+  ],
+  "open": "main.py",
+  "web": false,
+  "order": 41
+}

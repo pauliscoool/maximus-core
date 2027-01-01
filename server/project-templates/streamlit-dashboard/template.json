@@ -1,0 +1,13 @@
+{
+  "name": "Streamlit dashboard",
+  "category": "data",
+  "lang": "python",
+  "icon": "database",
+  "about": "An interactive dashboard with sliders, figures and charts.",
+  "tools": [
+    "python"
+  ],
+  "open": "app.py",
+  "web": true,
+  "order": 51
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Go command-line tool",
+  "category": "script",
+  "lang": "go",
+  "icon": "go",
+  "about": "A date calculator with command-line flags.",
+  "tools": [
+    "go"
+  ],
+  "open": "main.go",
+  "web": false,
+  "order": 64
+}

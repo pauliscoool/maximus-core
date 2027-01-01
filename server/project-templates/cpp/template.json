@@ -1,0 +1,13 @@
+{
+  "name": "C++",
+  "category": "language",
+  "lang": "cpp",
+  "icon": "cpp",
+  "about": "A C++20 leaderboard using vectors and ranges.",
+  "tools": [
+    "cc"
+  ],
+  "open": "main.cpp",
+  "web": false,
+  "order": 71
+}

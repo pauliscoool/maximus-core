@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <style>
+    body { margin: 0; background: #f4f4f1; color: #1c2420; font: 1rem/1.6 system-ui, sans-serif; }
+    header { background: #1f4d3a; color: #fff; padding: 3rem 1.25rem 2rem; }
+    header > *, main { max-width: 40rem; margin: 0 auto; }
+    main { padding: 1.5rem 1.25rem; }
+    h1 { margin-bottom: .25rem; }
+    a { display: block; padding: .9rem 0; border-bottom: 1px solid #cfd4cf; color: #1f4d3a; font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>{{title}}</h1>
+    <p>A small typed API. Add your routes in src/index.ts.</p>
+  </header>
+  <main>
+    <h2>Try these</h2>
+    <a href="/api/books">GET /api/books</a>
+    <a href="/api/books/1">GET /api/books/1</a>
+  </main>
+</body>
+</html>

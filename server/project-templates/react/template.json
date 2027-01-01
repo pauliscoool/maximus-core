@@ -1,0 +1,13 @@
+{
+  "name": "React",
+  "category": "web",
+  "lang": "typescript",
+  "icon": "react_ts",
+  "about": "A to-do list in React and TypeScript, served by Vite.",
+  "tools": [
+    "node"
+  ],
+  "open": "src/App.tsx",
+  "web": true,
+  "order": 11
+}

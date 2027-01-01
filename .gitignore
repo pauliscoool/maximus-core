@@ -49,5 +49,12 @@ server.pid
 settings.json
 metrics-history.json
 optimize.json*
+
+# Projects page: its list, the languages and helpers it installed, output of runs, deleted files
+/projects.json*
+/project-previews.json
+/project-tools/
+/project-runs/
+/project-trash/
 .thumbcache/
 maximus-license.json*

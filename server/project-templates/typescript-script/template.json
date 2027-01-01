@@ -1,0 +1,13 @@
+{
+  "name": "TypeScript script",
+  "category": "script",
+  "lang": "typescript",
+  "icon": "typescript",
+  "about": "A typed task list that Node runs with no build step.",
+  "tools": [
+    "node"
+  ],
+  "open": "index.ts",
+  "web": false,
+  "order": 61
+}

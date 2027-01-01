@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <style>
+    body { margin: 0; background: #101d1a; color: #e4efe9; font: 1rem/1.6 system-ui, sans-serif; }
+    main { max-width: 34rem; margin: 0 auto; padding: 12vh 1.25rem; }
+    output { display: block; min-height: 3.2em; margin: 1.5rem 0; padding: .9rem; background: #1b2e29; border-radius: 8px; font: .95rem ui-monospace, monospace; overflow-wrap: anywhere; }
+    button { font: inherit; font-weight: 600; padding: .65rem 1.2rem; background: #8ed1b0; color: #101d1a; border: 0; border-radius: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>{{title}}</h1>
+    <p>A Deno server. Change what it answers in <code>main.ts</code>.</p>
+    <output aria-live="polite">Press the button for a fresh id.</output>
+    <button>New id</button>
+  </main>
+  <script>
+    document.querySelector('button').addEventListener('click', async () => {
+      const data = await (await fetch('/api/id')).json();
+      document.querySelector('output').textContent = data.id;
+    });
+  </script>
+</body>
+</html>

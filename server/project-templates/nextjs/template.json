@@ -1,0 +1,13 @@
+{
+  "name": "Next.js",
+  "category": "web",
+  "lang": "typescript",
+  "icon": "next",
+  "about": "A Next.js app with a page, a button and your first API route.",
+  "tools": [
+    "node"
+  ],
+  "open": "app/page.tsx",
+  "web": true,
+  "order": 15
+}

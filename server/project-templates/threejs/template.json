@@ -1,0 +1,13 @@
+{
+  "name": "Three.js",
+  "category": "web",
+  "lang": "javascript",
+  "icon": "3d",
+  "about": "A lit 3D scene with spinning shapes you can orbit and zoom.",
+  "tools": [
+    "node"
+  ],
+  "open": "src/main.js",
+  "web": true,
+  "order": 17
+}

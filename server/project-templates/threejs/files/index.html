@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}</title>
+    <style>
+      body { margin: 0; overflow: hidden; background: #a9c4d6; color: #16222c; font-family: system-ui, sans-serif; }
+      canvas { display: block; }
+      header { position: fixed; left: 1.25rem; bottom: 1.25rem; right: 1.25rem; pointer-events: none; }
+      h1 { margin: 0; font-size: 1.5rem; }
+      p { margin: .25rem 0 0; max-width: 28rem; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>{{title}}</h1>
+      <p>Drag to turn, scroll or pinch to zoom. Start by changing the colours in src/main.js.</p>
+    </header>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

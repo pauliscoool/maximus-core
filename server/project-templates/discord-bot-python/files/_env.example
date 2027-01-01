@@ -1,0 +1,3 @@
+# Discord Developer Portal > your application > Bot > Reset Token.
+# Copy this file to .env and never share or commit it.
+DISCORD_TOKEN=

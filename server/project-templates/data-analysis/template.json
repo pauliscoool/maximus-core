@@ -1,0 +1,13 @@
+{
+  "name": "Data analysis",
+  "category": "data",
+  "lang": "python",
+  "icon": "table",
+  "about": "Reads a CSV with pandas, prints a summary and draws a chart.",
+  "tools": [
+    "python"
+  ],
+  "open": "main.py",
+  "web": false,
+  "order": 50
+}

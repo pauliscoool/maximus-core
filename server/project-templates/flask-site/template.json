@@ -1,0 +1,13 @@
+{
+  "name": "Flask site",
+  "category": "api",
+  "lang": "python",
+  "icon": "python",
+  "about": "A searchable recipe site rendered by Flask.",
+  "tools": [
+    "python"
+  ],
+  "open": "app.py",
+  "web": true,
+  "order": 33
+}

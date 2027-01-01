@@ -1,0 +1,14 @@
+{
+  "name": "Kotlin",
+  "category": "language",
+  "lang": "kotlin",
+  "icon": "kotlin",
+  "about": "A Kotlin program that draws your reading progress as text.",
+  "tools": [
+    "kotlin",
+    "java"
+  ],
+  "open": "main.kt",
+  "web": false,
+  "order": 74
+}

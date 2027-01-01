@@ -1,0 +1,13 @@
+{
+  "name": "Zig",
+  "category": "language",
+  "lang": "zig",
+  "icon": "zig",
+  "about": "The classic FizzBuzz loop in Zig, ready to change.",
+  "tools": [
+    "zig"
+  ],
+  "open": "main.zig",
+  "web": false,
+  "order": 77
+}

@@ -53,7 +53,7 @@ try {
     assert.ok(seen.logo && seen.panel && (!hasCard || (seen.card && seen.face)), `${where}: not everything was there`);
     return Object.entries(seen).filter(([, places]) => places.length > 1).map(([name, places]) => `${where}: ${name} went ${places.slice(0, 4).join(' > ')}`);
   };
-  const jobs = ['/dashboard', '/chat', '/files-dashboard', '/files', '/network', '/logs', '/settings', '/users', '/optimize', '/startup', '/tailscale', '/server-desktop', '/updates', ...(process.env.MORE_PAGES?.split(',') || [])]
+  const jobs = ['/dashboard', '/chat', '/files-dashboard', '/files', '/network', '/logs', '/settings', '/users', '/optimize', '/startup', '/projects', '/tailscale', '/server-desktop', '/updates', ...(process.env.MORE_PAGES?.split(',') || [])]
     .filter((page) => existsSync(path.join(CLIENT, FILES[page] || `${page}.html`)))
     .flatMap((page) => [[page, true, 1200], [page, false, 1200], [page, true, 390]]);
   const moved = [];

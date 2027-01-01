@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// Change these first: your own reading list. This code runs when the page is built.
+const books = [
+  { book: 'The Pragmatic Programmer', by: 'Hunt and Thomas', note: 'Habits that make code easier to change.' },
+  { book: 'The Design of Everyday Things', by: 'Don Norman', note: 'Why some doors confuse everyone.' },
+  { book: 'A Philosophy of Software Design', by: 'John Ousterhout', note: 'Keeping complexity small.' },
+];
+---
+<Layout title="{{name}}">
+  <main>
+    <header>
+      <h1>{{title}}</h1>
+      <p>A reading list. Edit <code>src/pages/index.astro</code> to make it yours.</p>
+    </header>
+
+    {books.map((item) => (
+      <article>
+        <h2>{item.book}</h2>
+        <p class="by">{item.by}</p>
+        <p>{item.note}</p>
+      </article>
+    ))}
+  </main>
+</Layout>
+
+<style>
+  main { max-width: 36rem; margin: 0 auto; padding: 10vh 1.5rem 4rem; }
+  header { text-align: center; margin-bottom: 3.5rem; }
+  h1 { margin: 0; font-size: clamp(2rem, 8vw, 3rem); font-weight: 400; line-height: 1.15; }
+  header p { color: #4d6155; }
+  code { font-size: .85em; }
+  article { border-top: 1px solid #9db3a2; padding: 1.25rem 0; }
+  h2 { margin: 0; font-size: 1.35rem; color: #245c3b; }
+  .by { margin: 0 0 .5rem; font-style: italic; color: #4d6155; }
+  article p:last-child { margin: 0; }
+</style>

@@ -1,0 +1,23 @@
+---
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  body {
+    margin: 0;
+    background: #e9efe8;
+    color: #1d2b22;
+    font: 1.125rem/1.7 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+</style>

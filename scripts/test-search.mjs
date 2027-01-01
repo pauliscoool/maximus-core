@@ -203,7 +203,7 @@ async function links() {
 
 try {
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-  const pages = ['/dashboard', '/chat', '/files-dashboard', '/files', '/network', '/logs', '/settings', '/users', '/optimize', '/startup', '/tailscale', '/updates', ...(process.env.MORE_PAGES?.split(',') || [])].filter((p) => p === '/chat' || existsSync(path.join(CLIENT, `${p}.html`)));
+  const pages = ['/dashboard', '/chat', '/files-dashboard', '/files', '/network', '/logs', '/settings', '/users', '/optimize', '/startup', '/projects', '/tailscale', '/updates', ...(process.env.MORE_PAGES?.split(',') || [])].filter((p) => p === '/chat' || existsSync(path.join(CLIENT, `${p}.html`)));
   const looks = {}, failed = [];
   const special = async (page) => { const tab = await open(page); await tab.waitForTimeout(500); await tab.keyboard.press('Control+k'); assert.equal(await tab.locator('#cmd-overlay').count(), 0, `${page}: the keys belong to its screen`); await tab.context().close(); };
   const jobs = [finding, late, ...(people ? [member] : []), commands, phone, links, ...['/terminal', '/server-desktop'].filter((p) => existsSync(path.join(CLIENT, `${p}.html`))).map((p) => () => special(p)), ...pages.map((p) => async () => { looks[p] = await everywhere(p); })];

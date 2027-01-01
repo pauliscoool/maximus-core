@@ -1,0 +1,13 @@
+{
+  "name": "Rust API",
+  "category": "api",
+  "lang": "rust",
+  "icon": "rust",
+  "about": "A dice-rolling web server built with Rust and Axum.",
+  "tools": [
+    "rust"
+  ],
+  "open": "src/main.rs",
+  "web": true,
+  "order": 35
+}

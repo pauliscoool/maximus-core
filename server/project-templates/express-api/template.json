@@ -1,0 +1,13 @@
+{
+  "name": "Express API",
+  "category": "api",
+  "lang": "javascript",
+  "icon": "http",
+  "about": "A notes API in Express with a small page that uses it.",
+  "tools": [
+    "node"
+  ],
+  "open": "server.js",
+  "web": true,
+  "order": 30
+}

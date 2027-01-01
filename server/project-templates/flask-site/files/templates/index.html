@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>{{title}}</h1>
+    <p>Edit the recipes in <code>app.py</code> and the layout in <code>templates/index.html</code>.</p>
+
+    <form>
+      <input name="q" value="{{ query }}" placeholder="Search recipes" aria-label="Search recipes">
+      <button>Search</button>
+    </form>
+
+    {% for recipe in recipes %}
+      <article>
+        <h2>{{ recipe.dish }}</h2>
+        <small>{{ recipe.minutes }} minutes</small>
+        <p>{{ recipe.steps }}</p>
+      </article>
+    {% else %}
+      <p>Nothing matches "{{ query }}".</p>
+    {% endfor %}
+  </main>
+</body>
+</html>

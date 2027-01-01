@@ -1,0 +1,11 @@
+{
+  "name": "Bash script",
+  "category": "script",
+  "lang": "shell",
+  "icon": "console",
+  "about": "A safe shell script that counts the files in a folder by type.",
+  "tools": [],
+  "open": "main.sh",
+  "web": false,
+  "order": 63
+}

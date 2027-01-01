@@ -1,0 +1,13 @@
+{
+  "name": "Java",
+  "category": "language",
+  "lang": "java",
+  "icon": "java",
+  "about": "A Java program using records and streams, run from one file.",
+  "tools": [
+    "java"
+  ],
+  "open": "Main.java",
+  "web": false,
+  "order": 72
+}

@@ -1,0 +1,13 @@
+{
+  "name": "PHP site",
+  "category": "api",
+  "lang": "php",
+  "icon": "php",
+  "about": "A bill-splitting page where PHP does the sums on the server.",
+  "tools": [
+    "php"
+  ],
+  "open": "index.php",
+  "web": true,
+  "order": 36
+}

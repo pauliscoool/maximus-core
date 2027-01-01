@@ -1,0 +1,13 @@
+{
+  "name": "Svelte",
+  "category": "web",
+  "lang": "typescript",
+  "icon": "svelte",
+  "about": "A focus timer in Svelte and TypeScript, served by Vite.",
+  "tools": [
+    "node"
+  ],
+  "open": "src/App.svelte",
+  "web": true,
+  "order": 14
+}

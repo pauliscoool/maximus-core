@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <style>
+    body { margin: 0; background: #fbf3cf; color: #2e2a17; font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 34rem; margin: 0 auto; padding: 8vh 1.25rem; }
+    h1 { margin: 0 0 .25rem; }
+    form { display: flex; gap: .5rem; margin: 1.5rem 0; }
+    input { flex: 1; min-width: 0; font: inherit; padding: .6rem; border: 2px solid #2e2a17; background: #fff; }
+    button { font: inherit; font-weight: 600; padding: .6rem 1rem; border: 2px solid #2e2a17; background: #2e2a17; color: #fbf3cf; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { background: #fff; border-left: 6px solid #d99a1c; padding: .75rem 1rem; margin-bottom: .5rem; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>{{title}}</h1>
+    <p>These notes come from <a href="/api/notes">/api/notes</a>. Start in <code>server.js</code>.</p>
+    <form>
+      <input name="text" placeholder="Write a note" aria-label="New note" required>
+      <button>Save</button>
+    </form>
+    <ul></ul>
+  </main>
+  <script>
+    const list = document.querySelector('ul');
+    const form = document.querySelector('form');
+
+    async function load() {
+      const notes = await (await fetch('/api/notes')).json();
+      list.replaceChildren(...notes.map((note) => {
+        const item = document.createElement('li');
+        item.textContent = note.text; // textContent never runs HTML typed by a visitor.
+        return item;
+      }));
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      await fetch('/api/notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: form.elements.text.value }),
+      });
+      form.reset();
+      load();
+    });
+
+    load();
+  </script>
+</body>
+</html>

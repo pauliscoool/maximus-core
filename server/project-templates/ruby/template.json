@@ -1,0 +1,13 @@
+{
+  "name": "Ruby",
+  "category": "language",
+  "lang": "ruby",
+  "icon": "ruby",
+  "about": "A Ruby script that counts the most used words in a text.",
+  "tools": [
+    "ruby"
+  ],
+  "open": "main.rb",
+  "web": false,
+  "order": 75
+}

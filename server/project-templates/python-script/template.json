@@ -1,0 +1,13 @@
+{
+  "name": "Python script",
+  "category": "script",
+  "lang": "python",
+  "icon": "python",
+  "about": "Rolls dice thousands of times and charts the totals as text.",
+  "tools": [
+    "python"
+  ],
+  "open": "main.py",
+  "web": false,
+  "order": 62
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Hono API",
+  "category": "api",
+  "lang": "typescript",
+  "icon": "typescript",
+  "about": "A small typed REST API with Hono, run straight by Node.",
+  "tools": [
+    "node"
+  ],
+  "open": "src/index.ts",
+  "web": true,
+  "order": 31
+}

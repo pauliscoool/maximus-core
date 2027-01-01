@@ -1,0 +1,13 @@
+{
+  "name": "Astro",
+  "category": "web",
+  "lang": "typescript",
+  "icon": "astro",
+  "about": "A fast reading-list page built with Astro.",
+  "tools": [
+    "node"
+  ],
+  "open": "src/pages/index.astro",
+  "web": true,
+  "order": 16
+}

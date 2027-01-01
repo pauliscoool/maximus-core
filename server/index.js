@@ -39,6 +39,7 @@ import { attachSystemStats } from './system-stats.js';
 import { attachOptimize } from './optimize.js';
 import { attachSearch } from './search.js';
 import { attachStartup } from './startup.js';
+import { attachProjects } from './projects/index.js';
 import { attachLogRoutes } from './log-sources.js';
 import { attachNetworkOverview } from './network-overview.js';
 import { attachSetupRoutes, setupCode } from './setup.js';
@@ -48,7 +49,7 @@ import { attachDesktopSocket, attachServerDesktop } from './server-desktop.js';
 import { attachVideo } from './video-stream.js';
 import { assistantAllowed, licenseStatusPayload, writeLicense, clearLicense, readLicense } from './license.js';
 import { attachCursorChatApi } from './cursor-chat-api.js';
-import { attachUsers, can, chatOwner, describe, guard, mayEnter, memberFilter, memberPath, memberRoots, memberSees, signIn, signOut, socketAllowed, userById } from './users.js';
+import { attachUsers, can, chatOwner, describe, guard, mayEnter, memberFilter, memberPath, memberRoots, memberSees, ownerSocket, signIn, signOut, socketAllowed, userById } from './users.js';
 const require = createRequire(import.meta.url);
 const { ZipArchive } = require('archiver'); // v8 exports classes, not a function
 const execRaw = promisify(execCb);
@@ -1187,6 +1188,8 @@ cron.schedule(briefingTime, async () => {
 attachSystemStats(app);
 attachOptimize(app);
 attachStartup(app);
+const ownerOnly = (req) => { const user = userById(req.session?.userId); return Boolean(user?.owner) && mayEnter(user); };
+const projects = attachProjects(app, { sessionMiddleware, isOwner: ownerOnly, ownerSocket });
 attachSearch(app, { safePath, chatsOf: chatOwner, filter: memberFilter });
 
 // ── Terminal session management ───────────────────────────────────────────────
@@ -1973,6 +1976,7 @@ server.headersTimeout = 125_000;
 if (typeof server.requestTimeout === 'number') server.requestTimeout = 0;
 if (typeof server.timeout === 'number') server.timeout = 0;
 attachTerminalServer(server, sessionMiddleware, socketAllowed);
+projects.attachSocket(server);
 attachDesktopSocket(server, sessionMiddleware);
 listenPrivately(PORT, () => {
   listening = true;

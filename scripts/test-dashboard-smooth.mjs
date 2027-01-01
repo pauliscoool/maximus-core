@@ -111,7 +111,7 @@ const status = async () => {
 };
 
 try {
-  const pages = ['/dashboard', '/chat', '/files-dashboard', '/files', '/network', '/logs', '/settings', '/users', '/optimize', '/startup', '/tailscale', '/server-desktop', '/updates', '/terminal', ...(process.env.MORE_PAGES?.split(',') || [])]
+  const pages = ['/dashboard', '/chat', '/files-dashboard', '/files', '/network', '/logs', '/settings', '/users', '/optimize', '/startup', '/projects', '/tailscale', '/server-desktop', '/updates', '/terminal', ...(process.env.MORE_PAGES?.split(',') || [])]
     .filter((page) => existsSync(path.join(CLIENT, FILES[page] || `${page}.html`)));
   const jobs = [status, ...pages.map((page) => () => hover(page))], failed = [];
   await search(); // alone: it counts frames
